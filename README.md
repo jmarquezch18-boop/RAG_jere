@@ -1,0 +1,120 @@
+# Chatbot RAG — Área de Salud, UNAL Sede La Paz
+
+Sistema de **Retrieval-Augmented Generation** que responde preguntas de
+estudiantes sobre los servicios del Área de Salud del campus (convalidación de
+excusas médicas, póliza de accidentes, portabilidad de EPS, salud mental,
+derechos sexuales y reproductivos, emergencias en campus).
+
+El conocimiento sale de un PDF oficial (`data/pdfs/reference/Salud1.pdf`)
+indexado en ChromaDB; la generación corre 100 % local vía Ollama.
+
+> Este repositorio es la **línea base** del sistema heredado (desarrollado por
+> Herrera Acuña), limpiado para ser reproducible y poder compararlo con un RAG
+> nuevo. El detalle de qué se cambió y por qué está en
+> [`LIMPIEZA_DE_JUAN.md`](LIMPIEZA_DE_JUAN.md).
+
+---
+
+## Arquitectura (resumen)
+
+```
+PDF oficial ──► Docling (parser) ──► chunking por sección ──► embeddings (Ollama)
+                                                                    │
+                                                                    ▼
+                                                               ChromaDB
+Pregunta ──► router ──► HyDE retriever ──► cross-encoder reranker ──► LLM (Ollama) ──► respuesta
+```
+
+- **Recuperación:** router heurístico + HyDE (hipótesis + búsqueda dual) +
+  reranker `BAAI/bge-reranker-v2-m3` (pool 20 → top 6).
+- **Generación:** DSPy `Predict` con system prompt de 11 reglas + 5 few-shot demos.
+- **Evaluación:** RAGAS (faithfulness, answer relevancy, context precision/recall)
+  con un LLM juez.
+
+Explicación extendida: [`ENTENDIENDO_EL_PROYECTO.md`](../ENTENDIENDO_EL_PROYECTO.md)
+(fuera del repo) y [`docs/DOCUMENTACION_PROYECTO.md`](docs/DOCUMENTACION_PROYECTO.md).
+
+---
+
+## Configuración
+
+**Toda** la configuración (modelos, rutas, parámetros) vive en un único archivo:
+[`src/config.py`](src/config.py). Para cambiar el LLM, el embedding, `TOP_K`, etc.,
+se edita ahí y nada más.
+
+La URL de Ollama **no** está hardcodeada: se toma de la variable de entorno
+`OLLAMA_URL` (los scripts fallan con un mensaje claro si falta).
+
+```bash
+export OLLAMA_URL=http://localhost:11434            # Ollama local
+# export OLLAMA_URL=http://<ip-gpu>:11434           # servidor remoto
+python src/config.py                                # ver la config activa
+```
+
+Configuración activa por defecto ("Campo B"):
+
+| | valor |
+|---|---|
+| LLM generación | `gemma3:4b` |
+| LLM HyDE | `llama3.2:latest` |
+| Embedding | `mxbai-embed-large:latest` |
+| Reranker | `BAAI/bge-reranker-v2-m3` |
+| Juez RAGAS | `qwen2.5:14b` + `mxbai-embed-large:latest` |
+
+---
+
+## Instalación
+
+```bash
+python -m venv .venv && source .venv/bin/activate     # o: conda create -n bot python=3.10
+pip install -r requirements.txt
+```
+
+Modelos en Ollama:
+
+```bash
+ollama pull gemma3:4b
+ollama pull llama3.2:latest
+ollama pull mxbai-embed-large:latest
+ollama pull qwen2.5:14b        # solo para evaluar con RAGAS
+```
+
+---
+
+## Uso
+
+```bash
+export OLLAMA_URL=http://localhost:11434
+
+# 1. Ingestar el PDF (una vez, o si cambia el PDF)
+python src/core/ingest.py
+
+# 2a. Chatbot web
+streamlit run src/interfaces/app.py            # http://localhost:8501
+
+# 2b. Chatbot en terminal
+python src/interfaces/chatbot_cli.py --show-contexts
+
+# 3. Evaluar con RAGAS
+python run_all.py --skip-ingest --test-version v2      # 15 preguntas
+python run_all.py --skip-ingest --test-version v5      # 78 preguntas
+```
+
+Resultados en `results/evaluations/` (ver su `README.md`).
+
+---
+
+## Estructura
+
+```
+src/config.py            configuración única
+src/core/                rag_pipeline.py (motor), ingest.py (ingesta)
+src/interfaces/          app.py (Streamlit), chatbot_cli.py (CLI)
+evaluation/              evaluate_ragas.py + datasets/ (test_dataset_v2, v5)
+tools/                   utilidades one-off (no forman parte del pipeline)
+data/                    PDF fuente + ChromaDB
+results/                 CSV de evaluación + informes históricos
+docs/                    documentación de arquitectura + prompts de referencia
+run_all.py               orquestador (ingesta + evaluación)
+LIMPIEZA_DE_JUAN.md      bitácora de la limpieza de reproducibilidad
+```

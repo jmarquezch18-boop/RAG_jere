@@ -73,6 +73,20 @@ Resultados en `results/evaluations/ragas_official_<embed>___<llm>_<timestamp>.cs
 
 ## 4. Registro de cambios
 
+### 2026-09-07 — Preparación para GitHub
+
+- **Historia reescrita** (`git filter-branch`): se eliminó
+  `src/integration/webhook.py` de **todos** los commits porque contenía un token
+  real de Meta/WhatsApp hardcodeado (`WHATSAPP_TOKEN`, `VERIFY_TOKEN`,
+  `PHONE_NUMBER_ID`). Los hashes de commit cambiaron; el tag
+  `baseline-herrera-original` se recreó sobre el baseline sin ese archivo.
+  Verificado: `git log --all -p | grep` del token → 0 coincidencias.
+  **Acción externa pendiente de Juan: revocar ese token en el panel de Meta.**
+- Nuevo `README.md` en la raíz del repo.
+- `config/.claude/settings.local.json` deja de trackearse (`.gitignore`).
+- `limpieza-juan` fusionada a `master`.
+- Repositorio remoto: **privado** en GitHub.
+
 ### 2026-09-07 — Paso 0: snapshot y bitácora
 
 - **`git init`** en `Main/` (antes no era repo). Motivo: punto de retorno antes

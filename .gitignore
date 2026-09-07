@@ -13,3 +13,7 @@ venv/
 # SO / editor
 .DS_Store
 *.swp
+
+# Config local de Claude Code (por máquina)
+.claude/settings.local.json
+config/.claude/settings.local.json
