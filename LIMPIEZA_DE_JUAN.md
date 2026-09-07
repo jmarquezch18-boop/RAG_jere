@@ -198,6 +198,54 @@ reproducible (`rag_pipeline`, `ingest`, `run_all`, `evaluate_ragas`, `app`,
 > `qwen3-embedding-4b___qwen2.5-14b*` de `_no_reproducible/` a `results/evaluations/`
 > tras re-ingestar.
 
-## 8. Métricas de referencia registradas
+## 8. Reconciliación de documentación
 
-_(se completa en el Paso 6, tras confirmar la config con el TDG)_
+### 2026-09-07 — Paso 5 (parcial)
+
+- **`MANUAL_USUARIO.md`**: árbol de directorios actualizado (añade `src/config.py`,
+  `tools/`, `docs/referencia/`, `LIMPIEZA_DE_JUAN.md`; quita `integration/webhook.py`,
+  `eval_quick.py`, `evaluate.py`, `config/prompts/`). Añadido paso obligatorio
+  `export OLLAMA_URL=...` y `python src/config.py`. URLs `10.4.191.115` de los
+  ejemplos → `$OLLAMA_URL`. Ruta del PDF corregida a `data/pdfs/reference/`.
+  Quitada la mención "WebHook".
+- **`docs/DOCUMENTACION_PROYECTO.md`**: banner al inicio marcándolo como
+  parcialmente desactualizado (describe una "Ruta 2 / Universidad Ean" y flags
+  `--folder` / `--chunk-size` / `--system-prompt` que no existen) y apuntando a
+  `src/config.py`, `LIMPIEZA_DE_JUAN.md` y `MANUAL_USUARIO.md` como fuentes de
+  verdad. Corregido el rótulo de la corrida "v5 78 preguntas" (era de 46) y la
+  afirmación "test_dataset_v5 ~120 preguntas" (son 78).
+
+### Pendiente (editorial — lo decide Juan)
+
+- Reescritura a fondo del cuerpo de `docs/DOCUMENTACION_PROYECTO.md` (quitar la
+  Ruta 2 / EAN, `db_externos*`, comandos inexistentes).
+- `ENTENDIENDO_EL_PROYECTO.md` vive **fuera** del repo (`jere/`, un nivel arriba
+  de `Main/`). Describe el sistema del "Campo A" (`qwen2.5:14b` +
+  `qwen3-embedding:4b`). No se tocó. Reconciliar cuando se confirme la config
+  contra el TDG.
+
+---
+
+## 9. Métricas de referencia registradas
+
+_(se completa en el Paso 6, en la máquina donde se corre el RAG, tras confirmar
+la config con el TDG)_
+
+### Cómo se hará (Paso 6)
+
+```bash
+cd Main/
+export OLLAMA_URL=http://localhost:11434       # o la IP de la GPU universitaria
+conda activate bot                              # entorno con las dependencias
+
+# (solo si el TDG obliga al Campo A) editar src/config.py y:
+# python src/core/ingest.py --embed qwen3-embedding:4b
+
+python src/core/ingest.py                       # verifica que reproduce la colección
+python run_all.py --skip-ingest --test-version v2     # x3
+python run_all.py --skip-ingest --test-version v5     # x3
+```
+
+Registrar aquí: tabla de las 4 métricas (media ± rango sobre 3 corridas) para v2
+y v5, el `git rev-parse HEAD`, y copiar `data/vector_store/chroma_db/` a un
+backup. Luego `git tag baseline-limpio-v1`.

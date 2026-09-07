@@ -22,7 +22,7 @@ Este sistema es un **Chatbot RAG (Retrieval Augmented Generation)** diseñado pa
 
 **Características principales:**
 -  Respuestas basadas en documentos PDF (no alucinaciones)
--  Múltiples interfaces (CLI, Streamlit, WebHook)
+-  Interfaces: CLI y Streamlit
 -  Evaluación con métricas RAGAS (Faithfulness, AnswerRelevancy, ContextPrecision, ContextRecall)
 -  Arquitectura optimizada con Gemma3 4B y embeddings mxbai-embed-large
 -  Base de datos vectorial con ChromaDB
@@ -58,7 +58,7 @@ ollama pull mxbai-embed-large:latest
 ### 1. Clonar o Descargar el Proyecto
 
 ```bash
-cd c:\Users\estudiantes\Documents\RONALD\ TDG\Main
+cd /ruta/a/tu/proyecto/Main
 ```
 
 ### 2. Crear Entorno Conda (si no existe)
@@ -77,11 +77,33 @@ conda activate bot
 pip install -r requirements.txt
 ```
 
-### 4. Verificar Conexión a Ollama
+### 4. Definir la URL de Ollama (obligatorio)
+
+Desde la limpieza de reproducibilidad, la URL de Ollama **no está hardcodeada**.
+Hay que exportarla antes de correr cualquier script:
 
 ```bash
-python -c "import requests; print(requests.get('http://localhost:11434/api/tags').json())"
+export OLLAMA_URL=http://localhost:11434          # Ollama local
+# export OLLAMA_URL=http://<ip-gpu-universidad>:11434   # GPU remota
 ```
+
+Si falta, los scripts fallan con un mensaje que lo explica.
+
+### 5. Verificar Conexión a Ollama
+
+```bash
+python -c "import os,requests; print(requests.get(os.environ['OLLAMA_URL']+'/api/tags').json())"
+```
+
+### 6. Ver la configuración activa
+
+```bash
+python src/config.py     # imprime modelos, rutas y parámetros en uso
+```
+
+Toda la configuración (LLM, embeddings, reranker, juez, `TOP_K`, tamaños de
+chunk, etc.) vive en **`src/config.py`** — es el único lugar donde se edita.
+Ver `LIMPIEZA_DE_JUAN.md` para el detalle de por qué y qué cambió.
 
 ---
 
@@ -92,45 +114,41 @@ python -c "import requests; print(requests.get('http://localhost:11434/api/tags'
 ```
 Main/
 ├── src/
+│   ├── config.py                    # ★ CONFIGURACIÓN ÚNICA (modelos, rutas, params)
 │   ├── core/
 │   │   ├── rag_pipeline.py          # Motor RAG (recuperación + generación)
 │   │   └── ingest.py                # Ingesta de PDFs en ChromaDB
-│   ├── interfaces/
-│   │   ├── app.py                   # Streamlit (GUI web)
-│   │   └── chatbot_cli.py           # CLI (línea de comandos)
-│   ├── integration/
-│   │   └── webhook.py               # Integración WhatsApp
-│   └── utils/
-│       ├── build_external_dataset.py
-│       └── generate_pdf.py
+│   └── interfaces/
+│       ├── app.py                   # Streamlit (GUI web)
+│       └── chatbot_cli.py           # CLI (línea de comandos)
 │
 ├── evaluation/
-│   ├── evaluate_ragas.py            # Evaluación RAGAS principal
-│   ├── eval_quick.py                # Evaluación rápida
-│   ├── evaluate.py                  # Otras evaluaciones
+│   ├── evaluate_ragas.py            # Evaluación RAGAS
 │   └── datasets/
 │       ├── test_dataset_v2.py       # 15 preguntas
 │       └── test_dataset_v5.py       # 78 preguntas
 │
+├── tools/                           # utilidades one-off (no son parte del pipeline)
+│   ├── build_external_dataset.py
+│   └── generate_pdf.py
+│
 ├── data/
-│   ├── pdfs/
-│   │   ├── source/                  # PDFs para ingestar
-│   │   └── reference/               # PDFs de referencia
+│   ├── pdfs/reference/Salud1.pdf    # PDF fuente
 │   └── vector_store/chroma_db/      # Base de datos vectorial
 │
 ├── results/
-│   ├── evaluations/                 # CSV resultados RAGAS
-│   └── reports/
+│   ├── evaluations/                 # CSV RAGAS (+ _no_reproducible/, + README.md)
+│   └── reports/informes/            # checkpoints históricos del sistema heredado
 │
-├── config/
-│   └── prompts/
-│       ├── prompt1.txt              # Sistema prompt UNAL
-│       └── prompt2.txt              # Sistema prompt EAN
-│
-├── run_all.py                       #  Orquestador 
-├── requirements.txt                 # Dependencias
-└── README.md
+├── docs/referencia/                 # prompt1_UNAL.txt / prompt2_EAN.txt (referencia)
+├── LIMPIEZA_DE_JUAN.md              # bitácora de reproducibilidad
+├── run_all.py                       # orquestador (ingesta + evaluación)
+└── requirements.txt
 ```
+
+> El system prompt real es el literal `_INSTRUCTIONS` dentro de
+> `src/core/rag_pipeline.py`. Los `.txt` de `docs/referencia/` son solo
+> referencia (no los carga ningún script).
 
 ---
 
@@ -149,12 +167,9 @@ streamlit run src/interfaces/app.py
 - Botón para reiniciar conversación
 - Se abre automáticamente en `http://localhost:8501`
 
-**Parámetros configurables en `app.py`:**
-```python
-OLLAMA_URL  = "http://10.4.191.115:11434"  # URL del servidor Ollama
-LLM_MODEL   = "gemma3:4b"                  # Modelo generador
-EMBED_MODEL = "mxbai-embed-large:latest"   # Modelo embeddings
-```
+**Configuración**: `app.py` lee todo de `src/config.py` (modelo, embedding) y
+la URL de la variable de entorno `OLLAMA_URL`. Para cambiar el modelo, editar
+`src/config.py`, no `app.py`.
 
 ---
 
@@ -177,7 +192,7 @@ python src/interfaces/chatbot_cli.py --show-contexts
 python src/interfaces/chatbot_cli.py --embed nomic-embed-text-latest
 
 # Cambiar URL de Ollama
-python src/interfaces/chatbot_cli.py --ollama-url http://10.4.191.115:11434
+python src/interfaces/chatbot_cli.py --ollama-url $OLLAMA_URL
 ```
 
 **Opciones disponibles:**
@@ -267,7 +282,7 @@ Usa configuración por defecto:
 - RAG LLM: `gemma3:4b`
 - Embedding: `mxbai-embed-large:latest`
 - Dataset: `v2` (15 preguntas)
-- Servidor: `http://10.4.191.115:11434`
+- Servidor: `$OLLAMA_URL`
 
 ### Cambiar Modelos
 
@@ -327,8 +342,8 @@ python evaluation/evaluate_ragas.py \\
 --embed-judge MODELO        Modelo embedding para juez (default: mxbai-embed-large:latest)
 --rag-llm MODELO            Modelo LLM del pipeline (default: gemma3:4b)
 --rag-embed MODELO          Modelo embedding RAG (default: mxbai-embed-large:latest)
---ollama-url URL            URL servidor juez (default: http://10.4.191.115:11434)
---rag-url URL               URL servidor RAG (default: http://10.4.191.115:11434)
+--ollama-url URL            URL servidor juez (default: variable de entorno OLLAMA_URL)
+--rag-url URL               URL servidor RAG (default: variable de entorno OLLAMA_URL)
 --test-version {v2,v5}        Dataset a usar (default: v2)
 ```
 
@@ -444,11 +459,10 @@ print(response)
 ```python
 from src.core.ingest import ingest
 
-# Ingestar documento
+# Ingestar documento (usa src/config.py para los defaults)
 ingest(
-    pdf_path="data/pdfs/source/Salud1.pdf",
+    pdf_path="data/pdfs/reference/Salud1.pdf",
     embed_model="mxbai-embed-large:latest",
-    ollama_url="http://10.4.191.115:11434"
 )
 ```
 
@@ -462,8 +476,8 @@ python evaluation/evaluate_ragas.py \
     --judge qwen2.5:14b \
     --embed-judge mxbai-embed-large:latest \
     --test-version v5 \
-    --rag-url http://10.4.191.115:11434 \
-    --ollama-url http://10.4.191.115:11434
+    --rag-url $OLLAMA_URL \
+    --ollama-url $OLLAMA_URL
 ```
 
 ---
@@ -493,7 +507,7 @@ python evaluation/evaluate_ragas.py \
 **Solución:**
 ```bash
 # Asegúrate de estar en la carpeta Main/
-cd c:\Users\estudiantes\Documents\RONALD\ TDG\Main
+cd /ruta/a/tu/proyecto/Main
 
 # Ejecuta desde allí
 python run_all.py
@@ -514,7 +528,7 @@ curl http://localhost:11434/api/tags
 
 3. Si usas servidor remoto, cambia la URL:
 ```bash
-python run_all.py --ollama-url http://10.4.191.115:11434
+python run_all.py --ollama-url $OLLAMA_URL
 ```
 
 ### Error: "Modelo no encontrado"
