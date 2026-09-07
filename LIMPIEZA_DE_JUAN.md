@@ -1,0 +1,265 @@
+# LIMPIEZA DE JUAN — Bitácora de reproducibilidad del sistema base
+
+> Registro de **todos** los cambios hechos sobre el sistema heredado de Herrera
+> Acuña ("Ronald") para dejar una **línea base limpia y reproducible** contra la
+> cual comparar el nuevo RAG (Objetivo 1 del TDG).
+>
+> Regla: nada se toca sin anotarlo aquí, con **fecha** y **motivo**.
+
+---
+
+## 1. Objetivo
+
+El sistema heredado no es reproducible tal como está:
+
+- La configuración (modelos LLM, embeddings, URL de Ollama, rutas) está dispersa
+  en globals de módulo y `argparse` defaults, con **valores contradictorios**
+  entre archivos y entre la documentación.
+- ~40 % de los CSV de `results/evaluations/` **no se pueden regenerar**: sus
+  datasets fueron borrados o su colección de ChromaDB no está en disco.
+- Hay scripts muertos, corridas rotas guardadas como válidas, y dos "versiones"
+  del sistema descritas en paralelo en los `.md`.
+
+Meta de esta limpieza:
+
+1. **Una sola configuración** central (`src/config.py`), sin literales sueltos.
+2. Separar lo reproducible de lo que no lo es, sin borrar historial.
+3. Documentación (`.md`) alineada con el código.
+4. Métricas de referencia registradas con media ± rango sobre 3 corridas.
+5. Todo congelado en git con tags.
+
+---
+
+## 2. Configuración congelada (línea base)
+
+> **PENDIENTE**: Juan debe confirmar contra el documento de grado de Herrera
+> Acuña cuál es la configuración oficial. Hasta entonces se asume el "Campo B"
+> (lo único reproducible hoy sin re-ingestar).
+
+| Componente | Valor (Campo B, activo) | Alternativa (Campo A, si el TDG lo exige) |
+|---|---|---|
+| LLM generación | `gemma3:4b` | `qwen2.5:14b` |
+| LLM HyDE | `llama3.2:latest` | `llama3.2:latest` |
+| Embedding | `mxbai-embed-large:latest` | `qwen3-embedding:4b` |
+| Colección ChromaDB | `salud_mxbai_embed_large_latest` (62 chunks) | `salud_qwen3_embedding_4b` (re-ingesta) |
+| Reranker | `BAAI/bge-reranker-v2-m3` | idem |
+| Juez RAGAS (LLM) | `qwen2.5:14b` | `qwen2.5:14b` |
+| Juez RAGAS (embed) | `mxbai-embed-large:latest` | `nomic-embed-text:latest` |
+| Servidor Ollama | variable de entorno `OLLAMA_URL` (obligatoria) | idem |
+| PDF fuente | `data/pdfs/reference/Salud1.pdf` | idem |
+| ChromaDB path | `data/vector_store/chroma_db` | idem |
+| TOP_K / RERANK_POOL_K | 6 / 20 | idem |
+| Datasets de evaluación | `test_dataset_v2` (15) · `test_dataset_v5` (78) | idem |
+
+---
+
+## 3. Cómo reproducir la línea base
+
+```bash
+cd Main/
+export OLLAMA_URL=http://localhost:11434        # o el túnel/IP de la GPU
+
+# (solo si se adopta el Campo A) re-ingesta
+# python src/core/ingest.py --embed qwen3-embedding:4b
+
+# evaluación — 3 corridas por dataset
+python run_all.py --skip-ingest --test-version v2
+python run_all.py --skip-ingest --test-version v5
+```
+
+Resultados en `results/evaluations/ragas_official_<embed>___<llm>_<timestamp>.csv`.
+
+---
+
+## 4. Registro de cambios
+
+### 2026-09-07 — Preparación para GitHub
+
+- **Historia reescrita** (`git filter-branch`): se eliminó
+  `src/integration/webhook.py` de **todos** los commits porque contenía un token
+  real de Meta/WhatsApp hardcodeado (`WHATSAPP_TOKEN`, `VERIFY_TOKEN`,
+  `PHONE_NUMBER_ID`). Los hashes de commit cambiaron; el tag
+  `baseline-herrera-original` se recreó sobre el baseline sin ese archivo.
+  Verificado: `git log --all -p | grep` del token → 0 coincidencias.
+  **Acción externa pendiente de Juan: revocar ese token en el panel de Meta.**
+- Nuevo `README.md` en la raíz del repo.
+- `config/.claude/settings.local.json` deja de trackearse (`.gitignore`).
+- `limpieza-juan` fusionada a `master`.
+- Repositorio remoto: **privado** en GitHub.
+
+### 2026-09-07 — Paso 0: snapshot y bitácora
+
+- **`git init`** en `Main/` (antes no era repo). Motivo: punto de retorno antes
+  de tocar nada.
+- Commit `Estado heredado sin tocar` en rama `master`, tag
+  **`baseline-herrera-original`**. Es el sistema tal como se entregó.
+- Rama de trabajo **`limpieza-juan`** creada a partir de ese commit. Todo el
+  trabajo de limpieza vive aquí.
+- Nuevo: **`.gitignore`** (excluye `__pycache__`, `*.pyc`, entornos virtuales).
+- Nuevo: **`LIMPIEZA_DE_JUAN.md`** (este archivo).
+
+_Nada de código o datos modificado en este paso._
+
+### 2026-09-07 — Paso 1: config central `src/config.py` (archivo nuevo)
+
+- Nuevo módulo **`src/config.py`**: fuente única de modelos, rutas y parámetros.
+  Valores = "Campo B" (lo reproducible hoy). "Campo A" documentado en un bloque
+  comentado.
+- `OLLAMA_URL` **sin valor por defecto**: se lee de la variable de entorno
+  `OLLAMA_URL`; si falta, `config.py` lanza `RuntimeError` con instrucciones.
+  Motivo: la URL hardcodeada (4 valores distintos en el repo) era la causa
+  principal de irreproducibilidad.
+- `PDF_PATH` y `CHROMA_PATH` pasan a ser **rutas absolutas** ancladas a la raíz
+  del repo (`Path(__file__).parents[1]`). Antes eran relativas al CWD y los
+  scripts fallaban si no se corrían exactamente desde `Main/`.
+- `PDF_PATH` corregido: apunta a `data/pdfs/reference/Salud1.pdf` (ubicación
+  real). El default anterior `./Salud1.pdf` estaba roto.
+- Función única `collection_name()` (antes duplicada en `rag_pipeline.py`,
+  `ingest.py` y `run_all.py`).
+
+### 2026-09-07 — Paso 2: los scripts conservados importan de `config.py`
+
+Refactor **sin cambiar el comportamiento del pipeline** (mismos modelos, mismos
+parámetros; solo cambia de dónde se leen).
+
+| Archivo | Cambio |
+|---|---|
+| `src/core/rag_pipeline.py` | Bloques de config (`:142-157`, `:1068-1070`) → alias de `config`. Literales sueltos reemplazados: temperatura, `max_tokens`, `max_tokens` de HyDE, umbral coseno HyDE (`0.55`), opciones de streaming. Se mantienen los nombres de módulo (`OLLAMA_URL`, etc.) para no romper el patrón `rag_pipeline.OLLAMA_URL = ...`. |
+| `src/core/ingest.py` | Bloque de config (`:37-63`) → alias de `config`. Añadido bootstrap de `sys.path` para permitir `from src import config` al correr `python src/core/ingest.py`. |
+| `run_all.py` | Defaults → `config`. Eliminado el `UNIV_URL` engañoso. `run_ingest`/`run_eval` pasan `OLLAMA_URL` por entorno al subproceso. `--test-version` `choices=["v2","v5"]` (antes `v2,v3,v4,v5` con v3/v4 inexistentes). |
+| `evaluation/evaluate_ragas.py` | Defaults de argparse → `config`. `choices` de `--test-version` = `["v2","v5"]`; ramas de import de dataset reducidas a v2/v5. |
+| `src/interfaces/app.py` | `OLLAMA_URL`/`LLM_MODEL`/`EMBED_MODEL` → `config`. |
+| `src/interfaces/chatbot_cli.py` | Defaults de argparse → `config`; eliminado `UNIV_URL`. |
+
+Constante muerta `DEFAULT_LLM` de `rag_pipeline.py:147` eliminada (estaba en el
+bloque reemplazado).
+
+Verificación: `python -m py_compile` OK en los 6 archivos;
+`OLLAMA_URL=... python src/config.py` imprime la config; `grep` de literales de
+modelo/URL fuera de `config.py` → 0 en la ruta reproducible (quedan solo en
+`webhook.py`, `eval_quick.py`, `evaluate.py`, `build_external_dataset.py`, que se
+mueven/archivan en el Paso 3).
+
+---
+
+## 5. Archivos eliminados / movidos
+
+### 2026-09-07 — Paso 3
+
+**Eliminado** (recuperable en el tag `baseline-herrera-original`):
+
+- `src/integration/` completo (`webhook.py`) — integración WhatsApp (Meta Cloud
+  API + ngrok). Fuera del alcance del TDG. Decisión de Juan.
+
+**Movido a `_archive/deprecated_scripts/`** (código muerto):
+
+- `evaluation/evaluate.py` — evaluación por solapamiento de tokens, superada por
+  `evaluate_ragas.py`. No lo importaba nadie.
+- `evaluation/eval_quick.py` — casi-duplicado de `evaluate_ragas.py` con default
+  `--test-version v4` (crasheaba, no existe v4).
+
+**Movido a `tools/`** (utilidades one-off, no son parte del pipeline):
+
+- `src/utils/build_external_dataset.py` → `tools/` — generó los datasets v3/v4/v5.
+  Se conserva como procedencia.
+- `src/utils/generate_pdf.py` → `tools/` — convierte `DOCUMENTACION_PROYECTO.md`
+  a PDF. Cosmético.
+- `src/utils/` queda vacío y se elimina.
+
+**Movido a `_archive/comandos/`**:
+
+- `comandos/*.pdf` (3 archivos) — "comandos del proyecto", obsoletos (rutas viejas).
+
+**Movido a `docs/referencia/`** (huérfanos, no los cargaba ningún `.py`):
+
+- `config/prompts/prompt1.txt` → `docs/referencia/prompt1_UNAL.txt`
+- `config/prompts/prompt2.txt` → `docs/referencia/prompt2_EAN.txt`
+- El system prompt real sigue siendo el literal `_INSTRUCTIONS` en
+  `src/core/rag_pipeline.py`. Estos `.txt` solo sirven de referencia.
+- `config/prompts/` queda vacío y se elimina.
+
+## 6. Cambios de código
+
+Ver entradas del §4 (Pasos 1–2). Resumen: toda la configuración de la ruta
+reproducible (`rag_pipeline`, `ingest`, `run_all`, `evaluate_ragas`, `app`,
+`chatbot_cli`) se lee ahora de `src/config.py`.
+
+## 7. Datasets y colecciones
+
+### Estado actual
+- **Colección ChromaDB en disco**: solo `salud_mxbai_embed_large_latest` (62 chunks).
+- **Datasets en disco**: `test_dataset_v2.py` (15 preguntas), `test_dataset_v5.py` (78).
+  `v3`/`v4` viven en `_archive/deprecated_scripts/` (2002 / 2414 líneas). `v6`/`v7`
+  nunca existieron.
+
+### 2026-09-07 — Paso 4: higiene de `results/evaluations/`
+
+- Nueva carpeta **`results/evaluations/_no_reproducible/`** con 15 CSV movidos ahí
+  + su `README.md` (motivo por archivo):
+  - 7 CSV con embedding `qwen3-embedding:4b` o `nomic-embed-text` → su colección no
+    está en disco.
+  - 7 CSV con `n` ∈ {38, 46, 88} → su dataset fue borrado.
+  - `ragas_model_comparison.csv` → esquema token-overlap muerto, ~75 % vacío.
+  - (incluye la corrida rota `gemma3-4b_20260516_184514`, CP=CR=0, que además era n=46).
+- **38 CSV conservados** en `results/evaluations/` (todos `mxbai-embed-large`,
+  n ∈ {15, 67}) + nuevo `README.md` con tabla de promedios por LLM y el comando
+  para regenerarlos.
+- `results/reports/informes/` **no se toca**: son checkpoints históricos con su
+  `INFORME.md`. Se documenta en el README que los checkpoints 01–03 usan un v2 de
+  10 preguntas y el 04 usa el Campo A → no reproducibles hoy.
+
+> Si Juan adopta el **Campo A** tras revisar el TDG: devolver los 5 CSV
+> `qwen3-embedding-4b___qwen2.5-14b*` de `_no_reproducible/` a `results/evaluations/`
+> tras re-ingestar.
+
+## 8. Reconciliación de documentación
+
+### 2026-09-07 — Paso 5 (parcial)
+
+- **`MANUAL_USUARIO.md`**: árbol de directorios actualizado (añade `src/config.py`,
+  `tools/`, `docs/referencia/`, `LIMPIEZA_DE_JUAN.md`; quita `integration/webhook.py`,
+  `eval_quick.py`, `evaluate.py`, `config/prompts/`). Añadido paso obligatorio
+  `export OLLAMA_URL=...` y `python src/config.py`. URLs `10.4.191.115` de los
+  ejemplos → `$OLLAMA_URL`. Ruta del PDF corregida a `data/pdfs/reference/`.
+  Quitada la mención "WebHook".
+- **`docs/DOCUMENTACION_PROYECTO.md`**: banner al inicio marcándolo como
+  parcialmente desactualizado (describe una "Ruta 2 / Universidad Ean" y flags
+  `--folder` / `--chunk-size` / `--system-prompt` que no existen) y apuntando a
+  `src/config.py`, `LIMPIEZA_DE_JUAN.md` y `MANUAL_USUARIO.md` como fuentes de
+  verdad. Corregido el rótulo de la corrida "v5 78 preguntas" (era de 46) y la
+  afirmación "test_dataset_v5 ~120 preguntas" (son 78).
+
+### Pendiente (editorial — lo decide Juan)
+
+- Reescritura a fondo del cuerpo de `docs/DOCUMENTACION_PROYECTO.md` (quitar la
+  Ruta 2 / EAN, `db_externos*`, comandos inexistentes).
+- `ENTENDIENDO_EL_PROYECTO.md` vive **fuera** del repo (`jere/`, un nivel arriba
+  de `Main/`). Describe el sistema del "Campo A" (`qwen2.5:14b` +
+  `qwen3-embedding:4b`). No se tocó. Reconciliar cuando se confirme la config
+  contra el TDG.
+
+---
+
+## 9. Métricas de referencia registradas
+
+_(se completa en el Paso 6, en la máquina donde se corre el RAG, tras confirmar
+la config con el TDG)_
+
+### Cómo se hará (Paso 6)
+
+```bash
+cd Main/
+export OLLAMA_URL=http://localhost:11434       # o la IP de la GPU universitaria
+conda activate bot                              # entorno con las dependencias
+
+# (solo si el TDG obliga al Campo A) editar src/config.py y:
+# python src/core/ingest.py --embed qwen3-embedding:4b
+
+python src/core/ingest.py                       # verifica que reproduce la colección
+python run_all.py --skip-ingest --test-version v2     # x3
+python run_all.py --skip-ingest --test-version v5     # x3
+```
+
+Registrar aquí: tabla de las 4 métricas (media ± rango sobre 3 corridas) para v2
+y v5, el `git rev-parse HEAD`, y copiar `data/vector_store/chroma_db/` a un
+backup. Luego `git tag baseline-limpio-v1`.

@@ -6,6 +6,24 @@
 
 ---
 
+> ## ⚠️ Documento parcialmente desactualizado (2026-09-07)
+>
+> Este documento describe un diseño de **dos rutas** (UNAL La Paz + Universidad
+> Ean) con carpetas `db_externos` / `db_externos1`, un flag `--system-prompt` y
+> un flag `--chunk-size` que **no existen en el código actual**. El sistema real
+> es de una sola ruta (Área de Salud UNAL La Paz), con el system prompt
+> hardcodeado en `src/core/rag_pipeline.py`.
+>
+> **Fuentes de verdad actuales:**
+> - Configuración (modelos, rutas, parámetros): **`src/config.py`**
+> - Qué cambió y por qué: **`LIMPIEZA_DE_JUAN.md`**
+> - Cómo correr el sistema: **`MANUAL_USUARIO.md`**
+>
+> Las secciones "Ruta 2 / Universidad Ean / db_externos1" y los comandos con
+> `--folder`, `--chunk-size`, `--system-prompt` son históricos/aspiracionales.
+
+---
+
 ## Tabla de Contenidos
 
 1. [Visión General](#visión-general)
@@ -430,29 +448,27 @@ Para desarrollo local sin GPU.
 
 ### Resultados Recientes (Mayo 2026)
 
-#### Ruta 1 - gemma3:4b con mxbai (v5 dataset, 78 preguntas)
+#### gemma3:4b + mxbai — corrida del 2026-05-17
 ```
-faithfulness:        0.758  ✓
-answer_relevancy:    0.668  ✗
-context_precision:   0.649  ✗
-context_recall:      0.667  ✗
+faithfulness:        0.758
+answer_relevancy:    0.668
+context_precision:   0.649
+context_recall:      0.667
 Tiempo: 7651.2s (~2h 8min)
 ```
-
-#### Ruta 2 - prueba3.pdf
-```
-Pendiente evaluación con v5 dataset
-```
+> NOTA (2026-09-07): esta corrida es de un dataset de **46 preguntas** (una
+> versión de v5 que ya no existe en disco), no de 78. El CSV se movió a
+> `results/evaluations/_no_reproducible/`. Para promedios reproducibles y
+> actualizados ver `results/evaluations/README.md`.
 
 ### Generación de Datasets de Prueba
 
-**Via build_external_dataset.py:**
+**Via tools/build_external_dataset.py** (utilidad one-off, ver carpeta `tools/`):
 ```bash
-python build_external_dataset.py --total-qa 120 --version 5
+python tools/build_external_dataset.py --version 5
 ```
-- Extrae preguntas del PDF
-- Genera respuestas con LLM
-- Crea test_dataset_v5.py con ~120 preguntas
+- Extrae preguntas del PDF, genera respuestas con LLM.
+- El `test_dataset_v5.py` que quedó en disco tiene **78 preguntas** (no 120).
 
 ---
 

@@ -25,24 +25,29 @@ import sys, argparse
 if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-# ── Argumentos ────────────────────────────────────────────────────────────────
-UNIV_URL = "http://10.4.191.115:11434"
+# ── Config única ─────────────────────────────────────────────────────────────
+import os
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src import config as _cfg
 
+# ── Argumentos ───────────────────────────────────────────────────────────────
 parser = argparse.ArgumentParser()
-parser.add_argument("--judge",       default="qwen2.5:14b",
+parser.add_argument("--judge",       default=_cfg.JUDGE_LLM,
                     help="Modelo LLM evaluador (qwen2.5:14b, qwen3.5:35b, cogito:70b)")
-parser.add_argument("--embed-judge", default="mxbai-embed-large:latest",
+parser.add_argument("--embed-judge", default=_cfg.JUDGE_EMBED,
                     help="Modelo embedding para AnswerRelevancy")
-parser.add_argument("--rag-llm",     default="gemma3:4b",
+parser.add_argument("--rag-llm",     default=_cfg.LLM_MODEL,
                     help="Modelo LLM del pipeline RAG a evaluar")
-parser.add_argument("--rag-embed",   default="mxbai-embed-large:latest",
+parser.add_argument("--rag-embed",   default=_cfg.EMBED_MODEL,
                     help="Modelo embedding del pipeline RAG a evaluar")
-parser.add_argument("--ollama-url",  default=UNIV_URL,
+parser.add_argument("--ollama-url",  default=_cfg.OLLAMA_URL,
                     help="URL del servidor Ollama para el juez")
-parser.add_argument("--rag-url",     default=UNIV_URL,
+parser.add_argument("--rag-url",     default=_cfg.OLLAMA_URL,
                     help="URL del servidor Ollama para el pipeline RAG")
-parser.add_argument("--test-version", default="v2", choices=["v2", "v3", "v4", "v5"],
-                    help="Versión del dataset a usar: v2 (15), v3 (?), v4 (46), v5 (120)")
+parser.add_argument("--test-version", default=_cfg.DEFAULT_TEST_VERSION,
+                    choices=list(_cfg.TEST_VERSIONS),
+                    help="Dataset de evaluación: v2 (15 preguntas), v5 (78 preguntas)")
 args = parser.parse_args()
 
 print(f"""
@@ -121,17 +126,12 @@ context_precision = ContextPrecision(llm=judge_llm)
 context_recall    = ContextRecall(llm=judge_llm)
 
 
-#PENDIENTE NO OLVIDARME CAMBIAR V2 O V3 o V4 o V5 O V6
+# Solo v2 (15 preguntas) y v5 (78) existen en disco. v3/v4/v6/v7 fueron
+# movidos a _archive/deprecated_scripts/ — ver LIMPIEZA_DE_JUAN.md.
 if args.test_version == "v2":
     from evaluation.datasets.test_dataset_v2 import TEST_DATASET
-elif args.test_version == "v3":
-    from evaluation.datasets.test_dataset_v3 import TEST_DATASET
-elif args.test_version == "v4":
-    from evaluation.datasets.test_dataset_v4 import TEST_DATASET
 elif args.test_version == "v5":
     from evaluation.datasets.test_dataset_v5 import TEST_DATASET
-elif args.test_version == "v6":
-    from evaluation.datasets.test_dataset_v6 import TEST_DATASET
 else:
     raise ValueError(f"Versión de dataset desconocida: {args.test_version}")
 

@@ -37,10 +37,11 @@ except ModuleNotFoundError:
     import rag_pipeline
     from rag_pipeline import load_pipeline
 
-# ── Configuración fija ────────────────────────────────────────────────────────
-OLLAMA_URL  = "http://10.4.191.115:11434"
-LLM_MODEL   = "gemma3:4b"
-EMBED_MODEL = "mxbai-embed-large:latest"
+# ── Configuración (fuente única: src/config.py) ─────────────────────────────
+from src import config as _cfg
+OLLAMA_URL  = _cfg.OLLAMA_URL
+LLM_MODEL   = _cfg.LLM_MODEL
+EMBED_MODEL = _cfg.EMBED_MODEL
 
 rag_pipeline.OLLAMA_URL = OLLAMA_URL
 

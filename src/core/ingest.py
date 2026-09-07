@@ -18,8 +18,8 @@ Estrategia: UN CHUNK = UNA SECCIÓN (o sub-chunk de una sección si es muy larga
   - Las secciones de salud mental y DSR usan chunks más pequeños (1500 chars)
     para mejorar context_precision en preguntas tipo Q6/Q7/Q10.
 
-Uso:
-    python ingest.py                          # ingest Salud1.pdf con qwen3-embedding:4b
+Uso (requiere `export OLLAMA_URL=...`):
+    python ingest.py                          # ingesta Salud1.pdf con el embed de config.py
     python ingest.py --pdf otro_doc.pdf       # otro PDF (mismo embed)
     python ingest.py --embed bge-m3:latest    # cambiar embedder
     python ingest.py --dry-run                # solo parsear y listar secciones
@@ -31,37 +31,27 @@ Backup de la versión con pdfplumber: ingest_pdfplumber.py.bak
 import re
 import sys
 import unicodedata
+from pathlib import Path
 import requests
 import chromadb
 
-# ── Configuración ─────────────────────────────────────────────────────────────
-PDF_PATH    = "./Salud1.pdf"
-CHROMA_PATH = "./data/vector_store/chroma_db"
-OLLAMA_URL  = "http://10.4.191.115:11434"
+# Permite `from src import config` cuando se corre como `python src/core/ingest.py`
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from src import config as _cfg
 
-EMBED_MODEL_DEFAULT = "qwen3-embedding:4b"
+# ── Configuración (fuente única: src/config.py) ──────────────────────────────
+PDF_PATH    = _cfg.PDF_PATH
+CHROMA_PATH = _cfg.CHROMA_PATH
+OLLAMA_URL  = _cfg.OLLAMA_URL
 
-# Límite de chars por chunk según el contexto máximo de cada modelo.
-_MAX_CHUNK_CHARS_BY_MODEL: dict[str, int] = {
-    "mxbai-embed-large":        1400,
-    "mxbai-embed-large:latest": 1400,
-}
-_MAX_CHUNK_CHARS_DEFAULT = 2500
+EMBED_MODEL_DEFAULT = _cfg.EMBED_MODEL
 
-# ── Chunking más fino para secciones problemáticas ────────────────────────────
-# El INFORME de checkpoint marcó Q6 (estrés sin psicoterapia), Q7 (ideación
-# suicida) y Q10 (planificación familiar / DSR) como casos donde el retriever
-# no clava porque los chunks son largos y mezclan varios temas. Bajar el
-# tamaño máximo en estas secciones sube context_precision.
-_FINE_GRAIN_CHARS = 1500
-_FINE_GRAIN_KEYWORDS = (
-    # Salud mental y bienestar
-    "mental", "psico", "escucha", "vital", "suicid", "ansied",
-    "estres", "emocion", "duelo", "crisis", "bienestar",
-    # Derechos sexuales y reproductivos (DSR)
-    "sexual", "reproductiv", "planificacion", "dsr", "anticoncep",
-    "ginecolog", "embarazo",
-)
+_MAX_CHUNK_CHARS_BY_MODEL = _cfg.MAX_CHUNK_CHARS_BY_MODEL
+_MAX_CHUNK_CHARS_DEFAULT  = _cfg.MAX_CHUNK_CHARS_DEFAULT
+
+# Chunking más fino para secciones de salud mental / DSR (sube context_precision).
+_FINE_GRAIN_CHARS    = _cfg.FINE_GRAIN_CHARS
+_FINE_GRAIN_KEYWORDS = _cfg.FINE_GRAIN_KEYWORDS
 
 
 def _normalize(text: str) -> str:
@@ -121,8 +111,7 @@ def _max_chunk_chars(embed_model: str, section_title: str = "") -> int:
     return base
 
 
-def _collection_name(embed_model: str) -> str:
-    return "salud_" + embed_model.replace("-", "_").replace(".", "_").replace(":", "_")
+_collection_name = _cfg.collection_name
 
 
 # ── Embedding via Ollama REST API ─────────────────────────────────────────────
@@ -544,9 +533,8 @@ def ingest(
         dry_run:     si True, solo parsea y lista las secciones, no toca
                      Ollama ni ChromaDB. Útil para validar el parser sobre
                      un PDF nuevo antes de comprometerse con la ingesta real.
-        ollama_url:  URL del servidor Ollama. Si es None, usa el default
-                     del módulo (GPU universitaria). Para correr local pasa
-                     "http://localhost:11434".
+        ollama_url:  URL del servidor Ollama. Si es None, usa config.OLLAMA_URL
+                     (variable de entorno OLLAMA_URL).
     """
     if ollama_url:
         global OLLAMA_URL
@@ -661,7 +649,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--pdf",
         default=PDF_PATH,
-        help="Ruta al PDF a indexar (default: ./Salud1.pdf)",
+        help=f"Ruta al PDF a indexar (default: {PDF_PATH})",
     )
     parser.add_argument(
         "--dry-run",
@@ -671,7 +659,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--ollama-url",
         default=None,
-        help="URL Ollama. Default: GPU universidad. Local: http://localhost:11434",
+        help="URL Ollama. Si se omite, usa la variable de entorno OLLAMA_URL.",
     )
     args = parser.parse_args()
     ingest(

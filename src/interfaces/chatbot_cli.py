@@ -28,14 +28,12 @@ import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
+from src import config as _cfg
 from src.core import rag_pipeline
 from src.core.rag_pipeline import load_pipeline
 
 if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-
-# ── Defaults ─────────────────────────────────────────────────────────────────
-UNIV_URL = "http://localhost:11434"
 
 GREETING = (
     "¡Hola! Soy el asistente virtual del Área de Salud de la UNAL Sede La Paz.\n"
@@ -59,9 +57,9 @@ def wrap(text: str, width: int = 78) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--llm",        default="gemma3:4b")
-    ap.add_argument("--embed",      default="mxbai-embed-large:latest")
-    ap.add_argument("--ollama-url", default=UNIV_URL)
+    ap.add_argument("--llm",        default=_cfg.LLM_MODEL)
+    ap.add_argument("--embed",      default=_cfg.EMBED_MODEL)
+    ap.add_argument("--ollama-url", default=_cfg.OLLAMA_URL)
     ap.add_argument("--show-contexts", action="store_true",
                     help="Mostrar fragmentos del PDF usados en cada respuesta.")
     args = ap.parse_args()

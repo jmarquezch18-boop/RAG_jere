@@ -1,0 +1,137 @@
+"""
+config.py — Fuente ÚNICA de configuración del pipeline RAG del Área de Salud.
+
+Antes de esta limpieza, los modelos, la URL de Ollama y las rutas estaban
+repetidos —con valores distintos— en rag_pipeline.py, ingest.py, run_all.py,
+evaluate_ragas.py, app.py y chatbot_cli.py. Ahora todos importan de aquí.
+
+Para cambiar la configuración base (p. ej. de "Campo B" a "Campo A"): editar
+SOLO este archivo y re-ingestar.
+
+    from src import config
+    print(config.as_dict())
+
+Ver Main/LIMPIEZA_DE_JUAN.md para el contexto completo.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+# Raíz del repo = carpeta que contiene src/ (este archivo vive en src/config.py).
+ROOT = Path(__file__).resolve().parents[1]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CONFIGURACIÓN ACTIVA — "Campo B"
+#
+# Es lo único reproducible hoy sin re-ingestar: la colección que está en disco
+# es `salud_mxbai_embed_large_latest` (62 chunks) y es lo que los runners y las
+# interfaces traían por defecto. Coincide con MANUAL_USUARIO.md.
+#
+# ── Alternativa "Campo A" (INFORMEs 03/04/05 y ENTENDIENDO_EL_PROYECTO.md) ──
+#   LLM_MODEL   = "qwen2.5:14b"
+#   EMBED_MODEL = "qwen3-embedding:4b"      # -> colección salud_qwen3_embedding_4b
+#   JUDGE_EMBED = "nomic-embed-text:latest"
+#   Métricas de referencia checkpoint 04 (15 preguntas, media de 3 corridas):
+#     faithfulness 0.819 / answer_relevancy 0.759 / context_precision 0.940 /
+#     context_recall 0.904
+#   Requiere una re-ingesta:  python src/core/ingest.py --embed qwen3-embedding:4b
+#
+# Adoptar "Campo A" solo si el documento de grado de Herrera Acuña se compromete
+# explícitamente con esa configuración (pendiente de verificar por Juan).
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Modelos ────────────────────────────────────────────────────────────────────
+LLM_MODEL: str = "gemma3:4b"                 # generación de la respuesta final
+HYDE_MODEL: str = "llama3.2:latest"          # hipótesis HyDE (3B, solo velocidad)
+EMBED_MODEL: str = "mxbai-embed-large:latest"  # embeddings de ingesta y retrieval
+RERANK_MODEL: str = "BAAI/bge-reranker-v2-m3"  # cross-encoder local (568M)
+
+# Juez RAGAS (evaluación) ────────────────────────────────────────────────────
+JUDGE_LLM: str = "qwen2.5:14b"
+JUDGE_EMBED: str = "mxbai-embed-large:latest"
+
+# Servidor Ollama ───────────────────────────────────────────────────────────
+# SIN valor por defecto a propósito: cada máquina (PC local, túnel a la GPU
+# universitaria, etc.) usa una URL distinta y hardcodearla fue una de las
+# causas de irreproducibilidad. Hay que exportarla:
+#     export OLLAMA_URL=http://localhost:11434
+OLLAMA_URL: str = os.environ.get("OLLAMA_URL", "")
+if not OLLAMA_URL:
+    raise RuntimeError(
+        "Falta la variable de entorno OLLAMA_URL.\n"
+        "Defínela antes de correr el pipeline, por ejemplo:\n"
+        "    export OLLAMA_URL=http://localhost:11434\n"
+        "    export OLLAMA_URL=http://<ip-gpu-universidad>:11434"
+    )
+
+# Rutas (absolutas, ancladas a la raíz del repo — funcionan desde cualquier CWD)
+PDF_PATH: str = str(ROOT / "data" / "pdfs" / "reference" / "Salud1.pdf")
+CHROMA_PATH: str = str(ROOT / "data" / "vector_store" / "chroma_db")
+
+# Retrieval ─────────────────────────────────────────────────────────────────
+TOP_K: int = 6                  # chunks que llegan al LLM tras el rerank
+RERANK_POOL_K: int = 20         # pool de candidatos que ve el cross-encoder
+HYDE_COS_THRESHOLD: float = 0.55  # coseno mínimo hipótesis↔pregunta para usar HyDE
+
+# Generación ────────────────────────────────────────────────────────────────
+GEN_TEMPERATURE: float = 0.1
+GEN_MAX_TOKENS: int = 1200
+HYDE_MAX_TOKENS: int = 256
+
+# Ingesta / chunking ────────────────────────────────────────────────────────
+MAX_CHUNK_CHARS_DEFAULT: int = 2500
+MAX_CHUNK_CHARS_BY_MODEL: dict[str, int] = {
+    "mxbai-embed-large": 1400,
+    "mxbai-embed-large:latest": 1400,
+}
+FINE_GRAIN_CHARS: int = 1500     # secciones de salud mental / DSR
+FINE_GRAIN_KEYWORDS: tuple[str, ...] = (
+    # salud mental / bienestar
+    "mental", "psico", "escucha", "vital", "suicid", "ansied", "estres",
+    "emocion", "duelo", "crisis", "bienestar",
+    # derechos sexuales y reproductivos
+    "sexual", "reproductiv", "planificacion", "dsr", "anticoncep",
+    "ginecolog", "embarazo",
+)
+
+# Evaluación ────────────────────────────────────────────────────────────────
+DEFAULT_TEST_VERSION: str = "v2"       # test_dataset_v2 (15 preguntas)
+TEST_VERSIONS: tuple[str, ...] = ("v2", "v5")  # únicos datasets que existen en disco
+
+
+def collection_name(embed_model: str = EMBED_MODEL) -> str:
+    """Nombre de la colección ChromaDB para un modelo de embedding dado.
+
+    Reemplaza guiones, puntos y dos-puntos por '_'. Antes esta lógica estaba
+    duplicada en rag_pipeline.py, ingest.py y run_all.py.
+    """
+    return "salud_" + embed_model.replace("-", "_").replace(".", "_").replace(":", "_")
+
+
+def as_dict() -> dict:
+    """Config completa como dict, para loguear al inicio de cada corrida."""
+    return {
+        "llm_model": LLM_MODEL,
+        "hyde_model": HYDE_MODEL,
+        "embed_model": EMBED_MODEL,
+        "rerank_model": RERANK_MODEL,
+        "judge_llm": JUDGE_LLM,
+        "judge_embed": JUDGE_EMBED,
+        "ollama_url": OLLAMA_URL,
+        "pdf_path": PDF_PATH,
+        "chroma_path": CHROMA_PATH,
+        "collection": collection_name(),
+        "top_k": TOP_K,
+        "rerank_pool_k": RERANK_POOL_K,
+        "hyde_cos_threshold": HYDE_COS_THRESHOLD,
+        "gen_temperature": GEN_TEMPERATURE,
+        "gen_max_tokens": GEN_MAX_TOKENS,
+        "default_test_version": DEFAULT_TEST_VERSION,
+    }
+
+
+if __name__ == "__main__":
+    import json
+    print(json.dumps(as_dict(), indent=2, ensure_ascii=False))
