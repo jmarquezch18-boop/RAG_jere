@@ -22,23 +22,28 @@ El script está pensado para correr contra Ollama en localhost
 (localhost:11434). Si vas a usar otro servidor, pasa --ollama-url.
 """
 
+import os
 import sys
 import time
 import argparse
 import subprocess
+from pathlib import Path
 import requests
 import chromadb
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from src import config as _cfg
 
 if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-# ── Defaults (Ollama local) ──────────────────────────────────────────────────
-UNIV_URL     = "http://localhost:11434"
-DEFAULT_LLM  = "gemma3:4b"
-DEFAULT_EMB  = "mxbai-embed-large:latest"
-DEFAULT_JUDGE = "qwen2.5:14b"
-DEFAULT_JUDGE_EMB = "mxbai-embed-large:latest"
-CHROMA_PATH  = "./data/vector_store/chroma_db"
+# ── Defaults (fuente única: src/config.py) ──────────────────────────────────
+DEFAULT_LLM       = _cfg.LLM_MODEL
+DEFAULT_EMB       = _cfg.EMBED_MODEL
+DEFAULT_JUDGE     = _cfg.JUDGE_LLM
+DEFAULT_JUDGE_EMB = _cfg.JUDGE_EMBED
+DEFAULT_OLLAMA_URL = _cfg.OLLAMA_URL
+CHROMA_PATH       = _cfg.CHROMA_PATH
 
 
 def banner(msg: str, ch: str = "━") -> None:
@@ -67,7 +72,7 @@ def check_ollama(url: str, required: list[str]) -> list[str]:
 
 
 def collection_exists(embed_model: str) -> bool:
-    col_name = "salud_" + embed_model.replace("-", "_").replace(".", "_").replace(":", "_")
+    col_name = _cfg.collection_name(embed_model)
     try:
         client = chromadb.PersistentClient(path=CHROMA_PATH)
         names = [c.name for c in client.list_collections()]
@@ -79,11 +84,9 @@ def collection_exists(embed_model: str) -> bool:
 def run_ingest(embed_model: str, url: str) -> None:
     """Corre ingest.py con el modelo de embedding elegido."""
     banner(f"[1/2] INGEST — embed={embed_model}")
-    # Sobrescribir OLLAMA_URL vía variable de entorno / env inline
-    cmd = [sys.executable, "src/core/ingest.py", "--embed", embed_model]
-    env_setter = f"import sys; sys.path.insert(0, '.'); from src.core import ingest; ingest.OLLAMA_URL='{url}'; ingest.ingest('{embed_model}')"
     result = subprocess.run(
-        [sys.executable, "-c", env_setter],
+        [sys.executable, "src/core/ingest.py", "--embed", embed_model, "--ollama-url", url],
+        env={**os.environ, "OLLAMA_URL": url},
         capture_output=False,
     )
     if result.returncode != 0:
@@ -104,7 +107,7 @@ def run_eval(rag_llm: str, rag_embed: str, judge: str, judge_embed: str, url: st
         "--rag-url",     url,
         "--test-version", test_version,
     ]
-    result = subprocess.run(cmd)
+    result = subprocess.run(cmd, env={**os.environ, "OLLAMA_URL": url})
     if result.returncode != 0:
         print("\n[ERROR] RAGAS falló.")
         sys.exit(1)
@@ -116,9 +119,10 @@ def main() -> None:
     ap.add_argument("--rag-embed",   default=DEFAULT_EMB)
     ap.add_argument("--judge",       default=DEFAULT_JUDGE)
     ap.add_argument("--judge-embed", default=DEFAULT_JUDGE_EMB)
-    ap.add_argument("--ollama-url",  default=UNIV_URL)
-    ap.add_argument("--test-version", default="v2", choices=["v2", "v3", "v4", "v5"],
-                    help="Versión del dataset: v2 (15), v3 (?), v4 (46), v5 (120)")
+    ap.add_argument("--ollama-url",  default=DEFAULT_OLLAMA_URL)
+    ap.add_argument("--test-version", default=_cfg.DEFAULT_TEST_VERSION,
+                    choices=list(_cfg.TEST_VERSIONS),
+                    help="Dataset de evaluación: v2 (15 preguntas), v5 (78 preguntas)")
     ap.add_argument("--skip-ingest", action="store_true",
                     help="Saltar ingesta (usar la colección ya existente).")
     ap.add_argument("--force-ingest", action="store_true",

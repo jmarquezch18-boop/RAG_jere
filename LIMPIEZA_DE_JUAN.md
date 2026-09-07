@@ -86,6 +86,46 @@ Resultados en `results/evaluations/ragas_official_<embed>___<llm>_<timestamp>.cs
 
 _Nada de código o datos modificado en este paso._
 
+### 2026-09-07 — Paso 1: config central `src/config.py` (archivo nuevo)
+
+- Nuevo módulo **`src/config.py`**: fuente única de modelos, rutas y parámetros.
+  Valores = "Campo B" (lo reproducible hoy). "Campo A" documentado en un bloque
+  comentado.
+- `OLLAMA_URL` **sin valor por defecto**: se lee de la variable de entorno
+  `OLLAMA_URL`; si falta, `config.py` lanza `RuntimeError` con instrucciones.
+  Motivo: la URL hardcodeada (4 valores distintos en el repo) era la causa
+  principal de irreproducibilidad.
+- `PDF_PATH` y `CHROMA_PATH` pasan a ser **rutas absolutas** ancladas a la raíz
+  del repo (`Path(__file__).parents[1]`). Antes eran relativas al CWD y los
+  scripts fallaban si no se corrían exactamente desde `Main/`.
+- `PDF_PATH` corregido: apunta a `data/pdfs/reference/Salud1.pdf` (ubicación
+  real). El default anterior `./Salud1.pdf` estaba roto.
+- Función única `collection_name()` (antes duplicada en `rag_pipeline.py`,
+  `ingest.py` y `run_all.py`).
+
+### 2026-09-07 — Paso 2: los scripts conservados importan de `config.py`
+
+Refactor **sin cambiar el comportamiento del pipeline** (mismos modelos, mismos
+parámetros; solo cambia de dónde se leen).
+
+| Archivo | Cambio |
+|---|---|
+| `src/core/rag_pipeline.py` | Bloques de config (`:142-157`, `:1068-1070`) → alias de `config`. Literales sueltos reemplazados: temperatura, `max_tokens`, `max_tokens` de HyDE, umbral coseno HyDE (`0.55`), opciones de streaming. Se mantienen los nombres de módulo (`OLLAMA_URL`, etc.) para no romper el patrón `rag_pipeline.OLLAMA_URL = ...`. |
+| `src/core/ingest.py` | Bloque de config (`:37-63`) → alias de `config`. Añadido bootstrap de `sys.path` para permitir `from src import config` al correr `python src/core/ingest.py`. |
+| `run_all.py` | Defaults → `config`. Eliminado el `UNIV_URL` engañoso. `run_ingest`/`run_eval` pasan `OLLAMA_URL` por entorno al subproceso. `--test-version` `choices=["v2","v5"]` (antes `v2,v3,v4,v5` con v3/v4 inexistentes). |
+| `evaluation/evaluate_ragas.py` | Defaults de argparse → `config`. `choices` de `--test-version` = `["v2","v5"]`; ramas de import de dataset reducidas a v2/v5. |
+| `src/interfaces/app.py` | `OLLAMA_URL`/`LLM_MODEL`/`EMBED_MODEL` → `config`. |
+| `src/interfaces/chatbot_cli.py` | Defaults de argparse → `config`; eliminado `UNIV_URL`. |
+
+Constante muerta `DEFAULT_LLM` de `rag_pipeline.py:147` eliminada (estaba en el
+bloque reemplazado).
+
+Verificación: `python -m py_compile` OK en los 6 archivos;
+`OLLAMA_URL=... python src/config.py` imprime la config; `grep` de literales de
+modelo/URL fuera de `config.py` → 0 en la ruta reproducible (quedan solo en
+`webhook.py`, `eval_quick.py`, `evaluate.py`, `build_external_dataset.py`, que se
+mueven/archivan en el Paso 3).
+
 ---
 
 ## 5. Archivos eliminados / movidos
@@ -94,7 +134,9 @@ _(se completa en el Paso 3)_
 
 ## 6. Cambios de código
 
-_(se completa en los Pasos 1–2)_
+Ver entradas del §4 (Pasos 1–2). Resumen: toda la configuración de la ruta
+reproducible (`rag_pipeline`, `ingest`, `run_all`, `evaluate_ragas`, `app`,
+`chatbot_cli`) se lee ahora de `src/config.py`.
 
 ## 7. Datasets y colecciones
 

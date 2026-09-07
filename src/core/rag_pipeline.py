@@ -138,23 +138,19 @@ def classify_question(question: str) -> str:
     return 'simple'
 
 
-# ── Configuración ─────────────────────────────────────────────────────────────
-CHROMA_PATH     = "./data/vector_store/chroma_db"
-def _collection_name(embed_model: str) -> str:
-    return "salud_" + embed_model.replace("-", "_").replace(".", "_").replace(":", "_")
-EMBED_MODEL     = "qwen3-embedding:4b"                 # SOTA multilingüe para ES
-OLLAMA_URL      = "http://localhost:11434"             # GPU local
-DEFAULT_LLM     = "qwen2.5:14b"                        # best-of-breed en español
-TOP_K           = 6                                     # chunks que recibe el LLM después del rerank.
-                                                        # Con reranker+pool=20, 6 chunks de alta
-                                                        # calidad son suficientes. Subir a 8 rompe
-                                                        # AR porque el bot se extiende demasiado.
-RERANK_POOL_K   = 20                                    # chunks que pesca el retriever antes del rerank.
-                                                        # El cross-encoder reordena los 20 y entrega
-                                                        # los TOP_K mejores al LLM.
-RERANK_MODEL    = "BAAI/bge-reranker-v2-m3"             # cross-encoder multilingüe, 568M, SOTA
-                                                        # en español. Se descarga 1 vez (~1.1 GB) y
-                                                        # se cachea localmente.
+# ── Configuración ────────────────────────────────────────────────────────────
+# Todos los valores vienen de src/config.py (fuente única). Se mantienen como
+# nombres de módulo para no romper el resto del archivo ni el patrón de override
+# `rag_pipeline.OLLAMA_URL = ...` que usan evaluate_ragas.py / app.py / chatbot_cli.py.
+from src import config as _cfg
+
+CHROMA_PATH   = _cfg.CHROMA_PATH
+_collection_name = _cfg.collection_name
+EMBED_MODEL   = _cfg.EMBED_MODEL
+OLLAMA_URL    = _cfg.OLLAMA_URL
+TOP_K         = _cfg.TOP_K
+RERANK_POOL_K = _cfg.RERANK_POOL_K
+RERANK_MODEL  = _cfg.RERANK_MODEL
 
 
 # ── Embedding (reutilizado desde ingest.py sin importarlo) ────────────────────
@@ -336,7 +332,7 @@ class HyDERetriever:
                 norm_q  = sum(a * a for a in query_vec_for_hyde) ** 0.5
                 norm_h  = sum(a * a for a in hyp_vec) ** 0.5
                 cosine  = dot / (norm_q * norm_h) if norm_q and norm_h else 0.0
-                if cosine < 0.55:
+                if cosine < _cfg.HYDE_COS_THRESHOLD:
                     hypothesis = query   # hipótesis fuera de tema → fallback
         except Exception:
             hypothesis = query
@@ -1053,7 +1049,7 @@ class SaludRAG(dspy.Module):
             model=model,
             messages=messages,
             stream=True,
-            options={"temperature": 0.1, "num_predict": 1200},
+            options={"temperature": _cfg.GEN_TEMPERATURE, "num_predict": _cfg.GEN_MAX_TOKENS},
         )
         for chunk in stream:
             try:
@@ -1065,12 +1061,12 @@ class SaludRAG(dspy.Module):
 
 
 # ── Función de carga del pipeline ─────────────────────────────────────────────
-LLM_MODEL   = "qwen2.5:14b"              # generación en ES, 16GB VRAM
-HYDE_MODEL  = "llama3.2:latest"          # 3B — suficiente para hipótesis HyDE
-EMBED_MODEL = "qwen3-embedding:4b"       # embeddings multilingües SOTA
+LLM_MODEL   = _cfg.LLM_MODEL             # generación
+HYDE_MODEL  = _cfg.HYDE_MODEL            # 3B — suficiente para hipótesis HyDE
+EMBED_MODEL = _cfg.EMBED_MODEL           # embeddings de ingesta y retrieval
 
 
-def _make_lm(model: str, max_tokens: int = 1200) -> dspy.LM:
+def _make_lm(model: str, max_tokens: int = _cfg.GEN_MAX_TOKENS) -> dspy.LM:
     """
     LLM wrapper. max_tokens=1200 es el punto medio:
     - 1500 daba respuestas muy largas → timeouts del juez RAGAS.
@@ -1083,7 +1079,7 @@ def _make_lm(model: str, max_tokens: int = 1200) -> dspy.LM:
         f"ollama_chat/{model}",
         api_base=OLLAMA_URL,
         api_key="ollama",
-        temperature=0.1,
+        temperature=_cfg.GEN_TEMPERATURE,
         max_tokens=max_tokens,
         cache=False,
     )
@@ -1099,8 +1095,8 @@ def load_pipeline(
     Carga el pipeline RAG.
 
     Args:
-        model:        modelo Ollama para generación (ej. "qwen2.5:14b").
-        embed_model:  modelo Ollama para embeddings (ej. "qwen3-embedding:4b").
+        model:        modelo Ollama para generación (default config.LLM_MODEL).
+        embed_model:  modelo Ollama para embeddings (default config.EMBED_MODEL).
         hyde_model:   modelo Ollama pequeño para generar hipótesis HyDE.
                       La hipótesis no necesita calidad, solo necesita estar en
                       el espacio semántico correcto → un 3B es suficiente y
@@ -1113,7 +1109,7 @@ def load_pipeline(
         Instancia de SaludRAG.
     """
     lm      = _make_lm(model)
-    hyde_lm = _make_lm(hyde_model, max_tokens=256)  # 256 tokens > 1-3 oraciones
+    hyde_lm = _make_lm(hyde_model, max_tokens=_cfg.HYDE_MAX_TOKENS)  # 1-3 oraciones
 
     col_name   = _collection_name(embed_model)
     client     = chromadb.PersistentClient(path=CHROMA_PATH)
