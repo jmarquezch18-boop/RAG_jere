@@ -1,0 +1,297 @@
+ PDFs procesados : 1
+  Total pares QA  : 78
+  Easy            : 43
+  Medium          : 35
+  Archivo JSON    : dataset_externos_20260520_190535.json
+  Módulo Python   : test_dataset_v5.py
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : gemma3:4b
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://10.4.191.115:11434
+  Ollama juez:http://10.4.191.115:11434
+╚══════════════════════════════════════════════════════════════╝
+======================================================================
+PROMEDIOS
+======================================================================
+  faithfulness              0.918  ✓
+  answer_relevancy          0.833  ✓
+  context_precision         0.839  ✓
+  context_recall            0.888  ✓
+
+Guardado en: ragas_official_mxbai-embed-large-latest___gemma3-4b_20260520_213110.csv
+Copia 'última corrida' en: ragas_latest_mxbai-embed-large-latest___gemma3-4b.csv
+
+
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : qwen3:8b
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://10.4.191.115:11434
+  Ollama juez:http://10.4.191.115:11434
+╚══════════════════════════════════════════════════════════════╝
+
+======================================================================
+PROMEDIOS
+======================================================================
+  faithfulness              0.837  ✓  (1 timeout)
+  answer_relevancy          0.753  ✓
+  context_precision         0.836  ✓
+  context_recall            0.888  ✓
+
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : qwen2.5:7b
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://10.4.191.115:11434
+  Ollama juez:http://10.4.191.115:11434
+╚══════════════════════════════════════════════════════════════╝
+
+
+  ======================================================================
+PROMEDIOS
+======================================================================
+  faithfulness              0.842  ✓
+  answer_relevancy          0.803  ✓
+  context_precision         0.852  ✓
+  context_recall            0.903  ✓
+
+Guardado en: ragas_official_mxbai-embed-large-latest___qwen2.5-7b_20260521_134035.csv
+Copia 'última corrida' en: ragas_latest_mxbai-embed-large-latest___qwen2.5-7b.csv
+
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : llama3.1:latest
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://localhost:11434
+  Ollama juez:http://localhost:11434
+╚══════════════════════════════════════════════════════════════╝
+
+PROMEDIOS
+======================================================================
+  faithfulness              0.860  ✓
+  answer_relevancy          0.860  ✓
+  context_precision         0.834  ✓
+  context_recall            0.888  ✓
+
+Guardado en: ragas_official_mxbai-embed-large-latest___llama3.1-latest_20260522_124850.csv
+Copia 'última corrida' en: ragas_latest_mxbai-embed-large-latest___llama3.1-latest.csv
+
+══════════════════════════════════════════════════════════════════════
+  LISTO — tiempo eval: 8143.4s
+══════════════════════════════════════════════════════════════════════
+  Archivo CSV: ragas_official_<embed>___<llm>.csv
+  Revisa los promedios por métrica arriba.
+
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : llama3:latest
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://localhost:11434
+  Ollama juez:http://localhost:11434
+╚══════════════════════════════════════════════════════════════╝
+
+  ======================================================================
+PROMEDIOS
+======================================================================
+  faithfulness              0.784  ✓  (1 timeout)
+  answer_relevancy          0.793  ✓
+  context_precision         0.840  ✓
+  context_recall            0.918  ✓
+
+Guardado en: ragas_official_mxbai-embed-large-latest___llama3-latest_20260522_160942.csv
+Copia 'última corrida' en: ragas_latest_mxbai-embed-large-latest___llama3-latest.csv
+
+══════════════════════════════════════════════════════════════════════
+  LISTO — tiempo eval: 9224.4s
+══════════════════════════════════════════════════════════════════════
+  Archivo CSV: ragas_official_<embed>___<llm>.csv
+  Revisa los promedios por métrica arriba
+
+
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : openhermes:v2.5
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://localhost:11434
+  Ollama juez:http://localhost:11434
+╚══════════════════════════════════════════════════════════════╝
+
+  ======================================================================
+PROMEDIOS
+======================================================================
+  faithfulness              0.785  ✓
+  answer_relevancy          0.850  ✓
+  context_precision         0.828  ✓
+  context_recall            0.918  ✓
+
+Guardado en: ragas_official_mxbai-embed-large-latest___openhermes-v2.5_20260522_205015.csv
+Copia 'última corrida' en: ragas_latest_mxbai-embed-large-latest___openhermes-v2.5.csv
+
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : neural-chat:latest
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://localhost:11434
+  Ollama juez:http://localhost:11434
+╚══════════════════════════════════════════════════════════════╝
+
+══════════════════════════════════════════════════════════════════════
+  LISTO — tiempo eval: 8754.8s
+══════════════════════════════════════════════════════════════════════
+  Archivo CSV: ragas_official_<embed>___<llm>.csv
+  Revisa los promedios por métrica arriba.
+
+
+  ======================================================================
+PROMEDIOS
+======================================================================
+  faithfulness              0.732  ✓
+  answer_relevancy          0.767  ✓
+  context_precision         0.840  ✓
+  context_recall            0.903  ✓
+
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : starling-lm:latest
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://localhost:11434
+  Ollama juez:http://localhost:11434
+╚══════════════════════════════════════════════════════════════╝
+
+  ======================================================================
+PROMEDIOS
+======================================================================
+  faithfulness              0.697  ✗
+  answer_relevancy          0.843  ✓
+  context_precision         0.839  ✓
+  context_recall            0.888  ✓
+
+Guardado en: ragas_official_mxbai-embed-large-latest___starling-lm-latest_20260523_040026.csv
+Copia 'última corrida' en: ragas_latest_mxbai-embed-large-latest___starling-lm-latest.csv
+
+══════════════════════════════════════════════════════════════════════
+  LISTO — tiempo eval: 11323.0s
+══════════════════════════════════════════════════════════════════════
+  Archivo CSV: ragas_official_<embed>___<llm>.csv
+  Revisa los promedios por métrica arriba.
+
+
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : neural-chat:latest
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://localhost:11434
+  Ollama juez:http://localhost:11434
+╚══════════════════════════════════════════════════════════════╝
+
+  ======================================================================
+PROMEDIOS
+======================================================================
+  faithfulness              0.734  ✓
+  answer_relevancy          0.761  ✓
+  context_precision         0.857  ✓
+  context_recall            0.925  ✓
+
+Guardado en: ragas_official_mxbai-embed-large-latest___neural-chat-latest_20260530_024532.csv
+Copia 'última corrida' en: ragas_latest_mxbai-embed-large-latest___neural-chat-latest.csv
+
+══════════════════════════════════════════════════════════════════════
+  LISTO — tiempo eval: 9144.8s
+══════════════════════════════════════════════════════════════════════
+  Archivo CSV: ragas_official_<embed>___<llm>.csv
+  Revisa los promedios por métrica arriba.
+
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : gemma2:latest
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://localhost:11434
+  Ollama juez:http://localhost:11434
+╚══════════════════════════════════════════════════════════════╝
+
+  ======================================================================
+PROMEDIOS
+======================================================================
+  faithfulness              0.849  ✓
+  answer_relevancy          0.809  ✓
+  context_precision         0.830  ✓
+  context_recall            0.888  ✓
+
+Guardado en: ragas_official_mxbai-embed-large-latest___gemma2-latest_20260530_101230.csv
+Copia 'última corrida' en: ragas_latest_mxbai-embed-large-latest___gemma2-latest.csv
+
+
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : openhermes:v2.5
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://localhost:11434
+  Ollama juez:http://localhost:11434
+╚══════════════════════════════════════════════════════════════╝
+
+
+======================================================================
+PROMEDIOS
+======================================================================
+  faithfulness              0.699  ✗
+  answer_relevancy          0.672  ✗
+  context_precision         0.949  ✓
+  context_recall            0.889  ✓
+
+Guardado en: ragas_official_mxbai-embed-large-latest___openhermes-v2.5_20260601_114729.csv
+Copia 'última corrida' en: ragas_latest_mxbai-embed-large-latest___openhermes-v2.5.csv
+
+══════════════════════════════════════════════════════════════════════
+  LISTO — tiempo eval: 2229.2s
+══════════════════════════════════════════════════════════════════════
+  Archivo CSV: ragas_official_<embed>___<llm>.csv
+  Revisa los promedios por métrica arriba.
+
+╔══════════════════════════════════════════════════════════════╗
+  RAGAS Evaluation
+  Juez LLM  : qwen2.5:14b
+  Juez embed: mxbai-embed-large:latest
+  RAG LLM   : llama3:latest
+  RAG embed : mxbai-embed-large:latest
+  Ollama RAG: http://localhost:11434
+  Ollama juez:http://localhost:11434
+╚══════════════════════════════════════════════════════════════╝
+
+  ======================================================================
+PROMEDIOS
+======================================================================
+  faithfulness              0.557  ✗
+  answer_relevancy          0.617  ✗
+  context_precision         0.945  ✓
+  context_recall            0.964  ✓
+
+Guardado en: ragas_official_mxbai-embed-large-latest___llama3-latest_20260601_154540.csv
+Copia 'última corrida' en: ragas_latest_mxbai-embed-large-latest___llama3-latest.csv
+
+══════════════════════════════════════════════════════════════════════
+  LISTO — tiempo eval: 2308.1s
+══════════════════════════════════════════════════════════════════════
+

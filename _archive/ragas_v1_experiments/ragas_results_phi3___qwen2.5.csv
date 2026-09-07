@@ -1,0 +1,21 @@
+pregunta,context_recall,answer_recall,hallucination_rate,chunks_k,respuesta
+¿Cuál es el número para activar el servicio de Área Protegida en la Se,1.0,0.182,0.0,17,320 524 11 08
+¿Cómo activo la póliza de accidentes estudiantiles si tengo un acciden,0.95,0.8,0.244,14,"Para activar tu cobertura con la póliza estudiantil universitaria por un accidente, debes realizar lo siguiente: Llama d"
+¿Qué documentos necesito para convalidar una incapacidad médica?,0.947,0.632,0.185,17,"Para convalidar una incapacidad médica, es necesario presentar los siguientes documentos:
+
+1. Soportes médicos originale"
+¿Qué es la portabilidad en salud y cuándo aplica?,0.915,0.83,0.169,18,La portabilidad es un mecanismo que permite a los afiliados al Sistema General de Seguridad Social en Salud (SGSSS) acce
+¿En qué horario puedo ir a consulta médica de medicina general en el c,0.95,0.65,0.15,18,Los estudiantes pueden acudir a su consulta médica de medicina general dentro del campus los martes de 8 a 12 m. desde e
+¿Qué es Primera Escucha y cuántas sesiones incluye?,1.0,0.962,0.0,18,"Primera escucha es un espacio de orientación y acompañamiento psicosocial que incluye escucha activa, estrategias psicoe"
+¿Qué debo hacer ante un caso de riesgo suicida en el campus?,0.972,0.722,0.236,18,"En caso de un riesgo suicida en el campus, es importante actuar rápidamente siguiendo estos pasos:
+
+A- Notificar inmedia"
+¿Qué es la Línea Vital y para qué sirve?,1.0,0.865,0.194,17,"{'reasoning': 'La Línea Vital es un servicio que brinda asistencia para casos de depresión, ansiedad, crisis emocionales"
+¿Qué plazo tengo para presentar una incapacidad médica ante el Área de,0.895,0.526,0.091,18,Los estudiantes tienen hasta un máximo de treinta (30) días calendario desde la fecha de expedición para presentar una s
+¿A qué correo debo escribir si tengo dudas sobre temas de salud en la ,0.947,0.789,0.385,18,"Si tienes alguna inquietud o necesitas información relacionada con los servicios del Área de Salud en la Sede La Paz, po"
+¿Cuántos días hábiles tiene el Área de Salud para enviarme el formato ,0.968,0.774,0.133,18,El Área de Salud tiene un plazo no mayor a cinco (5) días hábiles para verificar los criterios establecidos y realizar l
+¿Necesito haber ido al médico antes de que el Área de Salud me convali,0.767,0.467,0.308,18,"Sí, es indispensable para los estudiantes que asistan a su EPS o urgencias antes de solicitar la convalidación. Esto se "
+¿Puedo enviar los documentos de mi incapacidad por correo electrónico?,0.8,0.65,0.333,18,"Sí, puede enviar los documentos de su incapacidad por correo electrónico. Sin embargo, es importante que primero present"
+¿En qué horario atiende la Línea Vital?,1.0,0.0,0.818,14,El texto original no contiene información detallada acerca de los horarios específicos dentro del formato JSON solicitad
+¿Primera Escucha me da un diagnóstico médico o un tratamiento?,1.0,0.05,0.0,18,No
+¿Hay una línea gratuita para activar la póliza de accidentes estudiant,0.867,0.8,0.0,17,"Sí, hay una línea gratuita para activar la póliza de accidentes estudiantiles. Llama desde tu celular al #533 Opción 5 ("

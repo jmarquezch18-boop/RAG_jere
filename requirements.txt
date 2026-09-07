@@ -1,0 +1,37 @@
+# === LLM Framework ===
+dspy>=2.5.0
+
+# === Vector Store ===
+chromadb>=0.5.0
+
+# === Ollama Python client ===
+ollama>=0.3.0
+
+# === PDF parsing ===
+# Docling: parsing estructural con modelos ML, soporta tablas, OCR y layouts
+# complejos. Generaliza a PDFs arbitrarios sin depender de heurísticas Bold.
+# Primera instalación descarga ~500 MB-1 GB de modelos (layout + OCR).
+# Reemplaza a pdfplumber. Backup: ingest_pdfplumber.py.bak
+docling>=2.0.0
+
+# pypdf queda como dependencia indirecta (lo usan otras libs como ragas).
+pypdf>=4.0.0
+
+# === Streamlit frontend ===
+streamlit>=1.40.0
+
+# === RAGAS evaluation (0.2+ usa pydantic v2, compatible con Python 3.14) ===
+ragas>=0.2.0
+
+# === LangChain (requerido por RAGAS; langchain-ollama para Ollama) ===
+langchain-ollama>=0.2.0
+langchain-core>=0.3.0
+
+# === Cross-encoder reranker (BGE, local, multilingüe) ===
+# Sube context_precision al filtrar chunks recuperados semánticamente.
+sentence-transformers>=3.0.0
+
+# === Utilities ===
+pandas>=2.0.0
+requests>=2.31.0
+

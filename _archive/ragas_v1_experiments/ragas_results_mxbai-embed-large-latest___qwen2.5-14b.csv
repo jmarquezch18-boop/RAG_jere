@@ -1,0 +1,9 @@
+pregunta,context_recall,answer_recall,hallucination_rate,chunks_k,respuesta
+¿Qué documentos necesito para convalidar una incapacidad médica?,0.947,0.947,0.161,14,"Para convalidar una incapacidad médica en la Universidad Nacional de Colombia, Sede La Paz, necesitas los siguientes doc"
+¿Qué es la portabilidad en salud y cuándo aplica?,0.915,0.596,0.225,18,La portabilidad en salud permite a los afiliados del sistema de salud colombiano acceder a servicios médicos en cualquie
+¿Qué es Primera Escucha y cuántas sesiones incluye?,1.0,0.423,0.2,15,Primera Escucha es un servicio de apoyo psicológico que ofrece la Universidad Nacional de Colombia en la Sede de La Paz 
+¿Qué debo hacer ante un caso de riesgo suicida en el campus?,0.972,0.889,0.286,16,"Si te encuentras con una situación de riesgo suicida en el campus, debes activar al área de salud y acompañamiento integ"
+¿Qué es la Línea Vital y para qué sirve?,1.0,0.378,0.433,16,La Línea Vital es un recurso diseñado para brindar apoyo a personas que enfrentan situaciones de crisis o emergencias re
+¿Cuántos días hábiles tiene el Área de Salud para enviarme el formato ,1.0,0.516,0.182,18,El Área de Salud tiene un plazo máximo de 5 días hábiles para enviar el formato de convalidación una vez que ha recibido
+¿Necesito haber ido al médico antes de que el Área de Salud me convali,0.867,0.5,0.444,18,"Sí, es necesario haber ido al médico antes de que el Área de Salud te convalide la excusa. Debes presentar la documentac"
+¿Primera Escucha me da un diagnóstico médico o un tratamiento?,1.0,0.4,0.565,15,La Primera Escucha no te da un diagnóstico médico ni proporciona tratamiento. Es una consulta inicial para evaluar tus n

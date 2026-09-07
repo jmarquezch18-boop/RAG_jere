@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Entornos
+.venv/
+venv/
+.env
+
+# SO / editor
+.DS_Store
+*.swp

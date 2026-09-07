@@ -1,0 +1,9 @@
+pregunta,context_recall,answer_recall,hallucination_rate,chunks_k,respuesta
+¿Qué documentos necesito para convalidar una incapacidad médica?,0.974,0.026,1.0,14,You will also need to submit a copy of your medical records and a doctor's note explaining the reason for your absence.
+¿Qué es la portabilidad en salud y cuándo aplica?,0.0,0.0,1.0,0,[ERROR: AdapterParseError]
+¿Qué es Primera Escucha y cuántas sesiones incluye?,0.0,0.0,1.0,0,[ERROR: AdapterParseError]
+¿Qué debo hacer ante un caso de riesgo suicida en el campus?,1.0,0.028,1.0,15,"{'type': 'text', 'content': 'The student should seek help from a trusted adult, such as a parent or teacher, and follow "
+¿Qué es la Línea Vital y para qué sirve?,1.0,0.27,0.579,13,La Línea Vital es una línea de protección social que ayuda a los individuos y la comunidad para garantizar su bienestar 
+¿Cuántos días hábiles tiene el Área de Salud para enviarme el formato ,0.0,0.0,1.0,0,[ERROR: AdapterParseError]
+¿Necesito haber ido al médico antes de que el Área de Salud me convali,0.0,0.0,1.0,0,[ERROR: AdapterParseError]
+¿Primera Escucha me da un diagnóstico médico o un tratamiento?,1.0,0.05,1.0,12,That's correct! It is important to seek the advice of a doctor or healthcare provider for any medical issues you may be 

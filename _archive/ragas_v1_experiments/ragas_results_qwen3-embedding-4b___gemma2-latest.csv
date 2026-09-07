@@ -1,0 +1,14 @@
+pregunta,context_recall,answer_recall,hallucination_rate,chunks_k,respuesta
+¿Qué documentos necesito para convalidar una incapacidad médica?,0.974,0.895,0.143,14,"Para convalidar una incapacidad médica, necesitas:
+
+* **Documento original** de la incapacidad emitida por un profesiona"
+¿Qué es la portabilidad en salud y cuándo aplica?,0.915,0.34,0.083,15,"La portabilidad en salud es el cambio de afiliación a una EPS diferente, ya sea dentro del mismo régimen o con cambio de"
+¿Qué es Primera Escucha y cuántas sesiones incluye?,1.0,1.0,0.087,14,La Primera Escucha es un espacio de orientación y acompañamiento psicosocial que ofrece la Sede de La Paz. Incluye escuc
+¿Qué debo hacer ante un caso de riesgo suicida en el campus?,1.0,0.806,0.0,15,"Ante un caso de riesgo suicida en el campus debes:
+
+A- Notificar a la red familiar de la persona.
+B- Realizar contención"
+¿Qué es la Línea Vital y para qué sirve?,1.0,0.865,0.083,16,"La Línea Vital 310 566 82 34 es un servicio de atención en salud mental disponible las 24 horas del día, los 7 días de l"
+¿Cuántos días hábiles tiene el Área de Salud para enviarme el formato ,1.0,0.355,0.125,18,El Área de Salud tiene un plazo máximo de 30 días calendario para enviarte el formato de convalidación.
+¿Necesito haber ido al médico antes de que el Área de Salud me convali,0.867,0.3,0.286,18,"Sí, necesitas haber ido al médico antes de que el Área de Salud te convalide la excusa médica. Necesitas los soportes de"
+¿Primera Escucha me da un diagnóstico médico o un tratamiento?,1.0,0.35,0.067,13,"No, la Primera Escucha no te da un diagnóstico médico o un tratamiento. Es un espacio de orientación y acompañamiento ps"

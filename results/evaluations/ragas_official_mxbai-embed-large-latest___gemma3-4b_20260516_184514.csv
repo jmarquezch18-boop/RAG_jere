@@ -1,0 +1,253 @@
+question,retrieved_contexts,response,reference,faithfulness,answer_relevancy,context_precision,context_recall
+¿Qué es lo primero que se hace en el procedimiento de identificación de factores de riesgo?,[],No tengo esa información disponible. Te recomiendo escribir a salud_delapaz@unal.edu.co para una respuesta precisa.,Se evalúa la Historia Clínica.,0.5,0.0,0.0,0.0
+"Si estoy en el campus y necesito ayuda con un problema de salud, ¿qué programa puedo usar para recibir atención prioritaria?",[],"Llama al **320 524 11 08** (Área Protegida), disponible 24/7. Es el servicio de emergencias del campus — ellos acudirán de inmediato con personal capacitado. No intentes mover a tu compañero sin acompañamiento de un profesional.",Puedes utilizar el programa de apoyo a la atención primaria y de emergencias.,0.0,0.7570081208361704,0.0,0.0
+"Si estoy en el campus y necesito atención médica urgente, ¿a quién debería llamar?",[],"Llama al **320 524 11 08** (Área Protegida), disponible 24/7. Es el servicio de emergencias del campus — ellos acudirán de inmediato con personal capacitado. No intentes mover a tu compañero sin acompañamiento de un profesional.
+
+Si la situación es de riesgo psicológico o crisis emocional, también puedes comunicarte con la Línea Vital al **310 566 82 34**, disponible 24 horas.",Deberías notificar inmediatamente al servicio de vigilancia o puedes activar directamente el servicio de Área Protegida llamando al número 320 524 11 08.,0.0,0.649232014710826,0.0,0.0
+¿Qué sucede si me encuentro en el campus durante fines de semana y necesito atención médica?,[],"Llama al **320 524 11 08** (Área Protegida), disponible 24/7. Es el servicio de emergencias del campus — ellos acudirán de inmediato con personal capacitado. No intentes mover a tu compañero sin acompañamiento de un profesional.
+
+Si la situación es de riesgo psicológico o crisis emocional, también puedes comunicarte con la Línea Vital al **310 566 82 34**, disponible 24 horas.","Si estás en el campus durante fines de semana y requieres atención médica, debes notificar al personal de vigilancia para que activen la Brigada de Emergencias. Mantén la calma hasta que llegue ayuda profesional.",0.0,0.5450364924597143,0.0,0.0
+¿A quién se le puede llamar en caso de emergencia médica mientras estoy en el campus?,[],"Llama al **320 524 11 08** (Área Protegida), disponible 24/7. Es el servicio de emergencias del campus — ellos acudirán de inmediato con personal capacitado.",Debes notificar a tu acudiente o red familiar para que te acompañen cuando salgas del hospital. Recuerda decirles que estás en el Campus de la Universidad Nacional de Colombia Sede La Paz.,0.0,0.9548682891906868,0.0,0.0
+¿Qué documentos necesito presentar si mi padre fallece y quiero reclamar la cobertura de auxilio educativo?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+Para reclamar la cobertura del auxilio educativo por fallecimiento de tu padre, es necesario presentar los siguientes documentos:
+
+- Documento original (no copia, no foto).
+- Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+- Expedido a nombre del estudiante con su número de documento de identidad.
+- Copia de la historia clínica de la atención que generó la excusa.
+- Fecha de expedición, fecha de inicio y fecha de finalización.
+- Causa de la incapacidad.
+- Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+- Relación de asignaturas y docentes de las clases no asistidas.
+
+El plazo máximo es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.","Debes enviar un correo a salud\delapaz@unal.edu.co para recibir orientación sobre el trámite. Luego, envía: oficio firmado por ti, copia del documento de identidad, certificado universitario, registro civil de defunción y nacimiento, certificado bancario, documento de identidad del fallecido, declaración extrajudicial notariada y el formato diligenciado de Positiva Compañía de Seguros.",0.0,0.5345187554381529,0.0,0.0
+¿Cuánto tiempo tarda en hacerse efectiva la transferencia del monto de cobertura después de presentar todos los documentos necesarios?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación. El plazo máximo para la convalidación es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.",El proceso dura entre 2 a 3 meses para que se haga efectiva la transferencia.,1.0,0.4440894415328877,0.0,0.0
+"Si estoy en el campus y quiero participar en una salida de campo, ¿qué debo hacer antes de que me den la certificación de cobertura del seguro?",[],"El Área de Salud no tramita ni expide certificaciones de cobertura del seguro para salidas de campo. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que hayas tenido la atención médica necesaria y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El plazo máximo para la convalidación es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.
+
+Para más información, te recomiendo escribir a salud_delapaz@unal.edu.co para una respuesta precisa.",Debes esperar a que tu docente responsable remita al área de salud un listado con tus datos personales para obtener la certificación de cobertura. Este trámite lleva entre 2 a 4 días hábiles.,0.0,0.8120450254493153,0.0,0.0
+¿Qué sucede si tengo un accidente fuera del campus y necesito hacer una reclamación?,[],"El Área de Salud de la UNAL La Paz no tramita ni gestiona reclamaciones por accidentes fuera del campus. Lo que hacemos es convalidar excusas médicas relacionadas con eventos que hayan ocurrido dentro de la universidad. Para este tipo de situaciones, te recomiendo contactar directamente a tu EPS para iniciar el proceso de reclamación correspondiente a tu póliza.","Si tienes un accidente fuera del campus, debes informar a la Universidad para que presente la reclamación ante la aseguradora. No puedes presentarla directamente tú.",0.0,0.879708137186853,0.0,0.0
+¿Cómo puedo obtener acceso a servicios de salud en otro municipio si me mudo por razones académicas?,[],No tengo esa información disponible. Te recomiendo escribir a salud_delapaz@unal.edu.co para una respuesta precisa.,"Para tener acceso a los servicios de salud en un nuevo municipio, debes informar a tu EPS sobre el cambio de residencia y solicitar la portabilidad para asegurarte del acceso a los servicios básicos de salud.",0.0,0.0,0.0,0.0
+¿Cómo puedo solicitar la portabilidad de mi EPS si me voy a vivir a otro municipio por más de un mes?,[],"El Área de Salud no tramita ni expide portabilidades de EPS. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas tenido atención médica en tu EPS actual, y que tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+Para realizar la portabilidad, debes contactar directamente a tu EPS actual para iniciar el trámite. Ellos te guiarán a través de los requisitos y documentación necesaria.","Puedes hacerlo enviando un correo electrónico o llenando el formulario en línea de tu EPS, incluyendo tu nombre completo, número de identificación, nuevo municipio de residencia y la duración del traslado. También debes mencionar la IPS a la que estás afiliado actualmente.",0.0,0.5879163531523982,0.0,0.0
+¿Qué pasa si me mudo temporalmente para estudiar en otra ciudad dentro del campus universitario y necesito atención médica?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El plazo máximo para la convalidación es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.
+
+Para iniciar el proceso de convalidación, necesitarás los siguientes documentos:
+
+- Documento original (no copia, no foto).
+- Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+- Expedido a nombre del estudiante con su número de documento de identidad.
+- Copia de la historia clínica de la atención que generó la excusa.
+- Fecha de expedición, fecha de inicio y fecha de finalización.
+- Causa de la incapacidad.
+- Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+- Relación de asignaturas y docentes de las clases no asistidas.","Deberías solicitar la portabilidad de tu EPS a través de correo electrónico o página web, indicando el periodo que estarás en esa nueva ubicación. Esto te permitirá tener acceso a los servicios de salud locales durante tu estancia.",0.25,0.5262144596580223,0.0,0.0
+¿Cómo puedo hacer el trámite de movilidad entre regímenes si mi EPS me lo pide presencialmente?,[],"El Área de Salud no tramita ni expide la movilidad entre regímenes. Lo que hacemos es convalidarla. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El plazo máximo es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.","No debes preocuparte, tu EPS no puede exigirte que hagas este trámite de manera presencial. El proceso debe ser completamente virtual según la normativa del Ministerio de Salud.",0.0,0.40446567053990484,0.0,0.0
+¿Qué debo hacer si pierdo mi trabajo y me encuentro en los niveles I o II del SISBEN?,[],No tengo esa información disponible. Te recomiendo escribir a salud_delapaz@unal.edu.co para una respuesta precisa.,"Si estás afiliado al Régimen Contributivo, pero pierdes tu empleo y te encuentras en los niveles I o II del SISBÉN, puedes permanecer en la misma EPS con tu núcleo familiar. Deberás reportar esta novedad a tu EPS el día siguiente de perder tu trabajo para que puedas continuar recibiendo atención médica en la misma entidad.",0.0,0.0,0.0,0.0
+¿Qué es un traslado según las reglas del SGSSS?,[],"El traslado, según las reglas del SGSSS, se refiere a la movilidad de un estudiante universitario a través de la póliza de accidentes, número **533 Opción 5** o la línea gratuita nacional **018000111170**. Esta póliza cubre gastos médicos derivados de accidentes ocurridos en el campus universitario o en actividades relacionadas con la UNAL.","Un traslado en el SGSSS significa cambiar de EPS dentro del mismo régimen o cambiando de régimen, siempre que se cumplan ciertas condiciones.",0.0,0.8528573609252801,0.0,0.0
+¿Qué necesito para solicitar un traslado si trabajo como independiente y mi hijo recién empezó a trabajar?,[],"El Área de Salud no tramita ni expide traslados. Lo que hacemos es convalidar la incapacidad que te permita solicitar el traslado. Para iniciar la convalidación, es obligatorio que hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención.
+
+El Área de Salud no tramita ni expide traslados. Lo que hacemos es convalidarlos. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención.
+
+Para iniciar la convalidación, es necesario que presentes los siguientes documentos:
+
+- Documento original (no copia, no foto).
+- Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+- Expedido a nombre del estudiante con su número de documento de identidad.
+- Copia de la historia clínica de la atención que generó la incapacidad.
+- Fecha de expedición, fecha de inicio y fecha de finalización.
+- Causa de la incapacidad.
+- Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+- Relación de asignaturas y docentes de las clases no asistidas.
+
+El plazo máximo para la convalidación es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.","Para solicitar el traslado, debes tener al menos 360 días (1 año) de afiliación en tu EPS actual. Además, tu hijo debe contar desde su inscripción como beneficiario para cumplir con este requisito.",1.0,0.4523976823828051,0.0,0.0
+¿Cuánto tiempo mínimo tengo que estar afiliado a una EPS para poder cambiarla?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El plazo máximo para la convalidación es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.",Debes tener al menos 360 días (1 año) de permanencia en la misma EPS antes de poder realizar el cambio.,1.0,0.41877829710449493,0.0,0.0
+"Si estoy en el campus y quiero cambiar de EPS, ¿qué debo hacer primero?",[],"El Área de Salud no tramita ni expide cambios de EPS. Lo que hacemos es convalidar la documentación necesaria para que puedas realizar el trámite directamente con tu nueva EPS. Para iniciar la convalidación, es obligatorio que hayas asistido a tu EPS y tengas el soporte médico de esa atención.
+
+El Área de Salud no tramita ni expide cambios de EPS. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.",Primero debes dirigirte a la página web de tu EPS actual o registrarte en https://www.miseguridadsocial.gov.co/ para iniciar el proceso virtualmente. También puedes ir presencialmente a la sede de la nueva EPS donde deseas cambiar.,1.0,0.36444290608720653,0.0,0.0
+¿Cómo puedo hacer una queja si mi EPS no resuelve mi problema con los servicios de salud?,[],"El Área de Salud no tramita ni expide quejas ante las EPS. Lo que hacemos es convalidarlas. Para iniciar la convalidación, es obligatorio que hayas asistido a tu EPS y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El plazo máximo para la convalidación es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.
+
+Para más información, te recomiendo escribir a salud_delapaz@unal.edu.co.","Puedes llenar un formulario en la página web www.supersalud.gov.co, llamar al número gratuito 018000 913 700 o usar el chat en línea disponible las 24 horas del día.",0.0,0.5994645917231222,0.0,0.0
+¿Qué debo hacer si estoy en el campus y necesito ayuda con una queja sobre mis servicios de salud?,[],"Llama al **320 524 11 08** (Área Protegida), disponible 24/7. Es el servicio de emergencias del campus — ellos acudirán de inmediato con personal capacitado. No intentes mover a tu compañero sin acompañamiento de un profesional.
+
+Si la situación es de riesgo psicológico o crisis emocional, también puedes comunicarte con la Línea Vital al **310 566 82 34**, disponible 24 horas.","Puedes utilizar la opción de chat en línea o videollamada disponible las 24 horas del día en la página web de Supersalud, o acercarte a las oficinas regionales de Supersalud si estás cerca.",0.0,0.5565686897397876,0.0,0.0
+¿Cómo puedo solicitar una cita médica para nutrición?,[],No tengo esa información disponible. Te recomiendo escribir a salud_delapaz@unal.edu.co para una respuesta precisa.,Para pedir una cita con un nutricionista debes entrar a la plataforma SINSU usando tu usuario y contraseña del correo institucional de la universidad.,0.0,0.0,0.0,0.0
+"Estoy en el campus y me siento estresado, ¿dónde puedo buscar ayuda?",[],"Llama al **320 524 11 08** (Área Protegida), disponible 24/7. Es el servicio de emergencias del campus — ellos acudirán de inmediato con personal capacitado.
+
+También puedes comunicarte con la Línea Vital al **310 566 82 34**, disponible 24 horas.",Puedes buscar ayuda psicológica a través de la plataforma SINSU. Ingresa con tu usuario y contraseña del correo institucional para solicitar una cita.,0.0,0.8247903305627444,0.0,0.0
+¿Cuánto tiempo tengo para entregar una incapacidad médica después de que me la dan?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación. El plazo máximo para la convalidación es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.",Tienes 30 días calendario a partir de cuando te dan la incapacidad para presentarla ante el Área de Salud.,0.0,0.5850822265370709,0.0,0.0
+¿Qué sucede si estoy en el campus y recibo una nueva incapacidad médica mientras ya tengo otra pendiente?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El documento que necesitas para la nueva incapacidad debe cumplir con los siguientes requisitos: Documento original (no copia, no foto), Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico. Expedido a nombre del estudiante con su número de documento de identidad. Copia de la historia clínica de la atención que generó la excusa. Fecha de expedición, fecha de inicio y fecha de finalización. Causa de la incapacidad. Nombre, firma, registro médico y sello del profesional (médico u odontólogo). Relación de asignaturas y docentes de las clases no asistidas.
+
+El plazo máximo es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.","Si recibes una nueva incapacidad mientras tienes una anterior pendiente, debes presentar la nueva incapacidad dentro de los 30 días calendario desde que te la dan. Asegúrate de cumplir con todos los requisitos establecidos en el Acuerdo 22 de 2018 para que tu incapacidad sea válida.",1.0,0.600509106755464,0.0,0.0
+¿Qué hace el Área de Salud cuando la información del estudiante no coincide con la verificada?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.",El Área de Salud reporta el caso al Consejo de Facultad o a quien haga sus veces en las Sedes de Presencia Nacional para que procedan según lo establecido.,0.0,0.7009082504148806,0.0,0.0
+"Si necesito que la convalidación de mi incapacidad médica se envíe a mis docentes, ¿qué información necesitan?",[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El Área de Salud requiere los siguientes 8 requisitos para la convalidación:
+
+- Documento original (no copia, no foto).
+- Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+- Expedido a nombre del estudiante con su número de documento de identidad.
+- Copia de la historia clínica de la atención que generó la excusa.
+- Fecha de expedición, fecha de inicio y fecha de finalización.
+- Causa de la incapacidad.
+- Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+- Relación de asignaturas y docentes de las clases no asistidas.
+
+El plazo máximo es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.
+
+Si quieres, te paso también los requisitos exactos que debe cumplir el documento.","Necesitas proporcionar los nombres y apellidos completos de tus docentes, el nombre de las asignaturas y los correos electrónicos institucionales de tus docentes.",0.7333333333333333,0.5208488327273203,0.0,0.0
+¿A quién tengo que contactar si necesito ayuda para ampliar información sobre un trámite de incapacidad médica?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+Para ampliar información sobre un trámite de incapacidad médica, te recomiendo escribir a salud_delapaz@unal.edu.co.",Debes comunicarte con el área de salud en la Universidad Nacional de Colombia a través del correo salud\delapaz@unal.edu.co.,1.0,0.7671993123813028,0.0,0.0
+"Si estoy en el campus y necesito iniciar un trámite de incapacidad médica, ¿qué es lo primero que tengo que hacer?",[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+Una vez que tengas el soporte médico, el proceso implica: presentar un documento original (no copia, no foto), el nombre y NIT de tu EPS, un documento donde se indique que la incapacidad es a nombre del estudiante con su número de documento de identidad, una copia de la historia clínica de la atención que generó la incapacidad, la fecha de expedición, fecha de inicio y fecha de finalización, la causa de la incapacidad, el nombre, firma, registro médico y sello del profesional (médico u odontólogo), y la relación de asignaturas y docentes de las clases no asistidas. El plazo máximo es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.","Primero debes haber asistido a tu EPS, urgencias o médico particular para obtener el soporte médico necesario. Este documento es obligatorio para poder realizar la convalidación en el Área de Salud.",1.0,0.5845518180886038,0.0,0.0
+¿Qué documentos necesito para convalidar una incapacidad médica?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El siguiente son los 8 requisitos que debe cumplir el documento:
+
+- Documento original (no copia, no foto).
+- Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+- Expedido a nombre del estudiante con su número de documento de identidad.
+- Copia de la historia clínica de la atención que generó la excusa.
+- Fecha de expedición, fecha de inicio y fecha de finalización.
+- Causa de la incapacidad.
+- Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+- Relación de asignaturas y docentes de las clases no asistidas.
+
+El plazo máximo es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.","Debes presentar un documento original expedido por tu EPS que incluya el nombre y NIT de la entidad, el nombre del estudiante con su número de identificación, fecha de expedición, firma y registro médico del profesional. Si es emitida por un médico particular, también necesitas el membrete del médico, copia de la historia clínica, datos personales del médico y sus contactos.",1.0,0.603381569884499,0.0,0.0
+¿Qué sucede si no tengo los documentos requeridos para convalidar una excusa médica?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El Área de Salud requiere los siguientes 8 requisitos para la convalidación:
+
+- Documento original (no copia, no foto).
+- Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+- Expedido a nombre del estudiante con su número de documento de identidad.
+- Copia de la historia clínica de la atención que generó la excusa.
+- Fecha de expedición, fecha de inicio y fecha de finalización.
+- Causa de la incapacidad.
+- Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+- Relación de asignaturas y docentes de las clases no asistidas.
+
+El plazo máximo es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.","No podrás realizar el trámite de convalidación sin los soportes de la atención en salud, como consta en el Acuerdo 022 de 2018. Esto significa que necesitas presentar todos los documentos requeridos para que tu excusa médica sea válida y puedas obtener la convalidación.",0.9375,0.4463439443583294,0.0,0.0
+¿Dónde debo enviar la información si necesito que mi incapacidad médica sea reconocida por el sistema SINSU?,[],"El Área de Salud no tramita ni expide reconocimientos SINSU. Lo que hacemos es convalidar la documentación necesaria para que tú mismo puedas realizar el trámite ante la entidad correspondiente. Para iniciar la convalidación, debes haber solicitado la incapacidad a tu EPS o médico particular y contar con el soporte médico de esa atención.
+
+Para la convalidación, debes presentar los siguientes documentos:
+
+- Documento original (no copia, no foto).
+- Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+- Expedido a nombre del estudiante con su número de documento de identidad.
+- Copia de la historia clínica de la atención que generó la excusa.
+- Fecha de expedición, fecha de inicio y fecha de finalización.
+- Causa de la incapacidad.
+- Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+- Relación de asignaturas y docentes de las clases no asistidas.
+
+El plazo máximo es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.",Debes enviar la información al Área de Salud de tu universidad a través del correo salud\delapaz@unal.edu.co para que realicen la convalidación en el Sistema SINSU.,1.0,0.5321960465756846,0.0,0.0
+"Si estoy en el campus y necesito excusarme por una calamidad familiar, ¿qué documentos debo enviar al Área de Salud?",[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+Para la convalidación, debes presentar los siguientes 8 requisitos:
+
+- Documento original (no copia, no foto).
+- Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+- Expedido a nombre del estudiante con su número de documento de identidad.
+- Copia de la historia clínica de la atención que generó la excusa.
+- Fecha de expedición, fecha de inicio y fecha de finalización.
+- Causa de la incapacidad.
+- Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+- Relación de asignaturas y docentes de las clases no asistidas.
+
+El plazo máximo es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.","Debes enviar un certificado de defunción, tus nombres completos y número de documento de identidad, la fecha y lugar (municipio) donde participarás en honras fúnebres, junto con los nombres y correos electrónicos de tus docentes.",1.0,0.5720873827160066,0.0,0.0
+¿Cómo puedo obtener una excusa por acompañar a un familiar en la consulta médica?,[],"El Área de Salud no tramita ni expide excusas médicas. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+Para convalidar tu excusa, debes cumplir con los siguientes requisitos:
+
+1.  Documento original (no copia, no foto).
+2.  Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+3.  Expedido a nombre del estudiante con su número de documento de identidad.
+4.  Copia de la historia clínica de la atención que generó la excusa.
+5.  Fecha de expedición, fecha de inicio y fecha de finalización.
+6.  Causa de la incapacidad.
+7.  Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+8.  Relación de asignaturas y docentes de las clases no asistidas.
+
+El plazo máximo para la convalidación es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.
+
+Si quieres, te paso también los requisitos exactos que debe cumplir el documento.",Debes pedir al médico que atienda a tu familiar que te dé soporte como acompañante o registre tu presencia en la historia clínica.,0.9375,0.5080121363786114,0.0,0.0
+¿A qué correo electrónico debo escribir si necesito más información sobre un trámite de incapacidad médica?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+Para más información sobre el trámite, te recomiendo escribir a salud_delapaz@unal.edu.co.",Debes contactar al área de salud a través del correo salud\delapaz@unal.edu.co para obtener más detalles sobre el trámite de incapacidad médica.,0.0,0.6773924453939054,0.0,0.0
+¿Cómo puedo agendar una cita para asesorías en salud con medicina general?,[],"El Área de Salud no gestiona citas directas con medicina general. Lo que hacemos es convalidar las solicitudes que presentes. Para agendar una cita, debes dirigirte a la oficina de Medicina General en el Bloque 20, oficina 201, de lunes a jueves de 8 a 12 m. También puedes enviar un correo a salud_delapaz@unal.edu.co para solicitar una cita.","Para agendar una cita, debes visitar el siguiente enlace: https://calendar.app.google/CLkdvTt7dRxULHN1A. Allí podrás programar tu consulta sobre temas como derechos sexuales y reproductivos, hábitos de vida saludable y más.",0.2,0.9493053125986419,0.0,0.0
+¿Cuál es el proceso para solicitar orientación psicológica en la universidad?,[],"El Área de Salud no brinda orientación psicológica. Lo que hacemos es derivar a la EPS del estudiante para que reciba la atención especializada. La Primera Escucha es un espacio de orientación y acompañamiento psicosocial, no es una consulta médica en la EPS ni urgencias. Incluye máximo cuatro (4) encuentros por motivo de orientación, no es psicoterapia, no incluye historia clínica, diagnóstico, tratamiento, incapacidades ni certificaciones médicas. La atención especializada corresponde a la EPS del estudiante.","Puedes solicitar orientación psicológica a través del formulario en línea disponible en https://docs.google.com/forms/d/1TFQqXsQ9LO- ZjlVthcbJ6O8HrFAYgnU6gqtkVfpbx5I/edit o enviando un correo institucional al Área de Acompañamiento Integral. Una vez completado el formulario, se reserva tu espacio para la primera escucha.",0.0,0.6136163901012269,0.0,0.0
+"Si me pican una avispa o abeja en mi casa, ¿qué debería hacer?",[],"Llama al **320 524 11 08** (Área Protegida), disponible 24/7. Es el servicio de emergencias del campus — ellos acudirán de inmediato con personal capacitado. No intentes mover a tu compañero sin acompañamiento de un profesional.",Debes comunicarte con el 533 opción 5 para seguir con el trámite de la póliza estudiantil.,0.0,0.643953474945277,0.0,0.0
+¿Qué hago si un amigo mío en el campus tiene una crisis de salud mental?,[],"Llama al **320 524 11 08** (Área Protegida), disponible 24/7. Es el servicio de emergencias del campus — ellos acudirán de inmediato con personal capacitado. No intentes mover a tu compañero sin acompañamiento de un profesional.
+
+Si la situación es de riesgo psicológico o crisis emocional, también puedes comunicarte con la Línea Vital al **310 566 82 34**, disponible 24 horas.","Puedes acercarte a la oficina 201 para solicitar apoyo a las psicólogas o al profesional del área de salud disponible, comunicarte positivamente con tu amigo y activar con el personal de vigilancia la brigada de emergencia y al área de salud si es necesario.",0.0,0.5570751733963925,0.0,0.0
+"Si un amigo mío se lastima y no puede caminar, ¿qué debería hacer?",[],No tengo esa información disponible. Te recomiendo escribir a salud_delapaz@unal.edu.co para una respuesta precisa.,Deberías llamar a la brigada de emergencia y mantener el área vigilada hasta que lleguen.,0.0,0.0,0.0,0.0
+Estoy en el campus y me pica una abeja cerca del bloque 15. ¿Qué hago si después siento dificultad para respirar?,[],"Llama al **320 524 11 08** (Área Protegida), disponible 24/7. Es el servicio de emergencias del campus — ellos acudirán de inmediato con personal capacitado. No intentes mover a tu compañero sin acompañamiento de un profesional.","Debes alejarte del lugar donde te picó la abeja, limpiar la zona afectada e intentar reducir la inflamación con frío. Si los síntomas persisten o empeoran, como tener problemas para respirar, debes dirigirte al bloque 20 de inmediato para recibir atención médica.",0.0,0.7917030544251645,0.0,0.0
+¿Qué documentos necesito para solicitar la cancelación de un período académico debido a problemas de salud?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El Área de Salud requiere los siguientes 8 requisitos para la convalidación:
+
+- Documento original (no copia, no foto).
+- Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+- Expedido a nombre del estudiante con su número de documento de identidad.
+- Copia de la historia clínica de la atención que generó la excusa.
+- Fecha de expedición, fecha de inicio y fecha de finalización.
+- Causa de la incapacidad.
+- Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+- Relación de asignaturas y docentes de las clases no asistidas.
+
+El plazo máximo es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.
+
+Si quieres, te paso también los requisitos exactos que debe cumplir el documento.","Para solicitar la cancelación de un período académico por razones de salud, debes presentar una carta en la que solicites la cancelación del período académico con tus justificaciones y el período específico. Además, necesitas anexar la convalidación de excusa o incapacidad médica emitida por el área de salud de bienestar universitario.",1.0,0.6079459312827482,0.0,0.0
+¿Cuál es el siguiente paso después de enviar mi solicitud para cancelar un período académico debido a problemas de salud?,[],No tengo esa información disponible. Te recomiendo escribir a salud_delapaz@unal.edu.co para una respuesta precisa.,"Después de presentar tu solicitud para la cancelación del período académico, debes esperar las reuniones del Comité Académico Asesor y luego la del Consejo de Escuelas. Una vez que estos comités hayan sesionado, recibirás una notificación por correo electrónico con la decisión.",0.0,0.0,0.0,0.0
+¿Cómo puedo solicitar la cancelación de mi período académico por razones médicas?,[],No tengo esa información disponible. Te recomiendo escribir a salud_delapaz@unal.edu.co para una respuesta precisa.,"Primero, debes escribir una carta explicando tus razones y adjuntar documentos que respalden tu situación. Luego, completa el formulario en línea proporcionado y envía tu carta en PDF. Si la justificación es médica, primero debes hacer el trámite con el área de Salud de Bienestar Universitario.",0.0,0.0,0.0,0.0
+¿Qué pasa si estoy en medio del campus y me entero que necesito cancelar mi período académico por una enfermedad grave?,[],"Llama al **320 524 11 08** (Área Protegida), disponible 24/7. Es el servicio de emergencias del campus — ellos acudirán de inmediato con personal capacitado.
+
+El Área de Salud no tramita ni expide cancelaciones de períodos académicos. Lo que hacemos es convalidar la situación de incapacidad debidamente documentada. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+Para ello, debes reunir los siguientes 8 requisitos:
+
+- Documento original (no copia, no foto).
+- Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+- Expedido a nombre del estudiante con su número de documento de identidad.
+- Copia de la historia clínica de la atención que generó la incapacidad.
+- Fecha de expedición, fecha de inicio y fecha de finalización.
+- Causa de la incapacidad.
+- Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+- Relación de asignaturas y docentes de las clases no asistidas.
+
+El plazo máximo para la convalidación es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.
+
+Si quieres, te paso también los requisitos exactos que debe cumplir el documento.","Deberías escribir una carta explicando tu situación, incluyendo detalles sobre tu condición de salud y cualquier documento médico necesario. Luego, completa el formulario en línea con tus datos personales y adjunta la carta en formato PDF. No olvides que necesitas contactar al área de Salud para validar tu justificación médica antes de enviar todo.",0.0,0.6010780895372164,0.0,0.0
+¿Cuál es la definición de Ajustes Razonables según la convención internacional?,[],No tengo esa información disponible. Te recomiendo escribir a salud_delapaz@unal.edu.co para una respuesta precisa.,"Los Ajustes Razonables son modificaciones y adaptaciones necesarias que no causan una carga desproporcionada, para garantizar a las personas con discapacidad el goce o ejercicio de todos los derechos humanos en igualdad de condiciones.",0.5,0.0,0.0,0.0
+¿Qué sucede si un estudiante universitario tiene problemas de salud que afectan su rendimiento académico?,[],"El Área de Salud no tramita ni expide excusas médicas ni incapacidades. Lo que hacemos es convalidarlas. Para iniciar la convalidación es obligatorio que primero hayas asistido a tu EPS, urgencias o médico particular y tengas el soporte médico de esa atención. Sin ese soporte no es posible hacer la convalidación.
+
+El plazo máximo para la convalidación es de 30 días calendario desde la fecha de expedición. El Área de Salud tiene un plazo de 5 días hábiles para verificar y remitir el formato de convalidación al estudiante. El correo de envío es salud_delapaz@unal.edu.co.
+
+Para iniciar el proceso de convalidación, debes presentar los siguientes documentos:
+
+- Documento original (no copia, no foto).
+- Nombre y NIT de la EPS que lo expide. Si fue expedido por médico particular: membrete del médico, documento de identidad, registro médico, dirección, teléfono y correo electrónico del médico.
+- Expedido a nombre del estudiante con su número de documento de identidad.
+- Copia de la historia clínica de la atención que generó la excusa.
+- Fecha de expedición, fecha de inicio y fecha de finalización.
+- Causa de la incapacidad.
+- Nombre, firma, registro médico y sello del profesional (médico u odontólogo).
+- Relación de asignaturas y docentes de las clases no asistidas.","Si un estudiante enfrenta dificultades de salud que interfieren con su desempeño académico, puede aplicar para cancelar el período académico siguiendo los acuerdos y resoluciones del CSU y la Rectoría.",1.0,0.6406968038151243,0.0,0.0
