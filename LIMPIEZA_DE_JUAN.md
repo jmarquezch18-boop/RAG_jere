@@ -130,7 +130,39 @@ mueven/archivan en el Paso 3).
 
 ## 5. Archivos eliminados / movidos
 
-_(se completa en el Paso 3)_
+### 2026-09-07 — Paso 3
+
+**Eliminado** (recuperable en el tag `baseline-herrera-original`):
+
+- `src/integration/` completo (`webhook.py`) — integración WhatsApp (Meta Cloud
+  API + ngrok). Fuera del alcance del TDG. Decisión de Juan.
+
+**Movido a `_archive/deprecated_scripts/`** (código muerto):
+
+- `evaluation/evaluate.py` — evaluación por solapamiento de tokens, superada por
+  `evaluate_ragas.py`. No lo importaba nadie.
+- `evaluation/eval_quick.py` — casi-duplicado de `evaluate_ragas.py` con default
+  `--test-version v4` (crasheaba, no existe v4).
+
+**Movido a `tools/`** (utilidades one-off, no son parte del pipeline):
+
+- `src/utils/build_external_dataset.py` → `tools/` — generó los datasets v3/v4/v5.
+  Se conserva como procedencia.
+- `src/utils/generate_pdf.py` → `tools/` — convierte `DOCUMENTACION_PROYECTO.md`
+  a PDF. Cosmético.
+- `src/utils/` queda vacío y se elimina.
+
+**Movido a `_archive/comandos/`**:
+
+- `comandos/*.pdf` (3 archivos) — "comandos del proyecto", obsoletos (rutas viejas).
+
+**Movido a `docs/referencia/`** (huérfanos, no los cargaba ningún `.py`):
+
+- `config/prompts/prompt1.txt` → `docs/referencia/prompt1_UNAL.txt`
+- `config/prompts/prompt2.txt` → `docs/referencia/prompt2_EAN.txt`
+- El system prompt real sigue siendo el literal `_INSTRUCTIONS` en
+  `src/core/rag_pipeline.py`. Estos `.txt` solo sirven de referencia.
+- `config/prompts/` queda vacío y se elimina.
 
 ## 6. Cambios de código
 
