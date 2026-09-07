@@ -172,7 +172,31 @@ reproducible (`rag_pipeline`, `ingest`, `run_all`, `evaluate_ragas`, `app`,
 
 ## 7. Datasets y colecciones
 
-_(se completa en el Paso 4)_
+### Estado actual
+- **Colección ChromaDB en disco**: solo `salud_mxbai_embed_large_latest` (62 chunks).
+- **Datasets en disco**: `test_dataset_v2.py` (15 preguntas), `test_dataset_v5.py` (78).
+  `v3`/`v4` viven en `_archive/deprecated_scripts/` (2002 / 2414 líneas). `v6`/`v7`
+  nunca existieron.
+
+### 2026-09-07 — Paso 4: higiene de `results/evaluations/`
+
+- Nueva carpeta **`results/evaluations/_no_reproducible/`** con 15 CSV movidos ahí
+  + su `README.md` (motivo por archivo):
+  - 7 CSV con embedding `qwen3-embedding:4b` o `nomic-embed-text` → su colección no
+    está en disco.
+  - 7 CSV con `n` ∈ {38, 46, 88} → su dataset fue borrado.
+  - `ragas_model_comparison.csv` → esquema token-overlap muerto, ~75 % vacío.
+  - (incluye la corrida rota `gemma3-4b_20260516_184514`, CP=CR=0, que además era n=46).
+- **38 CSV conservados** en `results/evaluations/` (todos `mxbai-embed-large`,
+  n ∈ {15, 67}) + nuevo `README.md` con tabla de promedios por LLM y el comando
+  para regenerarlos.
+- `results/reports/informes/` **no se toca**: son checkpoints históricos con su
+  `INFORME.md`. Se documenta en el README que los checkpoints 01–03 usan un v2 de
+  10 preguntas y el 04 usa el Campo A → no reproducibles hoy.
+
+> Si Juan adopta el **Campo A** tras revisar el TDG: devolver los 5 CSV
+> `qwen3-embedding-4b___qwen2.5-14b*` de `_no_reproducible/` a `results/evaluations/`
+> tras re-ingestar.
 
 ## 8. Métricas de referencia registradas
 
