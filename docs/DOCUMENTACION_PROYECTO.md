@@ -1,26 +1,7 @@
-# Documentación de Arquitectura - Proyecto RAG Chatbot Bienestar
+# Documentación de Arquitectura - Sistema RAG Área de Salud UNAL La Paz
 
-**Fecha:** Mayo 2026  
-**Versión:** 1.0  
-**Estado:** Producción
-
----
-
-> ## ⚠️ Documento parcialmente desactualizado (2026-09-07)
->
-> Este documento describe un diseño de **dos rutas** (UNAL La Paz + Universidad
-> Ean) con carpetas `db_externos` / `db_externos1`, un flag `--system-prompt` y
-> un flag `--chunk-size` que **no existen en el código actual**. El sistema real
-> es de una sola ruta (Área de Salud UNAL La Paz), con el system prompt
-> hardcodeado en `src/core/rag_pipeline.py`.
->
-> **Fuentes de verdad actuales:**
-> - Configuración (modelos, rutas, parámetros): **`src/config.py`**
-> - Qué cambió y por qué: **`LIMPIEZA_DE_JUAN.md`**
-> - Cómo correr el sistema: **`MANUAL_USUARIO.md`**
->
-> Las secciones "Ruta 2 / Universidad Ean / db_externos1" y los comandos con
-> `--folder`, `--chunk-size`, `--system-prompt` son históricos/aspiracionales.
+**Estado:** Producción (única ruta activa)
+**Última reescritura completa:** 2026-09-10 (ver nota de historial al final)
 
 ---
 
@@ -29,25 +10,36 @@
 1. [Visión General](#visión-general)
 2. [Arquitectura del Sistema](#arquitectura-del-sistema)
 3. [Componentes Principales](#componentes-principales)
-4. [Ruta 1: Área de Salud UNAL La Paz](#ruta-1-área-de-salud-unal-la-paz)
-5. [Ruta 2: Bienestar Universitario EAN](#ruta-2-bienestar-universitario-ean)
-6. [Comandos y Flujos](#comandos-y-flujos)
-7. [Modelos y Configuración](#modelos-y-configuración)
-8. [Evaluación RAGAS](#evaluación-ragas)
+4. [Fuente de Datos](#fuente-de-datos)
+5. [Comandos y Flujos](#comandos-y-flujos)
+6. [Modelos y Configuración](#modelos-y-configuración)
+7. [Evaluación RAGAS](#evaluación-ragas)
+8. [Troubleshooting](#troubleshooting)
+9. [Notas Operacionales](#notas-operacionales)
+10. [Historial de este documento](#historial-de-este-documento)
 
 ---
 
 ## Visión General
 
-Sistema de Retrieval-Augmented Generation (RAG) que proporciona asistencia conversacional especializada para servicios de bienestar universitario. El sistema recupera información de PDFs, genera respuestas contextualizadas mediante LLMs, y se adapta a diferentes instituciones mediante system prompts personalizados.
+Sistema de Retrieval-Augmented Generation (RAG) que responde preguntas sobre
+los servicios del Área de Salud de la Universidad Nacional de Colombia, Sede
+de La Paz (pólizas, excusas médicas, convalidaciones, salud mental, crisis,
+portabilidad, etc.), a partir de un PDF institucional.
 
-**Características Clave:**
-- Ingesta automática de PDFs con extracción de secciones usando Docling
-- Chunking adaptativo según contexto y longitud de contenido
-- Recuperación híbrida (BM25 + embeddings) con reranking
-- Evaluación de calidad mediante RAGAS (Retrieval-Augmented Generation Assessment)
-- Dos rutas operacionales completas con prompts distintos
-- UI conversacional en Streamlit
+**Características clave:**
+- Ingesta de PDF con extracción de secciones (Docling) y chunking adaptativo
+- Recuperación híbrida (BM25 + embeddings) con HyDE y reranking cross-encoder
+- Generación con DSPy sobre un system prompt fijo, con streaming
+- Evaluación de calidad con RAGAS (Faithfulness, AnswerRelevancy,
+  ContextPrecision, ContextRecall)
+- Interfaces: Streamlit (`app.py`) y CLI (`chatbot_cli.py`)
+
+> Toda la configuración (modelos, rutas, parámetros) vive en un único lugar:
+> **`src/config.py`**. Este documento describe la arquitectura; para el
+> detalle de qué cambió durante la limpieza de reproducibilidad y por qué, ver
+> **`LIMPIEZA_DE_JUAN.md`**; para instrucciones paso a paso de uso, ver
+> **`MANUAL_USUARIO.md`**.
 
 ---
 
@@ -56,31 +48,27 @@ Sistema de Retrieval-Augmented Generation (RAG) que proporciona asistencia conve
 ```
 ┌─────────────────────────────────────────────────────────┐
 │              CAPA DE PRESENTACIÓN                        │
-│  Streamlit (app.py) - Chat conversacional                │
+│  Streamlit (src/interfaces/app.py)                       │
+│  CLI (src/interfaces/chatbot_cli.py)                      │
 └──────────────────┬──────────────────────────────────────┘
                    │
 ┌──────────────────▼──────────────────────────────────────┐
 │           CAPA DE ORQUESTACIÓN RAG                       │
-│  rag_pipeline.py                                         │
+│  src/core/rag_pipeline.py                                │
 │  - HyDE Retriever                                        │
-│  - CrossEncoderReranker                                  │
-│  - DSPy Modules (SaludSignature)                         │
-│  - System Prompts contextualizados                       │
+│  - CrossEncoderReranker (BAAI/bge-reranker-v2-m3)         │
+│  - DSPy Modules (SaludSignature)                          │
+│  - System prompt fijo (_INSTRUCTIONS)                     │
 └──────────────────┬──────────────────────────────────────┘
                    │
 ┌──────────────────┴───────────────────────────────────────┐
 │           CAPA DE DATOS Y EMBEDDINGS                     │
 ├─────────────────────────────────────────────────────────┤
-│ ChromaDB (./chroma_db/)                                  │
-│ └─ Colecciones:                                          │
-│    • salud_mxbai_embed_large_latest                      │
-│    • salud_nomic_embed_text_latest                       │
+│ ChromaDB (data/vector_store/chroma_db/)                  │
+│ └─ Colección activa: salud_mxbai_embed_large_latest       │
 │                                                          │
-│ Ollama (GPU Universitaria 10.4.191.115:11434)           │
-│ └─ Modelos:                                              │
-│    • LLMs: qwen3:8b, gemma3:4b, llama3.1:latest, ...    │
-│    • Embeddings: mxbai-embed-large, nomic-embed-text    │
-│    • Judge RAGAS: qwen2.5:14b                           │
+│ Ollama (URL en la variable de entorno OLLAMA_URL)        │
+│ └─ Modelos: ver src/config.py                             │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -88,337 +76,118 @@ Sistema de Retrieval-Augmented Generation (RAG) que proporciona asistencia conve
 
 ## Componentes Principales
 
-### 1. **ingest.py** - Ingesta de PDFs
+### 1. `src/core/ingest.py` — Ingesta de PDF
 
-Procesa PDFs, extrae secciones estructuradas con Docling, divide en chunks adaptativos, genera embeddings y almacena en ChromaDB.
+Procesa el PDF, extrae secciones estructuradas con Docling, divide en chunks
+adaptativos, genera embeddings y almacena en ChromaDB.
 
-**Parámetros clave:**
-- `--embed`: Modelo de embedding (default: qwen3-embedding:4b)
-- `--pdf`: Ruta a PDF individual
-- `--folder`: Carpeta con múltiples PDFs
-- `--chunk-size`: Tamaño máximo de chunk en caracteres
-- `--dry-run`: Solo parsear sin almacenar
+**Parámetros:**
+- `--embed`: modelo de embedding Ollama (default: `src/config.py:EMBED_MODEL`)
+- `--pdf`: ruta al PDF a indexar (default: `src/config.py:PDF_PATH`)
+- `--dry-run`: solo parsea y lista secciones, no toca Ollama ni ChromaDB
+- `--ollama-url`: si se omite, usa la variable de entorno `OLLAMA_URL`
 
-**Características del chunking:**
-- Respeta límites de secciones (no mezcla contenido de secciones diferentes)
-- Chunking fino (1500 chars) para salud mental y DSR
-- Divide por párrafos, luego por oraciones si es necesario
+**Chunking:**
+- Respeta límites de secciones (no mezcla contenido de secciones distintas)
+- Chunking fino (1500 chars) para salud mental y DSR (`config.FINE_GRAIN_KEYWORDS`)
+- Divide por párrafos, luego por oraciones si hace falta
 - Detección y reparación de títulos truncados
 
-### 2. **rag_pipeline.py** - Orquestación RAG
+### 2. `src/core/rag_pipeline.py` — Orquestación RAG
 
-Core del sistema. Implementa recuperación híbrida, reranking, y generación.
+Core del sistema. Recuperación híbrida, reranking y generación.
 
-**Módulos principales:**
-- `HyDERetriever`: Genera hipótesis, búsqueda híbrida, boosts contextuales
-- `CrossEncoderReranker`: BAAI/bge-reranker-v2-m3 para priorizar chunks relevantes
-- `SaludSignature`: DSPy module con system prompt customizable
-- `SaludRAG`: Clase principal, soporta sync y streaming
+- `HyDERetriever`: genera hipótesis, búsqueda híbrida, boosts contextuales
+- `CrossEncoderReranker`: `BAAI/bge-reranker-v2-m3` para priorizar chunks
+- `SaludSignature` / `SaludRAG`: módulo DSPy y clase principal (soporta sync y streaming)
+- System prompt: literal `_INSTRUCTIONS` en este mismo archivo (no se carga
+  desde un `.txt`)
 
-**System Prompts:**
-- Cargable desde archivos (prompt1.txt, prompt2.txt)
-- Contienen 10-12 reglas de comportamiento específicas
-- Adaptan tono, servicios y contactos a cada institución
+### 3. `evaluation/evaluate_ragas.py` — Evaluación de Calidad
 
-### 3. **evaluate_ragas.py** - Evaluación de Calidad
+Ejecuta métricas RAGAS sobre un dataset de prueba.
 
-Ejecuta métricas RAGAS sobre conjuntos de preguntas de prueba.
+**Métricas:** Faithfulness, AnswerRelevancy, ContextPrecision, ContextRecall.
 
-**Métricas:**
-- **Faithfulness**: ¿La respuesta es fiel al contexto recuperado?
-- **AnswerRelevancy**: ¿La respuesta responde la pregunta?
-- **ContextPrecision**: ¿El contexto recuperado es relevante?
-- **ContextRecall**: ¿El contexto cubre el ground truth completo?
-
-**Datasets de prueba:**
+**Datasets en disco:**
 - `test_dataset_v2.py`: 15 preguntas curadas manualmente
-- `test_dataset_v3.py`: 46 preguntas (auto-generadas)
-- `test_dataset_v4.py`: 46 preguntas
-- `test_dataset_v5.py`: ~78 preguntas (alta granularidad)
+- `test_dataset_v5.py`: 78 preguntas (alta granularidad)
 
-### 4. **app.py** - Frontend Streamlit
+(`v3`/`v4` existieron en el sistema heredado pero fueron archivados — ver
+`LIMPIEZA_DE_JUAN.md` §7 — y no son datasets soportados hoy.)
 
-Interfaz conversacional con:
+### 4. `src/interfaces/app.py` — Frontend Streamlit
+
 - Historial de chat persistente en sesión
-- Carga de pipeline RAG (caché de recurso)
-- Banner de emergencias
-- Sidebar colapsable
+- Carga de pipeline RAG (caché de recurso), lee modelo/embedding de `src/config.py`
+- Banner de emergencias, sidebar colapsable
 
 ---
 
-## Ruta 1: Área de Salud UNAL La Paz
+## Fuente de Datos
 
-### 📋 Descripción
-Asistente para estudiantes de la Universidad Nacional de Colombia, Sede de La Paz.
-Servicios: médicos, psicología, emergencias, convalidación de excusas, portabilidad, etc.
+**PDF:** `data/pdfs/reference/Salud1.pdf`
+**Colección ChromaDB (config activa):** `salud_mxbai_embed_large_latest` (62 chunks)
 
-### 🎯 System Prompt
-**Archivo:** `prompt1.txt`
-
-**Reglas principales:**
-1. Asistente del Área de Salud, tono funcionario amable
-2. Información EXCLUSIVAMENTE del contexto (nunca inventa datos)
-3. Trigger de emergencias: solo con peligro inminente
-4. Convalidación: aclara que Salud no expide, solo convalida
-5. No especular si falta información
-6. Concisión absoluta: responde solo lo preguntado
-
-### 📂 Fuente de Datos
-**PDF:** `./db_externos/Salud1.pdf`  
-**Contenido:** 45 secciones, ~62 chunks (con embedding mxbai)
-- Área Protegida
-- Pólizas (accidentes, auxilios)
-- Portabilidad y movilidad
-- Excusas médicas e incapacidades
-- Crisis de salud mental
-- Orientación y consultas
-
-### 🚀 Comandos Ruta 1
-
-#### Ingesta Inicial (Salud1.pdf con mxbai)
-```bash
-python ingest.py --embed mxbai-embed-large:latest
-```
-- Carga `./Salud1.pdf`
-- Crea colección `salud_mxbai_embed_large_latest` en ChromaDB
-- Genera 62 chunks
-
-#### Ingesta con Chunk Size Personalizado
-```bash
-python ingest.py --embed mxbai-embed-large:latest --chunk-size 600
-```
-- Genera chunks más pequeños (~100-120 chunks)
-- Mejor para recuperación granular
-
-#### Evaluación RAGAS - v2 (15 preguntas)
-```bash
-python evaluate_ragas.py --test-version v2 --rag-llm gemma3:4b --rag-embed mxbai-embed-large:latest
-```
-
-#### Evaluación RAGAS - v5 (78 preguntas, completa)
-```bash
-python evaluate_ragas.py --test-version v5 --rag-llm gemma3:4b --rag-embed mxbai-embed-large:latest
-```
-
-#### Lanzar Chatbot (app.py)
-```bash
-streamlit run app.py
-```
-- Default: qwen3:8b, nomic-embed-text:latest
-- System prompt: prompt1.txt
-- URL: http://localhost:8501
-
-#### Orquestación Completa
-```bash
-python run_all.py --skip-ingest --test-version v2 --rag-llm gemma3:4b --rag-embed mxbai-embed-large:latest
-```
-- Valida Ollama disponible
-- Salta ingesta si --skip-ingest
-- Ejecuta evaluate_ragas.py
-- Reporta métricas RAGAS
-
----
-
-## Ruta 2: Bienestar Universitario EAN
-
-### 📋 Descripción
-Asistente para la Universidad Ean (Empresa de Estudios Organizacionales).
-Servicios: bienestar, servicio médico, atención psicosocial, validación de incapacidades, etc.
-
-### 🎯 System Prompt
-**Archivo:** `prompt2.txt`
-
-**Reglas principales:**
-1. Asistente de Bienestar Universitario, tono empático y profesional
-2. Información EXCLUSIVAMENTE del contexto con [cite: nro] referencias
-3. Trigger de emergencias y crisis psicológicas MÁS AMPLIO que Ruta 1
-4. Validación de incapacidades: aclara plazo de 60 días y 3 días de respuesta
-5. Atención psicosocial: máximo 4 sesiones por semestre
-6. Mencionar líneas de apoyo (155, 106, Línea Calma)
-7. No especular, no inventar datos
-
-### 📂 Fuente de Datos
-**Carpeta:** `./db_externos1/`  
-**PDFs:**
-- `prueba1.pdf`: Documento de bienvenida/introductorio
-- `prueba2.pdf`: Servicios médicos y procedimientos
-- `prueba3.pdf`: Atención psicosocial y crisis (7 secciones, 32 chunks con mxbai)
-
-**Total:** ~21-25 secciones, ~80-100+ chunks (según chunk-size)
-
-**Contenido prueba3.pdf (Ruta de Crisis):**
-- Introducción
-- Objetivo
-- Alcance
-- Marco conceptual
-- Ruta de Atención (10 sub-secciones)
-- Manejo de historias clínicas
-- Aspectos generales y referencias
-
-### 🚀 Comandos Ruta 2
-
-#### Ingesta Inicial (db_externos1 con mxbai)
-```bash
-python ingest.py --embed mxbai-embed-large:latest --folder db_externos1
-```
-- Procesa prueba1.pdf, prueba2.pdf, prueba3.pdf
-- Crea colección `salud_mxbai_embed_large_latest`
-- Genera ~80 chunks
-
-#### Ingesta con Chunk Size Fino (Más Granular)
-```bash
-python ingest.py --embed mxbai-embed-large:latest --folder db_externos1 --chunk-size 600
-```
-- Chunks pequeños (~150-200 chunks)
-- Mejor para preguntas específicas de procedimientos
-
-#### Ingesta con Chunks Muy Pequeños
-```bash
-python ingest.py --embed mxbai-embed-large:latest --folder db_externos1 --chunk-size 400
-```
-- Máxima granularidad
-- Ideal para recuperación ultra-específica
-
-#### Evaluación RAGAS - Ruta 2
-```bash
-python evaluate_ragas.py --test-version v2 --rag-llm gemma3:4b --rag-embed mxbai-embed-large:latest
-```
-- Carga contexto de db_externos1
-- Evalúa contra preguntas de test_dataset_v2
-
-#### Lanzar Chatbot (app.py con Prompt 2)
-```bash
-# Modificar app.py: cambiar prompt en load_pipeline()
-python rag_pipeline.py --system-prompt prompt2.txt
-streamlit run app.py
-```
-
-#### Orquestación Completa
-```bash
-python run_all.py --skip-ingest --test-version v2 --rag-llm gemma3:4b --rag-embed mxbai-embed-large:latest
-```
+**Contenido:** 45 secciones — Área Protegida, pólizas (accidentes, auxilios),
+portabilidad y movilidad, excusas médicas e incapacidades, crisis de salud
+mental, orientación y consultas.
 
 ---
 
 ## Comandos y Flujos
 
-### Flujo de Desarrollo Típico
-
-#### Flujo Completo (Primero): Ingesta + Evaluación
-
-**Ruta 1:**
-```bash
-# Paso 1: Limpiar e ingestar
-python ingest.py --embed mxbai-embed-large:latest
-
-# Paso 2: Evaluar
-python evaluate_ragas.py --test-version v2 --rag-llm gemma3:4b --rag-embed mxbai-embed-large:latest
-
-# Paso 3: Revisar métricas
-cat ragas_official_mxbai-embed-large-latest___gemma3-4b_*.csv | grep -E "faithfulness|answer_relevancy"
-
-# Paso 4: Probar en UI
-streamlit run app.py
-```
-
-**Ruta 2:**
-```bash
-# Paso 1: Ingestar desde carpeta
-python ingest.py --embed mxbai-embed-large:latest --folder db_externos1
-
-# Paso 2: Evaluar con chunks más granulares si es necesario
-python ingest.py --embed mxbai-embed-large:latest --folder db_externos1 --chunk-size 600
-python evaluate_ragas.py --test-version v2 --rag-llm gemma3:4b --rag-embed mxbai-embed-large:latest
-
-# Paso 3: Probar UI con prompt2.txt
-streamlit run app.py
-```
-
-#### Flujo Rápido (Iteración): --skip-ingest
+### Flujo completo (primera vez)
 
 ```bash
-# Sin reingestar (ChromaDB ya existe)
-python evaluate_ragas.py --test-version v2 --rag-llm qwen3:8b --rag-embed mxbai-embed-large:latest
+cd Main/
+export OLLAMA_URL=http://localhost:11434        # o la URL/túnel que corresponda
 
-# Cambiar modelo LLM rápidamente
-python evaluate_ragas.py --test-version v3 --rag-llm llama3.1:latest --rag-embed mxbai-embed-large:latest
+python src/core/ingest.py                        # ingesta con la config activa
+python evaluation/evaluate_ragas.py --test-version v2
+streamlit run src/interfaces/app.py               # probar en UI
 ```
 
-#### Flujo Multi-Modelo: Benchmark
+### Flujo rápido (iteración, sin reingestar)
 
 ```bash
-# run_all.py ejecuta ingesta + evaluación automáticamente
-python run_all.py --test-version v5 --rag-llm gemma3:4b --rag-embed mxbai-embed-large:latest
-
-# Con skip-ingest para solo cambiar modelo
-python run_all.py --skip-ingest --test-version v5 --rag-llm qwen3:8b
+python evaluation/evaluate_ragas.py --test-version v2 --rag-llm llama3.1:latest
 ```
 
-### Parámetros CLI Comunes
+### Orquestación con un solo comando (`run_all.py`)
 
-#### ingest.py
-| Parámetro | Descripción | Default | Ejemplo |
-|-----------|-------------|---------|---------|
-| `--embed` | Modelo embedding Ollama | qwen3-embedding:4b | mxbai-embed-large:latest |
-| `--pdf` | Ruta PDF individual | ./Salud1.pdf | ./docs/otro.pdf |
-| `--folder` | Carpeta con PDFs | - | db_externos1 |
-| `--chunk-size` | Tamaño máximo chunk (chars) | 3000 | 600, 400 |
-| `--dry-run` | Solo parsear, no ingesta | False | --dry-run |
-| `--ollama-url` | URL Ollama | GPU univ | http://localhost:11434 |
+```bash
+python run_all.py --skip-ingest --test-version v2
+python run_all.py --skip-ingest --test-version v5
+python run_all.py --force-ingest --test-version v2   # reingesta forzada
+```
 
-#### evaluate_ragas.py
-| Parámetro | Descripción | Default | Ejemplo |
-|-----------|-------------|---------|---------|
-| `--rag-llm` | LLM del RAG | gemma3:4b | qwen3:8b, llama3.1:latest |
-| `--rag-embed` | Embedding del RAG | mxbai-embed-large:latest | nomic-embed-text:latest |
-| `--test-version` | Dataset de prueba | v2 | v3, v4, v5 |
-| `--judge` | LLM juez RAGAS | qwen2.5:14b | - |
-| `--judge-embed` | Embedding juez | mxbai-embed-large:latest | - |
-
-#### run_all.py
-| Parámetro | Descripción | Default |
-|-----------|-------------|---------|
-| `--rag-llm` | LLM del RAG | gemma3:4b |
-| `--rag-embed` | Embedding RAG | mxbai-embed-large:latest |
-| `--test-version` | Dataset prueba | v2 |
-| `--skip-ingest` | Saltarse ingesta | False |
-| `--force-ingest` | Forzar ingesta sin preguntar | False |
+Ver `MANUAL_USUARIO.md` para la lista completa de flags de cada script
+(`ingest.py`, `evaluate_ragas.py`, `run_all.py`, `chatbot_cli.py`) con
+ejemplos.
 
 ---
 
 ## Modelos y Configuración
 
-### Ollama - GPU Universitaria
-**URL:** `http://10.4.191.115:11434`  
-**Estado:** Producción  
-**Modelos disponibles:**
+Toda la configuración vive en `src/config.py`. Para verla:
 
-#### LLMs de Aplicación
-- `qwen3:8b` ⭐ Default app.py (0.846-0.914 faithfulness)
-- `gemma3:4b` (0.758-0.918 faithfulness)
-- `llama3.1:latest` (0.892 faithfulness)
-- `qwen2.5:7b` (0.780 faithfulness)
-- `llama3:latest`
-- `neural-chat:latest`
-- `starling-lm:latest`
+```bash
+export OLLAMA_URL=http://localhost:11434
+python src/config.py
+```
 
-#### Embeddings de Aplicación
-- `mxbai-embed-large:latest` ⭐ Default eval (dimensión: 1024)
-- `nomic-embed-text:latest` (dimensión: 768)
+`src/config.py` trae activa la configuración **"Campo B"** (`gemma3:4b` +
+`mxbai-embed-large`) — es la única reproducible hoy sin re-ingestar. Existe
+una alternativa **"Campo A"** (`qwen2.5:14b` + `qwen3-embedding:4b`)
+documentada en un bloque comentado del mismo archivo; adoptarla depende de
+confirmar contra el documento de grado de Herrera Acuña cuál es la
+configuración oficial (pendiente, ver `LIMPIEZA_DE_JUAN.md` §2).
 
-#### LLM Juez RAGAS
-- `qwen2.5:14b` - Evaluador de métricas de RAGAS
+**ChromaDB:** ruta `data/vector_store/chroma_db/`, persistencia en disco.
 
-### Ollama - Local (Opcional)
-**URL:** `http://localhost:11434`  
-Para desarrollo local sin GPU.
-
-### ChromaDB
-**Ruta:** `./chroma_db/`  
-**Persistencia:** Disco local  
-**Colecciones activas:**
-- `salud_mxbai_embed_large_latest` (Ruta 1 + 2 según ingesta)
-- `salud_nomic_embed_text_latest`
+**Ollama:** URL obligatoria por variable de entorno `OLLAMA_URL` (sin
+default hardcodeado — ver `LIMPIEZA_DE_JUAN.md` §4, Paso 1).
 
 ---
 
@@ -426,123 +195,82 @@ Para desarrollo local sin GPU.
 
 ### Métricas
 
-**1. Faithfulness** (Lealtad al contexto)
-- ¿La respuesta es fiel a la información del contexto?
-- Rango: 0-1, Umbral: ≥ 0.70
-- Mejores: gemma3:4b (0.918), qwen3:8b (0.914)
+1. **Faithfulness** — ¿la respuesta es fiel al contexto recuperado? (0-1, umbral ≥ 0.70)
+2. **AnswerRelevancy** — ¿la respuesta responde la pregunta? (0-1, umbral ≥ 0.70)
+3. **ContextPrecision** — ¿el contexto recuperado es relevante? (0-1, umbral ≥ 0.70)
+4. **ContextRecall** — ¿el contexto cubre el ground truth? (0-1, umbral ≥ 0.70)
 
-**2. AnswerRelevancy** (Relevancia de respuesta)
-- ¿La respuesta responde la pregunta?
-- Rango: 0-1, Umbral: ≥ 0.70
-- Mejores: qwen2.5:7b (0.767), llama3.1:latest (0.744)
+### Resultados de referencia
 
-**3. ContextPrecision** (Precisión de recuperación)
-- ¿El contexto recuperado es relevante?
-- Rango: 0-1, Umbral: ≥ 0.70
-- Mejores: qwen3:8b (0.955), gemma3:4b (0.959)
+Los promedios por LLM (Campo B, embedding `mxbai-embed-large`) están en
+**`results/evaluations/README.md`**, que se regenera junto con los CSV — no
+se duplican aquí para evitar que los números queden desactualizados. Las
+métricas de referencia congeladas con media ± rango sobre 3 corridas se
+registran en `LIMPIEZA_DE_JUAN.md` §9 (Paso 6, pendiente).
 
-**4. ContextRecall** (Cobertura de recuperación)
-- ¿El contexto cubre la respuesta esperada?
-- Rango: 0-1, Umbral: ≥ 0.70
-- Mejores: qwen3:8b (0.900), gemma3:4b (0.931)
+### Generación de datasets de prueba
 
-### Resultados Recientes (Mayo 2026)
-
-#### gemma3:4b + mxbai — corrida del 2026-05-17
-```
-faithfulness:        0.758
-answer_relevancy:    0.668
-context_precision:   0.649
-context_recall:      0.667
-Tiempo: 7651.2s (~2h 8min)
-```
-> NOTA (2026-09-07): esta corrida es de un dataset de **46 preguntas** (una
-> versión de v5 que ya no existe en disco), no de 78. El CSV se movió a
-> `results/evaluations/_no_reproducible/`. Para promedios reproducibles y
-> actualizados ver `results/evaluations/README.md`.
-
-### Generación de Datasets de Prueba
-
-**Via tools/build_external_dataset.py** (utilidad one-off, ver carpeta `tools/`):
 ```bash
 python tools/build_external_dataset.py --version 5
 ```
-- Extrae preguntas del PDF, genera respuestas con LLM.
-- El `test_dataset_v5.py` que quedó en disco tiene **78 preguntas** (no 120).
+
+Utilidad one-off (ver `tools/`), no es parte del pipeline de producción.
 
 ---
 
-## Flujos de Troubleshooting
+## Troubleshooting
 
-### ChromaDB: Colección No Encontrada
-```
-Error: Collection [salud_mxbai_embed_text] does not exist
-```
-**Solución:**
-```bash
-# Reingestar con el embedding correcto
-python ingest.py --embed mxbai-embed-large:latest
-```
+### ChromaDB: colección no encontrada
 
-### Ollama: Conexión Rechazada
 ```
-Error: No se pudo conectar a Ollama en http://10.4.191.115:11434
+Error: Collection [salud_...] does not exist
 ```
-**Solución:**
-```bash
-# Verificar que Ollama esté corriendo en GPU universitaria
-# Si usas local:
-python ingest.py --ollama-url http://localhost:11434
-```
+**Solución:** reingestar con el embedding correcto: `python src/core/ingest.py --embed mxbai-embed-large:latest`
 
-### Modelo No Disponible
-```
-Error: Ollama responde 404: el modelo 'gemma3:4b' no está instalado
-```
-**Solución:**
-```bash
-# Descargar en GPU universitaria
-ollama pull gemma3:4b
-```
+### Ollama: conexión rechazada / variable de entorno faltante
 
----
+```
+RuntimeError: Falta la variable de entorno OLLAMA_URL.
+```
+**Solución:** `export OLLAMA_URL=http://localhost:11434` (o la URL del servidor que corresponda) antes de correr cualquier script.
 
-## Resumen de Rutas
+### Modelo no disponible
 
-| Aspecto | Ruta 1 (UNAL) | Ruta 2 (EAN) |
-|--------|---------------|------------|
-| **Institución** | UNAL - Área de Salud La Paz | Universidad Ean |
-| **PDF Fuente** | db_externos/Salud1.pdf | db_externos1/prueba*.pdf |
-| **System Prompt** | prompt1.txt | prompt2.txt |
-| **Colección ChromaDB** | salud_mxbai_embed_large_latest | salud_mxbai_embed_large_latest |
-| **Ingesta Comando** | `python ingest.py --embed mxbai-embed-large:latest` | `python ingest.py --embed mxbai-embed-large:latest --folder db_externos1` |
-| **Test Dataset Default** | test_dataset_v2 (15 q) | test_dataset_v2 (15 q) |
-| **Reglas Emergencia** | Trigger restrictivo | Trigger amplio (crisis psicológica) |
-| **Tono** | Funcionario amable | Empático, profesional |
-| **UI Active** | `streamlit run app.py` | `streamlit run app.py` (con prompt2.txt) |
-| **Status** | Producción | Desarrollo/Testing |
+```
+Error: Ollama responde 404: el modelo '...' no está instalado
+```
+**Solución:** `ollama pull <modelo>` en el servidor Ollama que estés usando.
 
 ---
 
 ## Notas Operacionales
 
-1. **GPU Universitaria:** Por defecto todos los scripts apuntan a `http://10.4.191.115:11434`. Para local, usar `--ollama-url http://localhost:11434`.
-
-2. **ChromaDB Persistente:** Los chunks se almacenan en `./chroma_db/` en disco. No se pierden entre ejecuciones.
-
-3. **System Prompt Switching:** Para cambiar de Ruta 1 → Ruta 2, editar `rag_pipeline.py` línea ~1000 para cargar `prompt2.txt` en lugar de `prompt1.txt`.
-
-4. **Evaluación Larga:** Evaluaciones con dataset v5 (~78 preguntas) toman ~2 horas. Usar v2 (~15 q) para testing rápido.
-
-5. **Dimensiones de Embedding:**
-   - `mxbai-embed-large`: 1024 dims (más denso, mejor recuperación)
-   - `nomic-embed-text`: 768 dims (más ligero)
-
-6. **Historial Conversacional:** app.py mantiene historial en sesión Streamlit. Se limpia al reiniciar.
-
-7. **Backup de Colecciones:** Para hacer backup, copiar carpeta `./chroma_db/` completa.
+1. **ChromaDB persistente:** los chunks se almacenan en `data/vector_store/chroma_db/` y no se pierden entre ejecuciones.
+2. **Evaluación larga:** el dataset v5 (78 preguntas) toma más tiempo que v2 (15 preguntas); usar v2 para testing rápido.
+3. **Dimensiones de embedding:** `mxbai-embed-large` = 1024 dims.
+4. **Historial conversacional:** `app.py` mantiene historial en sesión Streamlit; se limpia al reiniciar.
+5. **Backup de colecciones:** copiar `data/vector_store/chroma_db/` completa.
 
 ---
 
-**Documento generado:** Mayo 24, 2026  
-**Contacto técnico:** ronald@example.com
+## Historial de este documento
+
+**2026-09-10:** Reescritura completa. La versión anterior describía un
+diseño de **dos rutas** — esta (UNAL La Paz) y una segunda para la
+**Universidad Ean** (carpeta `db_externos1/`, prompts `prompt1.txt` /
+`prompt2.txt`, flags `--folder` / `--chunk-size` / `--system-prompt`). Se
+eliminó esa sección completa porque **nunca existió en el código**: no hay
+ni un solo `--folder`, `--chunk-size` o `--system-prompt` en `ingest.py`,
+`rag_pipeline.py`, `evaluate_ragas.py` ni `run_all.py` (verificado por
+grep). Era documentación aspiracional/histórica de un diseño de dos
+instituciones que no se implementó; solo la ruta UNAL La Paz corre hoy. La
+decisión de dejar la integración fuera de alcance del TDG ya estaba tomada
+por Juan en el Paso 3 de la limpieza (`LIMPIEZA_DE_JUAN.md` §5); esta
+reescritura solo alinea la documentación con esa decisión y con el código
+real. Los archivos `docs/referencia/prompt1_UNAL.txt` y
+`docs/referencia/prompt2_EAN.txt` se conservan como referencia histórica de
+esos prompts, pero no los carga ningún script (el prompt real es el literal
+`_INSTRUCTIONS` en `rag_pipeline.py`).
+
+Para el detalle completo del cambio y qué más se tocó en la limpieza de
+reproducibilidad, ver `LIMPIEZA_DE_JUAN.md`.

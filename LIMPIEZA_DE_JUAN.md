@@ -229,14 +229,37 @@ reproducible (`rag_pipeline`, `ingest`, `run_all`, `evaluate_ragas`, `app`,
   verdad. Corregido el rótulo de la corrida "v5 78 preguntas" (era de 46) y la
   afirmación "test_dataset_v5 ~120 preguntas" (son 78).
 
+### 2026-09-10 — Paso 5: reescritura completa de `docs/DOCUMENTACION_PROYECTO.md`
+
+- Reescrito a fondo. Se eliminó la sección "Ruta 2: Bienestar Universitario
+  EAN" (carpeta `db_externos1/`, `prompt2.txt`, flags `--folder`,
+  `--chunk-size`, `--system-prompt`) porque nunca existió en el código —
+  verificado por grep: cero coincidencias de esos flags en `ingest.py`,
+  `rag_pipeline.py`, `evaluate_ragas.py`, `run_all.py`. Era documentación
+  aspiracional de un diseño de dos instituciones nunca implementado. La
+  decisión de scope (solo UNAL La Paz) ya estaba tomada por Juan en el Paso 3
+  (§5); esto solo alinea el documento con esa decisión y con el código real.
+  Motivo completo y detalle en la nota de historial al final de
+  `docs/DOCUMENTACION_PROYECTO.md`.
+- El resto del documento (arquitectura, comandos, flags) se corrigió contra
+  el código real (`src/config.py`, `ingest.py`, `evaluate_ragas.py`,
+  `run_all.py`) en vez de reescribirse a mano; las métricas de referencia se
+  dejaron de duplicar ahí y apuntan a `results/evaluations/README.md`.
+- **`docs/DOCUMENTACION_PROYECTO.pdf` quedó desactualizado** (generado en
+  mayo, antes de esta reescritura). `tools/generate_pdf.py` requiere
+  `reportlab`, no instalado en este entorno — pendiente regenerarlo cuando
+  se tengan las dependencias (junto con el Paso 6, en la máquina con el
+  entorno completo).
+- `docs/referencia/prompt1_UNAL.txt` y `prompt2_EAN.txt` se conservan sin
+  cambios (ninguno lo carga el código; son solo referencia histórica).
+
 ### Pendiente (editorial — lo decide Juan)
 
-- Reescritura a fondo del cuerpo de `docs/DOCUMENTACION_PROYECTO.md` (quitar la
-  Ruta 2 / EAN, `db_externos*`, comandos inexistentes).
 - `ENTENDIENDO_EL_PROYECTO.md` vive **fuera** del repo (`jere/`, un nivel arriba
-  de `Main/`). Describe el sistema del "Campo A" (`qwen2.5:14b` +
-  `qwen3-embedding:4b`). No se tocó. Reconciliar cuando se confirme la config
-  contra el TDG.
+  de `Main/`) — no está bajo git, no llegó a GitHub. Describe el sistema del
+  "Campo A" (`qwen2.5:14b` + `qwen3-embedding:4b`). No se tocó. Reconciliar
+  cuando se confirme la config contra el TDG; moverlo dentro de `Main/` y
+  trackearlo con git si se decide que debe versionarse con el resto.
 
 ---
 
