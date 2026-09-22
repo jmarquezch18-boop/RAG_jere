@@ -20,7 +20,8 @@ Uso:
     python evaluate_ragas.py --rag-llm llama3.1:8b-instruct-q4_K_M
 """
 
-import sys, argparse
+import sys, argparse, time
+from datetime import datetime
 
 if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -49,6 +50,11 @@ parser.add_argument("--test-version", default=_cfg.DEFAULT_TEST_VERSION,
                     choices=list(_cfg.TEST_VERSIONS),
                     help="Dataset de evaluación: v2 (15 preguntas), v5 (78 preguntas)")
 args = parser.parse_args()
+
+# Timestamp único para esta corrida: se usa tanto para los CSV de resultados
+# como para el archivo de preguntas descartadas por el filtro dinámico, para
+# poder correlacionar ambos.
+ts = datetime.now().strftime("%Y%m%d_%H%M%S")
 
 print(f"""
 ╔══════════════════════════════════════════════════════════════╗
@@ -149,9 +155,25 @@ def _tiene_contexto(question: str, rag_instance) -> bool:
 print(f"  [Filtro] Verificando retriever para {len(TEST_DATASET)} preguntas...")
 _rag_temp = load_pipeline(model=args.rag_llm, embed_model=args.rag_embed)
 _antes = len(TEST_DATASET)
-TEST_DATASET = [q for q in TEST_DATASET if _tiene_contexto(q["question"], _rag_temp)]
+_mantenidas, _descartadas = [], []
+for _q in TEST_DATASET:
+    (_mantenidas if _tiene_contexto(_q["question"], _rag_temp) else _descartadas).append(_q)
+TEST_DATASET = _mantenidas
 print(f"  [Filtro] Dataset: {_antes} → {len(TEST_DATASET)} preguntas "
       f"(eliminadas {_antes - len(TEST_DATASET)} sin contexto recuperable)")
+
+if _descartadas:
+    _desc_path = _cfg.ROOT / "results" / "evaluations" / (
+        f"filtro_descartadas_{args.test_version}_{args.rag_embed.replace(':', '-')}_{ts}.txt"
+    )
+    _desc_path.write_text(
+        f"# Preguntas descartadas por el filtro dinámico (sin contexto recuperable)\n"
+        f"# test_version={args.test_version}  rag_embed={args.rag_embed}  timestamp={ts}\n\n"
+        + "\n".join(f"- {q['question']}" for q in _descartadas)
+        + "\n",
+        encoding="utf-8",
+    )
+    print(f"  [Filtro] Preguntas descartadas guardadas en: {_desc_path}")
 
 
 # ── Generar respuestas con el pipeline RAG ────────────────────────────────────
@@ -159,12 +181,13 @@ print(f"[1/3] Cargando pipeline RAG ({args.rag_llm} + {args.rag_embed})...")
 rag = load_pipeline(model=args.rag_llm, embed_model=args.rag_embed)
 
 print(f"[2/3] Generando {len(TEST_DATASET)} respuestas...")
-questions, answers, contexts, ground_truths = [], [], [], []
+questions, answers, contexts, ground_truths, latencies = [], [], [], [], []
 
 for i, item in enumerate(TEST_DATASET, 1):
     q  = item["question"]
     gt = item["ground_truth"]
     print(f"  [{i}/{len(TEST_DATASET)}] {q[:65]}...")
+    t0 = time.perf_counter()
     try:
         pred = rag(question=q)
         answer = pred.answer or ""
@@ -173,11 +196,13 @@ for i, item in enumerate(TEST_DATASET, 1):
         print(f"    [warn] {type(e).__name__}: {e}")
         answer = ""
         ctx    = []
+    latency = time.perf_counter() - t0
 
     questions.append(q)
     answers.append(answer)
     contexts.append(ctx)
     ground_truths.append(gt)
+    latencies.append(latency)
 
 # ── Evaluar con RAGAS ─────────────────────────────────────────────────────────
 # ragas 0.4.x usa user_input/response/reference en lugar de question/answer/ground_truth
@@ -220,6 +245,10 @@ df = df.rename(columns=col_map)
 # Añadir columna question desde lista original si no existe
 if "question" not in df.columns:
     df.insert(0, "question", questions)
+# Latencia por pregunta (medida al generar la respuesta, no incluye el juez
+# RAGAS): misma asunción de orden que la columna "question" arriba —
+# RunConfig(max_workers=1) corre secuencial, así que el orden se preserva.
+df["latency_s"] = latencies
 
 print("\n" + "=" * 70)
 print("RESULTADOS RAGAS")
@@ -238,14 +267,15 @@ for col in available_metrics:
     nan_count = df[col].isna().sum()
     note = f"  ({nan_count} timeout)" if nan_count else ""
     print(f"  {col:<25} {score:.3f}  {status}{note}")
+print(f"  {'latency_s (media)':<25} {df['latency_s'].mean():.1f}s")
 
 # ── Guardar ───────────────────────────────────────────────────────────────────
 # Nombre único por corrida para no sobreescribir resultados anteriores.
 # Formato: ragas_official_<embed>___<llm>_<YYYYMMDD_HHMMSS>.csv
 # Además se mantiene una copia con nombre estable "ragas_latest_<embed>___<llm>.csv"
 # para scripts que necesiten leer "el último resultado" sin saber el timestamp.
-from datetime import datetime
-ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+# (ts ya se calculó al inicio del script, junto a los argumentos, para poder
+# correlacionar este CSV con el archivo de preguntas descartadas del filtro.)
 tag = f"{args.rag_embed.replace(':','-')}___{args.rag_llm.replace(':','-')}"
 out = f"ragas_official_{tag}_{ts}.csv"
 df.to_csv(out, index=False)
