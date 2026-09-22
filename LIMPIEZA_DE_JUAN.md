@@ -32,9 +32,18 @@ Meta de esta limpieza:
 
 ## 2. Configuración congelada (línea base)
 
-> **PENDIENTE**: Juan debe confirmar contra el documento de grado de Herrera
-> Acuña cuál es la configuración oficial. Hasta entonces se asume el "Campo B"
-> (lo único reproducible hoy sin re-ingestar).
+> **ACTUALIZADO — 2026-09-16**: se revisó el informe final de pasantía de
+> Herrera Acuña. **El documento no menciona ni compromete una configuración
+> de modelos específica** — no aparece `qwen2.5:14b`, `qwen3-embedding:4b`,
+> `mxbai-embed-large` ni `gemma3:4b` como decisión formal del entregable;
+> describe el sistema en términos generales (arquitectura RAG clásica,
+> base vectorial, prompt engineering) sin fijar el stack como parte de lo
+> entregado. **No existe entonces una fuente externa que dirima Campo A vs
+> Campo B.** La decisión de cuál es la línea base oficial sigue sin tomar y
+> queda enteramente en manos de Juan — no hay más documento que consultar.
+> Hasta que se decida, se sigue asumiendo el **Campo B** (lo único
+> reproducible hoy sin re-ingestar). Ver §10 para el veredicto completo de
+> disposición para comparación.
 
 | Componente | Valor (Campo B, activo) | Alternativa (Campo A, si el TDG lo exige) |
 |---|---|---|
@@ -184,6 +193,30 @@ Ver entradas del §4 (Pasos 1–2). Resumen: toda la configuración de la ruta
 reproducible (`rag_pipeline`, `ingest`, `run_all`, `evaluate_ragas`, `app`,
 `chatbot_cli`) se lee ahora de `src/config.py`.
 
+### 2026-09-22 — Instrumentación de latencia + persistencia del filtro dinámico
+
+Cambios en `evaluation/evaluate_ragas.py`, preparando el terreno para el
+Paso 6 (aún sin correr, requiere la máquina con Ollama):
+
+- **Latencia por pregunta**: se cronometra cada llamada a `rag(question=q)`
+  con `time.perf_counter()` y se agrega la columna `latency_s` al CSV de
+  salida (antes solo `run_all.py` cronometraba la corrida completa — el
+  Objetivo 1 del TDG pide "latencia promedio" como métrica de referencia y
+  no existía por pregunta). También se imprime la media en la sección
+  `PROMEDIOS`.
+- **Explicación del conteo inconsistente de v5 (punto 5 de §10, resuelto):**
+  el "filtro dinámico" (línea ~138) hace un retrieval de prueba por cada
+  pregunta y descarta las que no recuperan ningún chunk — así se explica el
+  78→67 de `v5` (11 preguntas sin contexto recuperable con el embedding
+  actual). No es un bug; es intencional, documentado en el propio código
+  desde antes de esta limpieza. Antes solo se imprimía en pantalla y se
+  perdía; ahora se guarda en
+  `results/evaluations/filtro_descartadas_<version>_<embed>_<timestamp>.txt`
+  con la lista exacta de preguntas descartadas, correlacionada por timestamp
+  con el CSV de esa misma corrida — para poder revisar en el Paso 6 si esas
+  11 preguntas son legítimamente no respondibles desde el PDF o si señalan
+  un problema de retrieval/chunking.
+
 ## 7. Datasets y colecciones
 
 ### Estado actual
@@ -253,13 +286,18 @@ reproducible (`rag_pipeline`, `ingest`, `run_all`, `evaluate_ragas`, `app`,
 - `docs/referencia/prompt1_UNAL.txt` y `prompt2_EAN.txt` se conservan sin
   cambios (ninguno lo carga el código; son solo referencia histórica).
 
-### Pendiente (editorial — lo decide Juan)
+### 2026-09-22 — `ENTENDIENDO_EL_PROYECTO.md` reconciliado
 
-- `ENTENDIENDO_EL_PROYECTO.md` vive **fuera** del repo (`jere/`, un nivel arriba
-  de `Main/`) — no está bajo git, no llegó a GitHub. Describe el sistema del
-  "Campo A" (`qwen2.5:14b` + `qwen3-embedding:4b`). No se tocó. Reconciliar
-  cuando se confirme la config contra el TDG; moverlo dentro de `Main/` y
-  trackearlo con git si se decide que debe versionarse con el resto.
+Movido de fuera del repo (`jere/`, un nivel arriba de `Main/`, sin git) a
+`docs/referencia/ENTENDIENDO_EL_PROYECTO.md`, ya trackeado. Se le añadió un
+banner al inicio marcándolo como documento histórico del "Campo A"
+(`qwen2.5:14b` + `qwen3-embedding:4b`) y remitiendo a la decisión de §11
+(Campo B). El cuerpo NO se reescribió — sigue siendo la explicación más
+detallada de la arquitectura del pipeline (routing, HyDE, reranker, DSPy),
+que no cambió con la decisión de Campo A/B; solo los nombres de los modelos
+de generación/embedding quedaron desactualizados (ya señalado en el banner).
+La sección §7 (integración WhatsApp) también quedó marcada como histórica —
+esa integración se eliminó en el Paso 3.
 
 ---
 
@@ -286,3 +324,85 @@ python run_all.py --skip-ingest --test-version v5     # x3
 Registrar aquí: tabla de las 4 métricas (media ± rango sobre 3 corridas) para v2
 y v5, el `git rev-parse HEAD`, y copiar `data/vector_store/chroma_db/` a un
 backup. Luego `git tag baseline-limpio-v1`.
+
+---
+
+## 10. Veredicto de disposición para comparación (Objetivo 1 → Objetivo 2)
+
+**Fecha:** 2026-09-16
+**Pregunta:** ¿está el sistema heredado listo para correr la comparación
+contra el nuevo RAG (Objetivo 2 del TDG)?
+
+**Veredicto: no todavía.** Revisión completa del repo (`config.py`, pipeline,
+datasets, resultados) más el informe final de Herrera Acuña. Lo que falta
+resolver, de más a menos bloqueante:
+
+1. ~~**Configuración Campo A vs Campo B sin resolver.**~~ **Resuelto en §11
+   (2026-09-21):** se adopta Campo B. Ver ahí la evidencia.
+2. **Paso 6 (métricas de referencia congeladas) no se ha corrido.** Nadie
+   ejecutó `run_all.py` ×3 sobre `v2` y `v5` después de la limpieza, ni se
+   puso el tag `baseline-limpio-v1`. Todo número citado hoy es pre-limpieza.
+   **Sigue bloqueado por acceso a la máquina con Ollama + entorno.**
+3. ~~**Sin instrumentación de latencia.**~~ **Resuelto en código
+   (2026-09-22, ver §6):** `evaluate_ragas.py` ya cronometra cada pregunta y
+   guarda `latency_s` en el CSV. Falta correrlo (depende del punto 2).
+4. **Sin mecanismo de satisfacción en piloto controlado.** También pedido
+   como métrica de referencia (Actividad 1.3) y no existe ningún
+   instrumento (encuesta, rating) en el código para capturarlo. Pendiente.
+5. ~~**`v5` con conteo inconsistente.**~~ **Explicado (2026-09-22, ver §6):**
+   es el filtro dinámico de `evaluate_ragas.py` (descarta preguntas sin
+   contexto recuperable), no un bug. Ahora queda registrado en un archivo
+   por corrida en vez de perderse en la consola. Pendiente de criterio: al
+   correr el Paso 6, revisar si esas ~11 preguntas son legítimamente no
+   respondibles desde el PDF.
+6. **Ground_truth del conjunto de evaluación sin validar con Yency Cardoso**
+   (tutora, Área de Salud) — pendiente, ver conversación de Actividad 1.2.
+   Gestión humana, no depende del repo.
+7. **Riesgo de sesgo del juez RAGAS sin resolver.** `qwen2.5:14b` actúa como
+   juez y, en algunas configuraciones, también como modelo de generación
+   evaluado. Señalado como pendiente por el propio Herrera Acuña en el
+   checkpoint 05 (§ "Pendientes opcionales"); nunca se hizo la validación
+   cruzada con un juez independiente. Pendiente.
+
+**Lo que sí está resuelto:** pipeline centralizado en `config.py`,
+comandos reproducibles (`run_all.py`), historial git limpio con tag de
+snapshot original, datasets de evaluación existentes y documentados,
+arnés RAGAS funcional con historial de 5 checkpoints, decisión Campo A/B
+(§11), instrumentación de latencia y explicación del filtro v5 (§6).
+
+**Siguiente acción concreta:** correr el Paso 6 de verdad (punto 2) en la
+máquina con Ollama + entorno — es el único bloqueante que queda sin resolver
+en el repo. Los puntos 4, 6 y 7 pueden avanzar en paralelo, no dependen de
+la máquina para diseñarse (aunque probarlos sí).
+
+---
+
+## 11. Decisión: Campo B confirmado como línea base oficial (2026-09-21)
+
+**Decisión:** se adopta **Campo B** (`gemma3:4b` + `mxbai-embed-large:latest`,
+ya activo en `config.py`, ya ingestado) como configuración oficial de
+producción y de evaluación. No se re-ingesta con `qwen3-embedding:4b`.
+
+**Motivo (evidencia, no solo preferencia):** `results/evaluations/README.md`
+tiene una comparación empírica de 10 LLMs de generación distintos, todos con
+el embedding `mxbai-embed-large`, sobre el dataset grande (n=67). `gemma3:4b`
+gana el promedio de las 4 métricas RAGAS (0.868) — por encima de `llama3.1`
+(0.861), `qwen2.5:7b` (0.850) y el resto — siendo además el modelo más
+liviano de toda la lista (4B vs 7-14B). Comparando además contra el propio
+Campo A documentado en el checkpoint 04 (`qwen2.5:14b` + `qwen3-embedding:4b`,
+promedio 0.855 sobre n=15), la config actual ya le gana en la misma muestra
+(n=15, corrida `20260513_221306`: promedio 0.884) con un modelo 3.5x más
+liviano y sin el problema de latencia de 60-90s que documentó el checkpoint
+05 corriendo `qwen2.5:14b` en la GPU A2000 de la universidad.
+
+**Caveat honesto:** solo se comparó el modelo de *generación* a fondo (10
+LLMs, n=67); el embedding en sí (`mxbai-embed-large` vs `qwen3-embedding:4b`)
+nunca se comparó de forma aislada y limpia (mismo generador, mismo dataset) —
+la evidencia de que `mxbai-embed-large` es mejor es indirecta. Si en algún
+punto se quiere validar esto a fondo, el experimento pendiente es
+`qwen3-embedding:4b` + `gemma3:4b` (combinación nunca probada) — no
+prioritario dado que Campo B ya supera la referencia histórica.
+
+**Consecuencia:** `ENTENDIENDO_EL_PROYECTO.md` (fuera del repo, describe
+Campo A) queda como documento histórico del desarrollo, no como fuente de
+verdad de la config final. El Paso 6 se corre contra Campo B, sin re-ingesta.
