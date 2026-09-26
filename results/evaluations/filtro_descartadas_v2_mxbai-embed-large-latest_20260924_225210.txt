@@ -1,0 +1,18 @@
+# Preguntas descartadas por el filtro dinámico (sin contexto recuperable)
+# test_version=v2  rag_embed=mxbai-embed-large:latest  timestamp=20260924_225210
+
+- Estoy en el campus un sábado en la noche y un compañero se desmayó y no reacciona, ¿qué pasos sigo?
+- Me caí de la bicicleta en vacaciones y necesito que el seguro de la universidad cubra la atención, ¿a dónde llamo y hasta cuándo estoy cubierto?
+- Tuve gripe fuerte, me atendieron en una clínica privada y falté 3 días a clase. ¿Qué tengo que hacer para que no me cuenten la inasistencia?
+- Soy de Barranquilla pero voy a vivir 8 meses en La Paz mientras estudio. ¿Cómo hago para seguir usando mi EPS acá sin tener que cambiarme?
+- Un viernes por la mañana me siento mal con dolor de cabeza y náuseas, ¿hay servicio médico en el campus ese día o a dónde puedo acudir?
+- Estoy estresado con los exámenes y necesito hablar con alguien pero no quiero psicoterapia formal, ¿qué opciones me ofrece la universidad y cuánto dura?
+- Un amigo me dijo que no quiere seguir viviendo y está en el campus ahorita, ¿qué hago?
+- En la madrugada tengo ataques de ansiedad fuertes y ninguna oficina de la U está abierta, ¿hay algún teléfono de ayuda en salud mental que funcione a esa hora en el Cesar?
+- Ya mandé mis papeles al Área de Salud para convalidar la incapacidad, ¿cuánto se demoran en responderme?
+- Quiero hablar con alguien de la universidad sobre planificación familiar y métodos anticonceptivos, ¿el Área de Salud ofrece ese servicio y cómo lo agendo?
+- Si la persona que sostiene económicamente mis estudios fallece, ¿hay algún apoyo de la universidad para que pueda seguir estudiando?
+- Soy docente y voy a llevar a mis estudiantes a una salida de campo. ¿Qué información debo enviar al Área de Salud y cuánto tarda el trámite?
+- Voy a hacer un intercambio en otro país por un semestre. ¿La póliza estudiantil de la universidad me cubre allá o necesito comprar otro seguro?
+- Tengo una discapacidad visual y a veces tengo dificultades para seguir las clases. ¿La universidad ofrece algún tipo de adaptación para estudiantes en mi situación?
+- Soy estudiante de posgrado, ¿la póliza de accidentes me aplica igual que a los de pregrado o tiene condiciones distintas?

@@ -303,8 +303,99 @@ esa integración se eliminó en el Paso 3.
 
 ## 9. Métricas de referencia registradas
 
-_(se completa en el Paso 6, en la máquina donde se corre el RAG, tras confirmar
-la config con el TDG)_
+**Corridas:** 3× `test_dataset_v2` (15 preguntas) + 3× `test_dataset_v5` (78
+preguntas), 2026-09-25, máquina con GPU NVIDIA RTX A5000 (24 GB) — que es el
+propio servidor de la universidad (confirmado por el usuario). Config:
+`gemma3:4b` (generación) + `mxbai-embed-large:latest` (embeddings) + juez
+`qwen3:14b`. Sin errores en las 6 corridas (los 2 intentos previos, el mismo
+día, fallaron 100% por un problema de infraestructura ajeno al RAG — ver
+`steps_given_2.md`, sección 2026-09-25, para el diagnóstico completo).
+
+### v2 — 15 preguntas (media ± rango sobre 3 corridas)
+
+| Métrica | Corrida 1 | Corrida 2 | Corrida 3 | Media | Rango |
+|---|---|---|---|---|---|
+| faithfulness | 0.827 | 0.843 | 0.743 | **0.804** | 0.100 |
+| answer_relevancy | 0.593 | 0.624 | 0.629 | **0.615** | 0.036 |
+| context_precision | 0.779 | 0.753 | 0.757 | **0.763** | 0.026 |
+| context_recall | 0.881 | 0.938 | 0.833 | **0.884** | 0.105 |
+| latency_s | 17.8 | 18.0 | 17.9 | **17.9** | 0.2 |
+
+### v5 — 78 preguntas (media ± rango sobre 3 corridas)
+
+| Métrica | Corrida 1 | Corrida 2 | Corrida 3 | Media | Rango |
+|---|---|---|---|---|---|
+| faithfulness | 0.818 | 0.843 | 0.873 | **0.845** | 0.055 |
+| answer_relevancy | 0.664 | 0.667 | 0.656 | **0.662** | 0.011 |
+| context_precision | 0.817 | 0.797 | 0.806 | **0.807** | 0.020 |
+| context_recall | 0.855 | 0.867 | 0.870 | **0.864** | 0.015 |
+| latency_s | 17.4 | 15.9 | 15.9 | **16.4** | 1.5 |
+
+**Lectura rápida:** `answer_relevancy` es la única métrica bajo el umbral de
+0.70 en ambos datasets (✗ en el propio output del script) — el chatbot
+recupera y es fiel al contenido correcto (faithfulness, context_recall
+altos), pero según el juez no siempre responde directamente lo que se
+preguntó. Punto a investigar en el análisis, no asumir que es un problema
+del retriever.
+
+**CSV fuente:**
+`results/evaluations/ragas_official_mxbai-embed-large-latest___gemma3-4b_20260925_{115637,123949,132136}.csv`
+(v2, corridas 1-3) y `..._{140448,164738,192451}.csv` (v5, corridas 1-3).
+
+**`git rev-parse HEAD`:** `a63711adbc899e3ac5c4993de49b510f314615f6` —
+**con caveat:** esta corrida se hizo con cambios sin commitear encima de ese
+commit (el shim de `ragas`, el cambio de juez en `config.py`, el fix de
+rutas y el logging del error real en `evaluate_ragas.py` — ver
+`steps_given_2.md`). El hash de arriba NO representa por sí solo el código
+exacto usado; hace falta commitear esos cambios para que el tag
+`baseline-limpio-v1` sea reproducible de verdad. Pendiente de que el usuario
+lo pida (no se commitea/taguea sin pedido explícito).
+
+**Backup del vector store:** copiado a
+`data/vector_store/chroma_db_backup_baseline-limpio-v1/` el 2026-09-25.
+
+### Validación cruzada con segundo juez independiente (2026-09-25)
+
+Se re-evaluaron las mismas respuestas ya generadas (sin volver a correr el
+RAG) con un segundo juez de familia distinta a `qwen3:14b` y a `gemma3:4b`:
+**`llama3.1:8b`**, sobre la corrida 3 de cada dataset. Ver
+`tools/rejudge_with_second_judge.py`.
+
+| Métrica | v2 — juez oficial | v2 — llama3.1:8b | diferencia | v5 — juez oficial | v5 — llama3.1:8b | diferencia |
+|---|---|---|---|---|---|---|
+| faithfulness | 0.743 | 0.715 | -0.028 | 0.873 | 0.652 | **-0.221** |
+| answer_relevancy | 0.629 | 0.747 | **+0.118** | 0.656 | 0.870 | **+0.214** |
+| context_precision | 0.757 | 0.927 | **+0.170** | 0.806 | 0.903 | +0.097 |
+| context_recall | 0.833 | 0.928 | +0.094 | 0.870 | 0.881 | +0.011 |
+
+**Esto no es un checkbox resuelto — es un hallazgo real que hay que discutir
+en el TDG:**
+
+1. **`answer_relevancy` cambia de veredicto según el juez.** Con
+   `qwen3:14b` quedó bajo el umbral de 0.70 (✗) en ambos datasets — la
+   lectura hasta ahora era "el chatbot no siempre responde lo que se
+   preguntó". Con `llama3.1:8b`, el mismo conjunto de respuestas queda
+   *arriba* de 0.70 (0.747 y 0.870) — o sea, un juez dice que hay un
+   problema y el otro dice que no. La conclusión "el chatbot tiene un
+   problema de relevancia" **depende de qué juez se usó**, no es un hecho
+   sólido todavía.
+2. **`faithfulness` en v5 tiene una discrepancia grande y en la dirección
+   contraria** (-0.221): `llama3.1:8b` califica más respuestas como
+   posiblemente inventadas (no fieles al contexto) que `qwen3:14b`. Esto
+   también merece mención — no hay forma de saber, sin revisión humana de
+   una muestra, cuál juez tiene razón.
+3. **`context_recall` es la métrica más estable entre jueces** (diferencia
+   de solo 0.011-0.094) — es la que más confianza puede tener el TDG como
+   número "duro".
+
+**Recomendación para la sustentación:** presentar ambos jueces como lo que
+son — dos estimaciones, no un valor absoluto — y usar la magnitud de estas
+diferencias como evidencia honesta de las limitaciones de "LLM como juez"
+en evaluación RAG, en vez de reportar un solo número sin más contexto.
+
+CSV completos:
+`results/evaluations/ragas_official_..._20260925_132136__rejudged_llama3.1-8b.csv`
+(v2) y `..._20260925_192451__rejudged_llama3.1-8b.csv` (v5).
 
 ### Cómo se hará (Paso 6)
 
@@ -339,13 +430,17 @@ resolver, de más a menos bloqueante:
 
 1. ~~**Configuración Campo A vs Campo B sin resolver.**~~ **Resuelto en §11
    (2026-09-21):** se adopta Campo B. Ver ahí la evidencia.
-2. **Paso 6 (métricas de referencia congeladas) no se ha corrido.** Nadie
-   ejecutó `run_all.py` ×3 sobre `v2` y `v5` después de la limpieza, ni se
-   puso el tag `baseline-limpio-v1`. Todo número citado hoy es pre-limpieza.
-   **Sigue bloqueado por acceso a la máquina con Ollama + entorno.**
+2. ~~**Paso 6 (métricas de referencia congeladas) no se ha corrido.**~~
+   **Resuelto el 2026-09-25:** las 3×v2 + 3×v5 corridas se ejecutaron sin
+   errores (dos intentos previos el mismo día fallaron por un problema de
+   infraestructura, no del RAG — ver `steps_given_2.md`). Tabla completa de
+   resultados en §9. **El tag `baseline-limpio-v1` sigue sin ponerse** —
+   requiere primero commitear los cambios sin trackear (ver caveat en §9),
+   pendiente de que el usuario lo pida explícitamente.
 3. ~~**Sin instrumentación de latencia.**~~ **Resuelto en código
-   (2026-09-22, ver §6):** `evaluate_ragas.py` ya cronometra cada pregunta y
-   guarda `latency_s` en el CSV. Falta correrlo (depende del punto 2).
+   (2026-09-22, ver §6) y con datos reales desde el 2026-09-25 (§9):**
+   `evaluate_ragas.py` ya cronometra cada pregunta y guarda `latency_s` en
+   el CSV.
 4. **Sin mecanismo de satisfacción en piloto controlado.** También pedido
    como métrica de referencia (Actividad 1.3) y no existe ningún
    instrumento (encuesta, rating) en el código para capturarlo. Pendiente.
@@ -406,3 +501,20 @@ prioritario dado que Campo B ya supera la referencia histórica.
 **Consecuencia:** `ENTENDIENDO_EL_PROYECTO.md` (fuera del repo, describe
 Campo A) queda como documento histórico del desarrollo, no como fuente de
 verdad de la config final. El Paso 6 se corre contra Campo B, sin re-ingesta.
+
+---
+
+## 12. Cambio de juez RAGAS: qwen2.5:14b → qwen3:14b (2026-09-24)
+
+**Qué:** `JUDGE_LLM` en `src/config.py` pasa de `qwen2.5:14b` a `qwen3:14b`.
+**Por qué:** atiende el punto 7 de §10 (riesgo de sesgo del juez), señalado
+como pendiente desde el checkpoint 05 de Herrera Acuña y nunca resuelto.
+Decisión explícita de Juan: usar una familia de modelo distinta (`qwen3` en
+vez de `qwen2.5`) para el juez, sin importar el tamaño exacto (podía ser
+menor a 14B).
+**Nota:** esto no resuelve el punto 7 por completo — sigue siendo la misma
+familia de modelos (Qwen), solo una generación distinta. Si se quiere una
+validación cruzada más fuerte (juez de una familia totalmente distinta, ej.
+Llama o Gemma), queda como mejora futura.
+**Pendiente de acción:** correr `ollama pull qwen3:14b` en la máquina antes
+del Paso 6 (no estaba descargado).

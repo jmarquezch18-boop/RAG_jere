@@ -149,7 +149,14 @@ def _tiene_contexto(question: str, rag_instance) -> bool:
     try:
         pred = rag_instance(question=question)
         return len(pred.retrieved_contexts or []) > 0
-    except Exception:
+    except Exception as e:
+        # ANTES: `except Exception: return False` silenciaba cualquier error
+        # real (p.ej. C: sin espacio para descargar el reranker) como si
+        # fuera "sin contexto recuperable" — hizo que las 15+78 preguntas se
+        # descartaran en las 6 corridas del 2026-09-24/25 sin ningún indicio
+        # del problema real hasta revisar a mano. Ahora se imprime la causa.
+        print(f"      [Filtro] EXCEPCIÓN real en '{question[:60]}...': "
+              f"{type(e).__name__}: {e}")
         return False
 
 print(f"  [Filtro] Verificando retriever para {len(TEST_DATASET)} preguntas...")
@@ -277,9 +284,16 @@ print(f"  {'latency_s (media)':<25} {df['latency_s'].mean():.1f}s")
 # (ts ya se calculó al inicio del script, junto a los argumentos, para poder
 # correlacionar este CSV con el archivo de preguntas descartadas del filtro.)
 tag = f"{args.rag_embed.replace(':','-')}___{args.rag_llm.replace(':','-')}"
-out = f"ragas_official_{tag}_{ts}.csv"
+# Antes: rutas relativas (`f"ragas_official_..."`) — se guardaban en el cwd
+# del subproceso (raíz del repo si lo lanza run_all.py), no en
+# results/evaluations/ como dice el mensaje de abajo. Encontrado y corregido
+# el 2026-09-25 (ver steps_given_2.md) al preparar la re-evaluación con un
+# segundo juez independiente: los 2 CSV de las corridas anteriores a este
+# fix se movieron a mano a results/evaluations/.
+_eval_dir = _cfg.ROOT / "results" / "evaluations"
+out = _eval_dir / f"ragas_official_{tag}_{ts}.csv"
 df.to_csv(out, index=False)
-latest = f"ragas_latest_{tag}.csv"
+latest = _eval_dir / f"ragas_latest_{tag}.csv"
 df.to_csv(latest, index=False)
 print(f"\nGuardado en: {out}")
 print(f"Copia 'última corrida' en: {latest}")

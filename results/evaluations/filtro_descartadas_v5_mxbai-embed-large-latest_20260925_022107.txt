@@ -1,0 +1,81 @@
+# Preguntas descartadas por el filtro dinámico (sin contexto recuperable)
+# test_version=v5  rag_embed=mxbai-embed-large:latest  timestamp=20260925_022107
+
+- ¿Qué es lo primero que se hace en la identificación de factores de riesgo?
+- Si estoy en el campus y necesito ayuda para una emergencia, ¿qué programa puedo utilizar?
+- ¿Cómo termina el procedimiento para disminuir factores de riesgo?
+- ¿Cuál es el número al que debo llamar si necesito ayuda médica urgente dentro del campus?
+- Si estoy en el campus y veo a alguien que necesita ayuda médica inmediata, ¿qué debería hacer?
+- ¿Qué pasa si necesito ayuda médica fuera del horario laboral en el campus?
+- ¿Cómo puedo llamar al seguro de accidentes si me pasa algo mientras estoy en el campus?
+- ¿A quién cubre el seguro de auxilio educativo si fallece alguien que me mantiene?
+- ¿Qué documentos necesito para reclamar la cobertura del auxilio educativo si muere alguien que me mantiene?
+- ¿Cuánto tiempo tarda en hacerse efectiva la transferencia del monto de cobertura después de presentar todos los documentos necesarios?
+- ¿Qué información debe incluir el docente responsable en el listado remitido al área de salud para las salidas de campo?
+- ¿Quién presenta las reclamaciones por accidentes ocurridos en el extranjero?
+- ¿Qué pasa si tengo un accidente fuera del campus y necesito ayuda médica?
+- ¿Cómo puedo acceder a servicios médicos en otro municipio si cambio mi residencia por razones académicas?
+- ¿Puedo pedir la portabilidad por correo electrónico o tengo que ir personalmente?
+- ¿Quiénes pueden solicitar la residencia en otro municipio?
+- Si me mudo temporalmente a un nuevo municipio para estudiar durante 6 meses, ¿qué tipo de residencia solicito?
+- ¿Qué información mínima debe incluirse en una solicitud de portabilidad para un nuevo municipio?
+- ¿Cómo puedo hacer el trámite de movilidad entre regímenes si mi EPS me lo pide?
+- Si estoy en el Régimen Contributivo y pierdo mi empleo, ¿puedo quedarme en la misma EPS?
+- ¿Cómo puedo contactarme para resolver dudas sobre movilidad y portabilidad?
+- ¿Cómo puedo solicitar un traslado de EPS si estoy en el campus?
+- ¿Qué pasa si estoy internado y quiero hacer un traslado de EPS?
+- ¿Cuánto tiempo mínimo tengo que estar afiliado a la EPS actual para poder hacer el traslado?
+- ¿Cuántos días mínimo tengo que estar afiliado a una EPS para poder cambiarla?
+- Si quiero trasladarme a otra EPS y estoy en el campus universitario, ¿qué puedo hacer para empezar el proceso?
+- ¿Qué hago si mi EPS no responde o no soluciona mi reclamo?
+- ¿Cómo puedo hacer una queja si mi EPS no me responde?
+- ¿Qué información necesitan para hacer mi consulta de ingreso como nuevo estudiante?
+- ¿Cómo puedo agendar una cita médica en el sistema SINSU?
+- ¿Cómo puedo hacer una cita médica en la universidad?
+- Si me muevo a otra sede de la UNAL, ¿qué información necesito enviar al área de salud?
+- ¿Qué pasa si tengo problemas para ingresar a SINSU?
+- ¿A quién debo enviar un correo si regreso a la Sede de La Paz después de una movilidad en otra sede?
+- Si estoy en emergencia y no puedo asistir a mi EPS, ¿puedo usar la constancia del hospital para la convalidación?
+- ¿Cuánto tiempo tengo para presentar una incapacidad médica después de que me la dan?
+- ¿Cuánto tiempo tengo para entregar una incapacidad médica después de que me la dan?
+- Si estoy en el campus y siento que necesito una excusa médica, ¿qué debería hacer primero?
+- ¿Qué pasa si mi incapacidad es emitida por un médico particular, no por mi EPS?
+- ¿Qué hace el Área de Salud cuando la información del estudiante no coincide con la verificada?
+- Si necesito que mi incapacidad médica se envíe a mis docentes, ¿qué datos debo proporcionar?
+- ¿Quién realiza la convalidación en SINSU de las excusas o incapacidades médicas?
+- ¿A quién tengo que enviar un correo para validar una incapacidad médica?
+- Si quiero ampliar información sobre un trámite de incapacidad médica, ¿con quién debería contactarme?
+- Estoy en el campus y necesito saber si puedo hacer la convalidación sin tener el soporte médico. ¿Qué respuesta obtendría?
+- ¿Qué documentos necesito para solicitar una convalidación por incapacidad médica?
+- Si estoy enfermo y no puedo asistir a clase, ¿qué debo hacer para que me convaliden las clases perdidas?
+- ¿Cuánto tiempo tardan en verificar mi solicitud para la convalidación de una incapacidad médica?
+- ¿Dónde puedo enviar mi certificado de defunción si un familiar fallece?
+- Si la información que proporciono no coincide con lo verificado por el Área de Salud, ¿qué sucede?
+- ¿Qué información necesito incluir si quiero que la excusa médica se envíe a mis docentes?
+- ¿Cómo puedo obtener una excusa por acompañar a un familiar que está enfermo?
+- ¿A quién debo contactar si necesito más información sobre un trámite de incapacidad médica?
+- ¿Cómo puedo agendar una cita para asesorías en salud sobre temas relacionados con la medicina general?
+- ¿Dónde puedo encontrar información sobre la agenda para asesorías en salud?
+- ¿Cuándo y cómo puedo acceder a orientación psicológica de emergencia?
+- ¿Cómo puedo solicitar una orientación psicológica desde el campus?
+- ¿Dónde puedo ir si me siento mal en el campus?
+- ¿Qué hago si tengo una emergencia médica fuera del campus?
+- ¿Cómo puedo solicitar orientación psicológica si estoy en crisis emocional?
+- Si me pican una avispa o abeja mientras estoy en el campus, ¿qué debo hacer?
+- ¿Cómo puedo obtener una excusa médica si no pude asistir a clase por ir al médico?
+- Si un amigo mío sufre una crisis de salud mental y está en el campus, ¿qué puedo hacer?
+- ¿Qué debo hacer si un amigo se siente mal en el campus?
+- ¿Qué hago si me pica una abeja mientras estoy en el campus?
+- ¿Cómo puedo cancelar una asignatura por razones de salud si ya pasó la mitad del periodo académico?
+- ¿Qué documentos necesito para solicitar la cancelación de asignaturas por temas de salud?
+- Si estoy en el campus y me siento mal, ¿a quién puedo contactar para asesorarme sobre cómo hacerme cargo de mi salud y mis estudios?
+- ¿Cuánto tiempo debo esperar después de enviar mi solicitud para saber si me aprobaron la cancelación de asignaturas por temas de salud?
+- ¿Qué debo hacer si necesito cancelar mi periodo académico por razones de salud?
+- ¿Cuál es el siguiente paso después de enviar mi solicitud para cancelar el periodo académico?
+- ¿Qué sucede si mi solicitud para cancelar un periodo académico es aceptada?
+- ¿Cuál es la definición de Discapacidad psicosocial según el contexto?
+- ¿Qué sucede si un estudiante necesita cancelar el período académico por razones de salud?
+- ¿Qué son los Ajustes Razonables según la Convención Internacional de las Personas con Discapacidad?
+- ¿Qué significa Capacidad según lo que se menciona?
+- ¿Qué son diseños inclusivos?
+- Si estoy en el campus universitario y necesito entender cómo la equidad se aplica para superar desequilibrios sociales debido a discapacidad, ¿qué aspecto de la equidad debería considerar?

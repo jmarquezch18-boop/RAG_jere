@@ -49,7 +49,10 @@ EMBED_MODEL: str = "mxbai-embed-large:latest"  # embeddings de ingesta y retriev
 RERANK_MODEL: str = "BAAI/bge-reranker-v2-m3"  # cross-encoder local (568M)
 
 # Juez RAGAS (evaluación) ────────────────────────────────────────────────────
-JUDGE_LLM: str = "qwen2.5:14b"
+# Cambiado de qwen2.5:14b a qwen3:14b el 2026-09-24 (decisión de Juan) — ver
+# LIMPIEZA_DE_JUAN.md §12 para el motivo (riesgo de sesgo del juez, punto 7
+# de §10, sin resolver desde el checkpoint 05 de Herrera Acuña).
+JUDGE_LLM: str = "qwen3:14b"
 JUDGE_EMBED: str = "mxbai-embed-large:latest"
 
 # Servidor Ollama ───────────────────────────────────────────────────────────
