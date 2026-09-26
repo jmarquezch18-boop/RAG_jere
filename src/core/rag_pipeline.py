@@ -18,6 +18,7 @@ Uso:
 import unicodedata
 import requests
 import chromadb
+import time
 from contextlib import nullcontext as _nullcontext
 import dspy
 import sys
@@ -311,6 +312,13 @@ class HyDERetriever:
         ]
 
     def __call__(self, query: str, k: int | None = None) -> list[str]:
+        # Instrumentación de latencia por sub-paso (2026-09-26, pedido del
+        # usuario para el TDG — ver steps_given_2.md). Se guarda como
+        # atributo de instancia (no se cambia la firma de retorno) para no
+        # afectar a quien ya usa este retriever esperando solo `list[str]`.
+        _t0 = time.perf_counter()
+        self.last_timings = {}
+
         final_k = k or self.k
         # target_k interno = tamaño del pool candidato (15 con reranker, 6 sin).
         target_k = self.pool_k
@@ -338,6 +346,9 @@ class HyDERetriever:
             hypothesis = query
             hyp_vec    = query_vec_for_hyde
 
+        self.last_timings["hyde_hypothesis_s"] = time.perf_counter() - _t0
+        _t1 = time.perf_counter()
+
         # 2. Búsqueda HyDE — hipótesis validada en espacio de documentos
         hyde_vec = _embed(hypothesis, self.embed_model) if hypothesis != query else query_vec_for_hyde
         hyde_docs = self.collection.query(
@@ -356,6 +367,9 @@ class HyDERetriever:
             n_results=max(target_k // 3, 3),   # tercio de k, mínimo 3
             include=["documents"],
         )["documents"][0]
+
+        self.last_timings["embed_and_query_s"] = time.perf_counter() - _t1
+        _t2 = time.perf_counter()
 
         # 4. Keyword boost: incluir chunks cuya sección comparte palabras con la query.
         #    Palabras cortas (<4 chars) se ignoran para evitar falsos positivos.
@@ -406,6 +420,9 @@ class HyDERetriever:
                 seen.add(key)
                 merged.append(chunk)
 
+        self.last_timings["keyword_boost_fusion_s"] = time.perf_counter() - _t2
+        _t3 = time.perf_counter()
+
         # 6. Reranker (opcional): el cross-encoder procesa cada par (query, chunk)
         #    con atención conjunta y produce un score de relevancia real. Los
         #    chunks "tibios" que el bi-encoder rankea parecido a los relevantes
@@ -414,8 +431,11 @@ class HyDERetriever:
         if self.reranker is not None:
             # Pool candidato para rerank: al menos final_k, típicamente pool_k (=15).
             pool = merged[:self.pool_k]
-            return self.reranker.rerank(query, pool, top_k=final_k)
+            result = self.reranker.rerank(query, pool, top_k=final_k)
+            self.last_timings["rerank_s"] = time.perf_counter() - _t3
+            return result
 
+        self.last_timings["rerank_s"] = 0.0   # sin reranker configurado
         return merged[:final_k + 3]   # margen extra para la dedup posterior
 
 
@@ -847,6 +867,14 @@ class SaludRAG(dspy.Module):
         question: str,
         chat_history: list[dict] | None = None,
     ) -> dspy.Prediction:
+        # Instrumentación de latencia por paso (2026-09-26, pedido del usuario
+        # para el TDG — desglose de los ~17s promedio por pregunta que ya se
+        # medían como un solo bloque). Ver steps_given_2.md para el contexto:
+        # esto es una medición NUEVA, separada del Paso 6 (que solo medía el
+        # tiempo total). No cambia el comportamiento del pipeline, solo agrega
+        # `pred.step_timings` a lo que ya se devolvía.
+        _t_start = time.perf_counter()
+
         # 1. Extraer datos conversacionales del historial (determinista, sin LLM).
         student_name = self._extract_name(chat_history) if chat_history else None
 
@@ -854,10 +882,13 @@ class SaludRAG(dspy.Module):
         direct = self._direct_answer(question, student_name)
         if direct is not None:
             direct.complexity = 'conversational'
+            direct.step_timings = {"total_s": time.perf_counter() - _t_start}
             return direct
 
         # 3. Clasificar complejidad y seleccionar LM.
+        _t_routing = time.perf_counter()
         complexity = classify_question(question)
+        routing_s = time.perf_counter() - _t_routing
 
         if complexity == 'offscope':
             pred = dspy.Prediction(
@@ -869,6 +900,10 @@ class SaludRAG(dspy.Module):
                 retrieved_contexts=[],
             )
             pred.complexity = 'offscope'
+            pred.step_timings = {
+                "routing_s": routing_s,
+                "total_s": time.perf_counter() - _t_start,
+            }
             return pred
 
         lm = self.lm
@@ -880,9 +915,15 @@ class SaludRAG(dspy.Module):
         query = question
 
         # 4. Recuperar chunks por la query enriquecida
+        _t_retrieval = time.perf_counter()
         passages_raw = self.retriever(query)
+        retrieval_s = time.perf_counter() - _t_retrieval
+        # Desglose interno (hipótesis HyDE, embed+query, boost/fusión, rerank)
+        # calculado dentro de HyDERetriever.__call__ — ver ese método.
+        retriever_breakdown = getattr(self.retriever, "last_timings", {})
 
         # 5. Deduplicación: eliminar chunks idénticos o casi idénticos.
+        _t_postprocess = time.perf_counter()
         passages = _deduplicate_passages(passages_raw)
 
         # 6. Re-ranking léxico + límite por complejidad.
@@ -898,6 +939,7 @@ class SaludRAG(dspy.Module):
         passages_reranked = _rerank_by_keywords(passages, query)
         limit = 6 if complexity == "simple" else 8
         passages_for_llm = passages_reranked[:limit]
+        postprocess_s = time.perf_counter() - _t_postprocess
 
         context = "\n\n---\n\n".join(passages_for_llm)
 
@@ -928,12 +970,25 @@ class SaludRAG(dspy.Module):
 
         # 7. Generar respuesta con el LM seleccionado por el router.
         #    dspy.context sobreescribe temporalmente el LM global solo para esta llamada.
+        _t_generation = time.perf_counter()
         with dspy.context(lm=lm):
             pred = self.generate(context=context, chat_history=gen_history, question=question)
+        generation_s = time.perf_counter() - _t_generation
 
         # 8. Adjuntar contextos y metadata de routing para trazabilidad.
         pred.retrieved_contexts = passages
         pred.complexity = complexity
+        pred.step_timings = {
+            "routing_s": routing_s,
+            "retrieval_total_s": retrieval_s,
+            "retrieval_hyde_hypothesis_s": retriever_breakdown.get("hyde_hypothesis_s"),
+            "retrieval_embed_and_query_s": retriever_breakdown.get("embed_and_query_s"),
+            "retrieval_keyword_boost_fusion_s": retriever_breakdown.get("keyword_boost_fusion_s"),
+            "rerank_s": retriever_breakdown.get("rerank_s"),
+            "postprocess_s": postprocess_s,
+            "generation_s": generation_s,
+            "total_s": time.perf_counter() - _t_start,
+        }
         return pred
 
     def forward_streaming(

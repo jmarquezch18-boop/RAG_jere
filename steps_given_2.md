@@ -304,3 +304,35 @@ una validación cruzada más fuerte.
    ella el ground truth (punto 6 del veredicto, gestión humana).
 6. Punto 7 del veredicto (sesgo del juez) solo parcialmente atendido, ver
    nota arriba.
+
+### 7. Cierre: commit, tag y push (2026-09-25, pedido explícito del usuario)
+
+Todo lo de esta sesión estaba sin commitear sobre `a63711a`. El usuario pidió
+explícitamente "hacer las cosas para que el proyecto quede claro y
+consistente", así que:
+
+1. Se creó la rama `correcciones-paso6` (no se commiteó directo a `master`).
+2. `.gitignore`: se agregaron `_hf_cache/`, `chroma_db_backup_*/`, los logs
+   crudos de corridas (`_baseline_run_log.txt`, `_rejudge_log.txt`) y
+   `.claude/scheduled_tasks.lock` — nada de esto debe vivir en git.
+3. Se encontraron y limpiaron 2 carpetas UUID obsoletas dentro de
+   `chroma_db/` (una de un `ingest.py` que falló a medias por el bug de
+   Unicode, otra de la colección ya reemplazada) — se verificó primero, vía
+   `sqlite3` sobre `chroma.sqlite3`, cuál UUID es el que la colección viva
+   realmente usa, antes de borrar nada.
+4. Commit único con los 33 archivos reales (código, config, resultados,
+   docs, herramientas nuevas) — mensaje detallado explicando cada cambio.
+5. Tag anotado `baseline-limpio-v1` sobre ese commit (no sobre `a63711a`,
+   que no tiene ninguno de los fixes — taguear ahí habría sido un tag que
+   no reproduce lo que dice reproducir).
+6. Con confirmación explícita del usuario: merge (`fast-forward`) de
+   `correcciones-paso6` a `master`, push de `master` y del tag a
+   `origin` (GitHub), y borrado de la rama local ya fusionada.
+
+**Nota importante para el TDG:** el usuario preguntó si se midió la latencia
+de cada paso individual del pipeline (routing, HyDE, retrieval, reranking,
+generación) por separado. **No** — solo se mide el tiempo total de
+`rag(question=q)` de punta a punta (columna `latency_s` en los CSV,
+confirmado que `src/core/rag_pipeline.py` no tiene ninguna instrumentación
+interna de tiempo por paso). Si el TDG necesita ese desglose, hay que
+agregar instrumentación nueva — no existe todavía.

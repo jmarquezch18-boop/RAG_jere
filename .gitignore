@@ -34,3 +34,4 @@ data/vector_store/chroma_db_backup_*/
 # LIMPIEZA_DE_JUAN.md — estos son solo el output de consola de esa corrida).
 _baseline_run_log.txt
 _rejudge_log.txt
+_latencia_log.txt
