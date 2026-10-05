@@ -267,8 +267,8 @@ instituciones que no se implementó; solo la ruta UNAL La Paz corre hoy. La
 decisión de dejar la integración fuera de alcance del TDG ya estaba tomada
 por Juan en el Paso 3 de la limpieza (`LIMPIEZA_DE_JUAN.md` §5); esta
 reescritura solo alinea la documentación con esa decisión y con el código
-real. Los archivos `docs/referencia/prompt1_UNAL.txt` y
-`docs/referencia/prompt2_EAN.txt` se conservan como referencia histórica de
+real. Los archivos `docs/herencia_herrera/prompt1_UNAL.txt` y
+`docs/herencia_herrera/prompt2_EAN.txt` se conservan como referencia histórica de
 esos prompts, pero no los carga ningún script (el prompt real es el literal
 `_INSTRUCTIONS` en `rag_pipeline.py`).
 

@@ -1,0 +1,14 @@
+# Frente A — Comparación de arquitecturas RAG
+
+Cubre los **Objetivos 1 y 2** del plan (`../0_plan/plan_trabajo_grado.md`).
+
+| Actividad | Qué es | Dónde está / estado |
+|---|---|---|
+| 1.1 | Revisar y documentar el sistema heredado | `../herencia_herrera/` y `../../LIMPIEZA_DE_JUAN.md` — hecho |
+| 1.2 | Ground truth validado por la tutora | `Validacion_Ground_Truth_Actividad_1.2.docx` — generado; falta la validación de la tutora |
+| 1.3 | Métricas de la línea base + piloto de satisfacción | Métricas hechas (`../../results/evaluations/`); piloto sin diseñar |
+| 2.1 | Diseño de la arquitectura multi-agente | Pendiente — poner aquí el diseño |
+| 2.2 | Implementación y evaluación equivalente | Pendiente |
+| 2.3 | Comparación y selección | Pendiente |
+
+Estado detallado y fechas: `../0_plan/RESUMEN_CONSOLIDADO_TDG.md`.

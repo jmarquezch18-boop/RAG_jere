@@ -140,14 +140,14 @@ Main/
 │   ├── evaluations/                 # CSV RAGAS (+ _no_reproducible/, + README.md)
 │   └── reports/informes/            # checkpoints históricos del sistema heredado
 │
-├── docs/referencia/                 # prompt1_UNAL.txt / prompt2_EAN.txt (referencia)
+├── docs/herencia_herrera/            # prompt1_UNAL.txt / prompt2_EAN.txt (referencia)
 ├── LIMPIEZA_DE_JUAN.md              # bitácora de reproducibilidad
 ├── run_all.py                       # orquestador (ingesta + evaluación)
 └── requirements.txt
 ```
 
 > El system prompt real es el literal `_INSTRUCTIONS` dentro de
-> `src/core/rag_pipeline.py`. Los `.txt` de `docs/referencia/` son solo
+> `src/core/rag_pipeline.py`. Los `.txt` de `docs/herencia_herrera/` son solo
 > referencia (no los carga ningún script).
 
 ---

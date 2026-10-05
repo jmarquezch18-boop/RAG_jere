@@ -15,6 +15,22 @@ indexado en ChromaDB; la generación corre 100 % local vía Ollama.
 
 ---
 
+## Mapa del trabajo de grado
+
+Este repo sostiene un trabajo de grado (pasantía, 2026-2S) con **dos frentes**.
+Plan resumido: [`docs/0_plan/plan_trabajo_grado.md`](docs/0_plan/plan_trabajo_grado.md).
+
+| Frente | Qué se hace | Objetivo | Documentación | Estado |
+|---|---|---|---|---|
+| **A. Arquitecturas RAG** | Medir la línea base (RAG clásico) y compararla con un Agentic RAG multi-agente usando RAGAS | 1 y 2 | [`docs/A_arquitecturas_rag/`](docs/A_arquitecturas_rag/) | Línea base medida; Agentic RAG sin iniciar |
+| **B. Mensajería** | Requisitos, normativa y prototipo de conexión con WhatsApp; hoja de ruta a producción | 3 | [`docs/B_mensajeria/`](docs/B_mensajeria/) | Sin iniciar |
+| Transversal | Informe final de pasantía | 4 | [`docs/informe_final/`](docs/informe_final/) | En curso |
+
+El código y los resultados que hay hoy (abajo) corresponden a la **línea base del
+Frente A**. Estado detallado: [`docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`](docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md).
+
+---
+
 ## Arquitectura (resumen)
 
 ```
@@ -31,8 +47,8 @@ Pregunta ──► router ──► HyDE retriever ──► cross-encoder reran
 - **Evaluación:** RAGAS (faithfulness, answer relevancy, context precision/recall)
   con un LLM juez.
 
-Explicación extendida: [`ENTENDIENDO_EL_PROYECTO.md`](../ENTENDIENDO_EL_PROYECTO.md)
-(fuera del repo) y [`docs/DOCUMENTACION_PROYECTO.md`](docs/DOCUMENTACION_PROYECTO.md).
+Explicación extendida: [`ENTENDIENDO_EL_PROYECTO.md`](docs/herencia_herrera/ENTENDIENDO_EL_PROYECTO.md)
+y [`DOCUMENTACION_PROYECTO.md`](docs/herencia_herrera/DOCUMENTACION_PROYECTO.md).
 
 ---
 
@@ -114,7 +130,7 @@ evaluation/              evaluate_ragas.py + datasets/ (test_dataset_v2, v5)
 tools/                   utilidades one-off (no forman parte del pipeline)
 data/                    PDF fuente + ChromaDB
 results/                 CSV de evaluación + informes históricos
-docs/                    documentación de arquitectura + prompts de referencia
+docs/                    plan, frentes A/B, informe final, herencia (ver docs/README.md)
 run_all.py               orquestador (ingesta + evaluación)
 LIMPIEZA_DE_JUAN.md      bitácora de la limpieza de reproducibilidad
 ```
