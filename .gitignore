@@ -17,6 +17,8 @@ venv/
 # Config local de Claude Code (por máquina)
 .claude/settings.local.json
 config/.claude/settings.local.json
+# Permisos de Claude Code de otra maquina (rutas de usuario e IP interna); no se versiona.
+config/.claude/settings.json
 .claude/scheduled_tasks.lock
 
 # Caché de modelos de Hugging Face (redirigida a D: por espacio en disco,
