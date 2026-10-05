@@ -29,8 +29,8 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from src import config as _cfg
-from src.core import rag_pipeline
-from src.core.rag_pipeline import load_pipeline
+from src.rag.baseline import rag_pipeline
+from src.rag.baseline.rag_pipeline import load_pipeline
 
 if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

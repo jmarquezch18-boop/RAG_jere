@@ -1,6 +1,6 @@
-# results/evaluations/ — resultados reproducibles
+# results/1_baseline/ — resultados reproducibles
 
-Estado tras la limpieza del 2026-09-07 (ver `../../LIMPIEZA_DE_JUAN.md`).
+Estado tras la limpieza del 2026-09-07 (ver `../../docs/bitacoras/LIMPIEZA_DE_JUAN.md`).
 
 Todos los CSV de aqui usan el embedding **`mxbai-embed-large:latest`** 
 (colección `salud_mxbai_embed_large_latest`, la única en disco).
@@ -8,7 +8,7 @@ Todos los CSV de aqui usan el embedding **`mxbai-embed-large:latest`**
 - `n=15` → dataset `test_dataset_v2` (15 preguntas).
 - `n=67` → dataset `test_dataset_v5` (78 preguntas − 11 que el filtro dinámico descarta).
 - `ragas_latest_<tag>.csv` = copia de la corrida timestamped más reciente de ese tag.
-- Los CSV que NO se pueden reproducir se movieron a `_no_reproducible/`.
+- Los CSV que NO se pueden reproducir se movieron a `../historico/no_reproducible/`.
 
 ## Cómo regenerar
 
@@ -110,9 +110,9 @@ El LLM de la **línea base** es `gemma3:4b` (Campo B). El resto son corridas de 
 | official 20260514_180748 | 15 | 0.621 | 0.704 | 0.932 | 0.909 |
 | official 20260523_040026 | 67 | 0.697 | 0.843 | 0.839 | 0.888 |
 
-## Nota sobre `../reports/informes/`
+## Nota sobre `../historico/informes_herrera/`
 
-Los CSV dentro de `results/reports/informes/01..05/` son checkpoints históricos 
+Los CSV dentro de `results/historico/informes_herrera/01..05/` son checkpoints históricos 
 del desarrollo heredado. Los de los checkpoints 01–03 usan una versión de 
 `test_dataset_v2` de **10 preguntas** (hoy tiene 15) y el checkpoint 04 usa el 
 **Campo A** (`qwen3-embedding:4b`). No son reproducibles con el estado actual; 

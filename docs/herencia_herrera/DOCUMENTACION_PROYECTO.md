@@ -54,7 +54,7 @@ portabilidad, etc.), a partir de un PDF institucional.
                    │
 ┌──────────────────▼──────────────────────────────────────┐
 │           CAPA DE ORQUESTACIÓN RAG                       │
-│  src/core/rag_pipeline.py                                │
+│  src/rag/baseline/rag_pipeline.py                                │
 │  - HyDE Retriever                                        │
 │  - CrossEncoderReranker (BAAI/bge-reranker-v2-m3)         │
 │  - DSPy Modules (SaludSignature)                          │
@@ -93,7 +93,7 @@ adaptativos, genera embeddings y almacena en ChromaDB.
 - Divide por párrafos, luego por oraciones si hace falta
 - Detección y reparación de títulos truncados
 
-### 2. `src/core/rag_pipeline.py` — Orquestación RAG
+### 2. `src/rag/baseline/rag_pipeline.py` — Orquestación RAG
 
 Core del sistema. Recuperación híbrida, reranking y generación.
 
@@ -203,7 +203,7 @@ default hardcodeado — ver `LIMPIEZA_DE_JUAN.md` §4, Paso 1).
 ### Resultados de referencia
 
 Los promedios por LLM (Campo B, embedding `mxbai-embed-large`) están en
-**`results/evaluations/README.md`**, que se regenera junto con los CSV — no
+**`results/1_baseline/README.md`**, que se regenera junto con los CSV — no
 se duplican aquí para evitar que los números queden desactualizados. Las
 métricas de referencia congeladas con media ± rango sobre 3 corridas se
 registran en `LIMPIEZA_DE_JUAN.md` §9 (Paso 6, pendiente).

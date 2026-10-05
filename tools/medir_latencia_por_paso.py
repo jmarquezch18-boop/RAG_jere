@@ -25,7 +25,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from src import config as _cfg
-from src.core.rag_pipeline import load_pipeline
+from src.rag.baseline.rag_pipeline import load_pipeline
 
 sys.path.insert(0, str(REPO / "evaluation" / "datasets"))
 from test_dataset_v2 import TEST_DATASET as V2
@@ -67,7 +67,7 @@ def main():
 
     df = pd.DataFrame(rows)
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    out = REPO / "results" / "evaluations" / f"latencia_por_paso_{ts}.csv"
+    out = _cfg.RESULTS_BASELINE_DIR / f"latencia_por_paso_{ts}.csv"
     df.to_csv(out, index=False)
 
     print("\n" + "=" * 70)

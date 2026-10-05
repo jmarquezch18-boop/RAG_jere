@@ -10,7 +10,7 @@ sustentación del TDG que confiar en un solo juez, por bueno que sea.
 
 Uso:
     python tools/rejudge_with_second_judge.py \
-        results/evaluations/ragas_official_mxbai-embed-large-latest___gemma3-4b_<ts>.csv \
+        results/1_baseline/ragas_official_mxbai-embed-large-latest___gemma3-4b_<ts>.csv \
         --judge llama3.1:8b
 
 Requiere que el modelo de --judge ya esté descargado en Ollama

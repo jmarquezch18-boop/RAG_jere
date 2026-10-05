@@ -30,8 +30,8 @@ if _MAIN_DIR not in sys.path:
 import streamlit as st
 
 try:
-    from src.core import rag_pipeline
-    from src.core.rag_pipeline import load_pipeline
+    from src.rag.baseline import rag_pipeline
+    from src.rag.baseline.rag_pipeline import load_pipeline
 except ModuleNotFoundError:
     # Fallback: app.py está en Main/ junto a rag_pipeline.py
     import rag_pipeline

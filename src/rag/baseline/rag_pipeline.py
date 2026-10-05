@@ -23,7 +23,7 @@ from contextlib import nullcontext as _nullcontext
 import dspy
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 def _strip_accents(text: str) -> str:
     """Elimina tildes/acentos para comparación robusta (ej. 'Línea' == 'Linea')."""
