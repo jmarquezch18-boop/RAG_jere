@@ -10,4 +10,4 @@ sea justa.
 - Línea base con la que se compara: `../baseline/rag_pipeline.py`
 - Configuración compartida: `../../config.py`
 - Resultados: `../../../results/2_agentic/` (ruta en `config.RESULTS_AGENTIC_DIR`)
-- Diseño y decisiones: `../../../docs/A_arquitecturas_rag/`
+- Diseño y decisiones: `../../../docs/A_arquitecturas_rag/2.1_diseno_agentic_rag.md` (incluye la estructura de archivos prevista)

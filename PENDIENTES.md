@@ -31,7 +31,9 @@ python run_all.py --skip-ingest --test-version v2  # corrida corta (15 preguntas
 - [ ] Confirmar que se entregó el informe de seguimiento 1 (fecha plan: 2026-10-02).
 
 **Objetivo 2 (semanas 5–11, hoy debería estar en curso; NO iniciado):**
-- [ ] **2.1** Elegir cómo implementar los agentes (el baseline usa DSPy; opciones: DSPy, LangGraph, LlamaIndex) y definir roles: recuperación, verificación, síntesis. Documentar en `docs/A_arquitecturas_rag/`.
+- [x] **2.1** Borrador del diseño: `docs/A_arquitecturas_rag/2.1_diseno_agentic_rag.md` (roles, variantes A0–A3, contrato de interfaz, riesgos).
+- [ ] **2.1** Revisar el diseño con el director y cerrar las decisiones abiertas de su §9: framework (recomendado DSPy), número de variantes, qué hacer si la verificación falla, criterios de decisión y umbrales.
+- [ ] **2.1** Leer `HyDERetriever` y confirmar si se puede omitir la hipótesis en la 2.ª pasada (no requiere GPU).
 - [ ] **2.2** Implementar en `src/rag/agentic/` reutilizando la misma base vectorial (`data/`), el mismo `config.py` y el mismo `evaluation/`; guardar resultados en `results/2_agentic/` (`config.RESULTS_AGENTIC_DIR`).
 - [ ] **2.3** Comparar contra `results/1_baseline/` en `results/2_comparacion/`: fidelidad, relevancia, precisión/recall de contexto y latencia (la línea base tarda ~16 s; HyDE es ~7 s de eso).
 - [ ] Antes de comparar: decidir el juez RAGAS definitivo (`answer_relevancy` cambia de veredicto según el juez; ver bitácora) y usar el MISMO para ambas arquitecturas.
