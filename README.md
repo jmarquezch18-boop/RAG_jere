@@ -18,7 +18,7 @@ indexado en ChromaDB; la generación corre 100 % local vía Ollama.
 ## Mapa del trabajo de grado
 
 Este repo sostiene un trabajo de grado (pasantía, 2026-2S) con **dos frentes**.
-Plan resumido: [`docs/0_plan/plan_trabajo_grado.md`](docs/0_plan/plan_trabajo_grado.md).
+Plan resumido: [`docs/0_plan/plan_trabajo_grado.md`](docs/0_plan/plan_trabajo_grado.md). **Qué falta por hacer: [`PENDIENTES.md`](PENDIENTES.md).**
 
 | Frente | Qué se hace | Objetivo | Documentación | Estado |
 |---|---|---|---|---|
