@@ -49,6 +49,12 @@ parser.add_argument("--rag-url",     default=_cfg.OLLAMA_URL,
 parser.add_argument("--test-version", default=_cfg.DEFAULT_TEST_VERSION,
                     choices=list(_cfg.TEST_VERSIONS),
                     help="Dataset de evaluación: v2 (15 preguntas), v5 (78 preguntas)")
+parser.add_argument("--arch", default="baseline", choices=["baseline", "agentic"],
+                    help="Qué arquitectura evaluar (Objetivo 2, Actividad 2.2/2.3). "
+                         "'agentic' usa src/rag/agentic/, guarda en RESULTS_AGENTIC_DIR.")
+parser.add_argument("--variant", default="A1-rapida",
+                    help="Variante del Agentic RAG (solo aplica con --arch agentic). "
+                         "Por ahora solo existe 'A1-rapida'.")
 args = parser.parse_args()
 
 # Timestamp único para esta corrida: se usa tanto para los CSV de resultados
@@ -75,7 +81,17 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.rag.baseline import rag_pipeline
 rag_pipeline.OLLAMA_URL = args.rag_url
-from src.rag.baseline.rag_pipeline import load_pipeline
+
+# load_pipeline_fn(model=..., embed_model=...) -> objeto rag(question=...),
+# mismo contrato para baseline y agentic (ver docs/A_arquitecturas_rag/
+# 2.1_diseno_agentic_rag.md §6). --arch elige cuál se evalúa.
+if args.arch == "agentic":
+    from src.rag.agentic import load_agentic_pipeline as _load_agentic
+
+    def load_pipeline_fn(model, embed_model):
+        return _load_agentic(model=model, embed_model=embed_model, variant=args.variant)
+else:
+    from src.rag.baseline.rag_pipeline import load_pipeline as load_pipeline_fn
 # ── Configurar RAGAS con Ollama (endpoint OpenAI-compatible) ──────────────────
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -160,7 +176,7 @@ def _tiene_contexto(question: str, rag_instance) -> bool:
         return False
 
 print(f"  [Filtro] Verificando retriever para {len(TEST_DATASET)} preguntas...")
-_rag_temp = load_pipeline(model=args.rag_llm, embed_model=args.rag_embed)
+_rag_temp = load_pipeline_fn(model=args.rag_llm, embed_model=args.rag_embed)
 _antes = len(TEST_DATASET)
 _mantenidas, _descartadas = [], []
 for _q in TEST_DATASET:
@@ -169,8 +185,10 @@ TEST_DATASET = _mantenidas
 print(f"  [Filtro] Dataset: {_antes} → {len(TEST_DATASET)} preguntas "
       f"(eliminadas {_antes - len(TEST_DATASET)} sin contexto recuperable)")
 
+_results_dir = _cfg.RESULTS_AGENTIC_DIR if args.arch == "agentic" else _cfg.RESULTS_BASELINE_DIR
+
 if _descartadas:
-    _desc_path = _cfg.RESULTS_BASELINE_DIR / (
+    _desc_path = _results_dir / (
         f"filtro_descartadas_{args.test_version}_{args.rag_embed.replace(':', '-')}_{ts}.txt"
     )
     _desc_path.write_text(
@@ -184,8 +202,8 @@ if _descartadas:
 
 
 # ── Generar respuestas con el pipeline RAG ────────────────────────────────────
-print(f"[1/3] Cargando pipeline RAG ({args.rag_llm} + {args.rag_embed})...")
-rag = load_pipeline(model=args.rag_llm, embed_model=args.rag_embed)
+print(f"[1/3] Cargando pipeline RAG ({args.arch}, {args.rag_llm} + {args.rag_embed})...")
+rag = load_pipeline_fn(model=args.rag_llm, embed_model=args.rag_embed)
 
 print(f"[2/3] Generando {len(TEST_DATASET)} respuestas...")
 questions, answers, contexts, ground_truths, latencies = [], [], [], [], []
@@ -284,16 +302,18 @@ print(f"  {'latency_s (media)':<25} {df['latency_s'].mean():.1f}s")
 # (ts ya se calculó al inicio del script, junto a los argumentos, para poder
 # correlacionar este CSV con el archivo de preguntas descartadas del filtro.)
 tag = f"{args.rag_embed.replace(':','-')}___{args.rag_llm.replace(':','-')}"
+if args.arch == "agentic":
+    tag = f"{args.variant}___{tag}"
 # Antes: rutas relativas (`f"ragas_official_..."`) — se guardaban en el cwd
 # del subproceso (raíz del repo si lo lanza run_all.py), no en
 # results/1_baseline/ como dice el mensaje de abajo. Encontrado y corregido
 # el 2026-09-25 (ver docs/bitacoras/steps_given_2.md) al preparar la re-evaluación con un
 # segundo juez independiente: los 2 CSV de las corridas anteriores a este
 # fix se movieron a mano a results/1_baseline/.
-_eval_dir = _cfg.RESULTS_BASELINE_DIR
-out = _eval_dir / f"ragas_official_{tag}_{ts}.csv"
+# _results_dir ya se calculó arriba (sección del filtro) según --arch.
+out = _results_dir / f"ragas_official_{tag}_{ts}.csv"
 df.to_csv(out, index=False)
-latest = _eval_dir / f"ragas_latest_{tag}.csv"
+latest = _results_dir / f"ragas_latest_{tag}.csv"
 df.to_csv(latest, index=False)
 print(f"\nGuardado en: {out}")
 print(f"Copia 'última corrida' en: {latest}")
