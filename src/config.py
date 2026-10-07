@@ -95,14 +95,27 @@ HYDE_MAX_TOKENS: int = 256
 # CrossEncoderReranker.score()) como evaluador estilo CRAG, sin llamada LLM
 # extra, para decidir si re-recuperar o pedirle al verificador LLM que mire.
 #
-# SIN CALIBRAR TODAVÍA: estos números son un punto de partida razonable
-# (bge-reranker-v2-m3 devuelve logits crudos, no probabilidades 0-1; valores
-# típicos para un par query-chunk relevante rondan 0 o más, uno irrelevante
-# cae bien negativo). Hay que calibrarlos con datos reales una vez haya
-# corridas de A1-rápida — ver el caveat correspondiente en el diseño.
+# CALIBRADO el 2026-10-07 con datos reales (tools/calibrar_umbrales_crag.py,
+# 82 preguntas con score válido de v2+v5, ver
+# results/2_agentic/calibracion_crog_scores_*.csv). Los valores anteriores
+# (HIGH=2.0, LOW=-3.0) asumían que bge-reranker-v2-m3 devuelve logits crudos
+# sin acotar — ERA UN SUPUESTO EQUIVOCADO: en esta instalación el score
+# siempre cae entre 0 y 1 (min medido 0.009, max 0.9999). Con HIGH=2.0 era
+# matemáticamente IMPOSIBLE que algo calificara como "correcto" — el 100%
+# de las preguntas caía en "ambiguo" sin importar qué tan buena fuera la
+# recuperación, lo que probablemente explica la caída de context_recall en
+# la primera corrida formal (ver docs/A_arquitecturas_rag/
+# 2.3_comparacion_resultados.md). Distribución real medida:
+#   p10=0.235  p25=0.817  p50=0.945  p75=0.992  p90=0.999
+# Con los nuevos umbrales, aprox. el 60-70% de las preguntas (score >= 0.90)
+# sintetiza directo sin pasar por el Verificador, y solo el ~10% más bajo
+# (score < 0.30) dispara re-recuperación automática — el resto (~20-30%)
+# sigue yendo al Verificador, que es el comportamiento que se buscaba desde
+# el diseño original. Pendiente: volver a correr la comparación formal
+# (Actividad 2.3) con estos umbrales y ver si el recall mejora.
 AGENTIC_VERIFIER_MODEL: str = "llama3.2:latest"   # mismo modelo que ya usa HyDE
-AGENTIC_SCORE_HIGH: float = 2.0    # score >= esto → "correcto", sintetizar directo
-AGENTIC_SCORE_LOW: float = -3.0    # score < esto → "incorrecto", re-recuperar con HyDE
+AGENTIC_SCORE_HIGH: float = 0.90   # score >= esto → "correcto", sintetizar directo
+AGENTIC_SCORE_LOW: float = 0.30    # score < esto → "incorrecto", re-recuperar con HyDE
 AGENTIC_MAX_RERETRIEVALS: int = 1  # tope duro de re-recuperaciones por pregunta
 
 # Ingesta / chunking ────────────────────────────────────────────────────────
