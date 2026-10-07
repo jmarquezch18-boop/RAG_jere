@@ -11,7 +11,23 @@ indexado en ChromaDB; la generación corre 100 % local vía Ollama.
 > Este repositorio es la **línea base** del sistema heredado (desarrollado por
 > Herrera Acuña), limpiado para ser reproducible y poder compararlo con un RAG
 > nuevo. El detalle de qué se cambió y por qué está en
-> [`LIMPIEZA_DE_JUAN.md`](LIMPIEZA_DE_JUAN.md).
+> [`docs/bitacoras/LIMPIEZA_DE_JUAN.md`](docs/bitacoras/LIMPIEZA_DE_JUAN.md).
+
+---
+
+## Mapa del trabajo de grado
+
+Este repo sostiene un trabajo de grado (pasantía, 2026-2S) con **dos frentes**.
+Plan resumido: [`docs/0_plan/plan_trabajo_grado.md`](docs/0_plan/plan_trabajo_grado.md). **Qué falta por hacer: [`PENDIENTES.md`](PENDIENTES.md).**
+
+| Frente | Qué se hace | Objetivo | Documentación | Estado |
+|---|---|---|---|---|
+| **A. Arquitecturas RAG** | Medir la línea base (RAG clásico) y compararla con un Agentic RAG multi-agente usando RAGAS | 1 y 2 | [`docs/A_arquitecturas_rag/`](docs/A_arquitecturas_rag/) | Línea base medida; Agentic RAG sin iniciar |
+| **B. Mensajería** | Requisitos, normativa y prototipo de conexión con WhatsApp; hoja de ruta a producción | 3 | [`docs/B_mensajeria/`](docs/B_mensajeria/) | Sin iniciar |
+| Transversal | Informe final de pasantía | 4 | [`docs/informe_final/`](docs/informe_final/) | En curso |
+
+El código y los resultados que hay hoy (abajo) corresponden a la **línea base del
+Frente A**. Estado detallado: [`docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`](docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md).
 
 ---
 
@@ -31,8 +47,8 @@ Pregunta ──► router ──► HyDE retriever ──► cross-encoder reran
 - **Evaluación:** RAGAS (faithfulness, answer relevancy, context precision/recall)
   con un LLM juez.
 
-Explicación extendida: [`ENTENDIENDO_EL_PROYECTO.md`](../ENTENDIENDO_EL_PROYECTO.md)
-(fuera del repo) y [`docs/DOCUMENTACION_PROYECTO.md`](docs/DOCUMENTACION_PROYECTO.md).
+Explicación extendida: [`ENTENDIENDO_EL_PROYECTO.md`](docs/herencia_herrera/ENTENDIENDO_EL_PROYECTO.md)
+y [`DOCUMENTACION_PROYECTO.md`](docs/herencia_herrera/DOCUMENTACION_PROYECTO.md).
 
 ---
 
@@ -100,21 +116,26 @@ python run_all.py --skip-ingest --test-version v2      # 15 preguntas
 python run_all.py --skip-ingest --test-version v5      # 78 preguntas
 ```
 
-Resultados en `results/evaluations/` (ver su `README.md`).
+Resultados en `results/1_baseline/` (ver su `README.md`).
 
 ---
 
 ## Estructura
 
 ```
-src/config.py            configuración única
-src/core/                rag_pipeline.py (motor), ingest.py (ingesta)
+src/config.py            configuración única (modelos, rutas, carpetas de resultados)
+src/core/                ingest.py (ingesta, compartida por todas las arquitecturas)
+src/rag/baseline/        rag_pipeline.py — RAG clásico heredado (Frente A, Obj. 1)
+src/rag/agentic/         Agentic RAG multi-agente (Frente A, Obj. 2) — por construir
+src/channels/            conexión con WhatsApp/Telegram (Frente B, Obj. 3) — por construir
 src/interfaces/          app.py (Streamlit), chatbot_cli.py (CLI)
-evaluation/              evaluate_ragas.py + datasets/ (test_dataset_v2, v5)
+evaluation/              evaluate_ragas.py + datasets/ (compartido: mismas condiciones para todo)
 tools/                   utilidades one-off (no forman parte del pipeline)
 data/                    PDF fuente + ChromaDB
-results/                 CSV de evaluación + informes históricos
-docs/                    documentación de arquitectura + prompts de referencia
+results/1_baseline/      CSV RAGAS de la línea base (resultados oficiales del Paso 6)
+results/2_agentic/       resultados del Agentic RAG — por llenar
+results/2_comparacion/   comparación entre arquitecturas (Act. 2.3) — por llenar
+results/historico/       corridas no reproducibles e informes del sistema heredado
+docs/                    plan, frentes A/B, informe final, bitácoras, herencia (ver docs/README.md)
 run_all.py               orquestador (ingesta + evaluación)
-LIMPIEZA_DE_JUAN.md      bitácora de la limpieza de reproducibilidad
 ```

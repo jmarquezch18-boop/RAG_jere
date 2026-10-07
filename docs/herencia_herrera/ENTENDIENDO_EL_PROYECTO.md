@@ -11,7 +11,7 @@
 > de producción y evaluación es el "Campo B" (`gemma3:4b` +
 > `mxbai-embed-large:latest`, activo hoy en `src/config.py`), porque supera
 > empíricamente al Campo A en las métricas RAGAS medidas (ver
-> `results/evaluations/README.md`) siendo un modelo mucho más liviano. No se
+> `results/1_baseline/README.md`) siendo un modelo mucho más liviano. No se
 > re-ingestó con `qwen3-embedding:4b`.
 >
 > Este documento se conserva **sin modificar el cuerpo** porque sigue siendo
@@ -420,7 +420,7 @@ python evaluation/evaluate_ragas.py --test-version v5       # 78 preguntas
 - **RAG LLM:** el modelo bajo evaluación (puede variar)
 - **Embedding del juez:** `mxbai-embed-large:latest` (para AnswerRelevancy)
 
-Los resultados se guardan en `results/evaluations/` como CSV con timestamp.
+Los resultados se guardan en `results/1_baseline/` como CSV con timestamp.
 
 ---
 

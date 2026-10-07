@@ -19,7 +19,7 @@ Resultados de evaluaciones con **combinaciones antiguas de modelos** (v1):
 - Análisis histórico de rendimiento
 
 **¿Cuándo IGNORAR?**:
-- Decisiones de producción actuales → usar `results/evaluations/` (archivos recientes)
+- Decisiones de producción actuales → usar `results/1_baseline/` (archivos recientes)
 
 ---
 
@@ -57,7 +57,7 @@ Resultados de evaluaciones con **combinaciones antiguas de modelos** (v1):
 - `comparacion_modelos_ragas_Q15.xlsx` — Análisis con 15 preguntas
 - `comparacion_modelos_ragas_Q67.xlsx` — Análisis con 67 preguntas
 
-Estos son análisis puntuales previos. Para análisis actuales, revisar `results/evaluations/`.
+Estos son análisis puntuales previos. Para análisis actuales, revisar `results/1_baseline/`.
 
 ---
 

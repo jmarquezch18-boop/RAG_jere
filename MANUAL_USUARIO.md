@@ -103,7 +103,7 @@ python src/config.py     # imprime modelos, rutas y parámetros en uso
 
 Toda la configuración (LLM, embeddings, reranker, juez, `TOP_K`, tamaños de
 chunk, etc.) vive en **`src/config.py`** — es el único lugar donde se edita.
-Ver `LIMPIEZA_DE_JUAN.md` para el detalle de por qué y qué cambió.
+Ver `docs/bitacoras/LIMPIEZA_DE_JUAN.md` para el detalle de por qué y qué cambió.
 
 ---
 
@@ -116,8 +116,11 @@ Main/
 ├── src/
 │   ├── config.py                    # ★ CONFIGURACIÓN ÚNICA (modelos, rutas, params)
 │   ├── core/
-│   │   ├── rag_pipeline.py          # Motor RAG (recuperación + generación)
 │   │   └── ingest.py                # Ingesta de PDFs en ChromaDB
+│   ├── rag/
+│   │   ├── baseline/rag_pipeline.py # Motor RAG clásico (recuperación + generación)
+│   │   └── agentic/                 # Agentic RAG (por construir)
+│   ├── channels/                    # WhatsApp/Telegram (por construir)
 │   └── interfaces/
 │       ├── app.py                   # Streamlit (GUI web)
 │       └── chatbot_cli.py           # CLI (línea de comandos)
@@ -137,17 +140,20 @@ Main/
 │   └── vector_store/chroma_db/      # Base de datos vectorial
 │
 ├── results/
-│   ├── evaluations/                 # CSV RAGAS (+ _no_reproducible/, + README.md)
-│   └── reports/informes/            # checkpoints históricos del sistema heredado
+│   ├── 1_baseline/                  # CSV RAGAS de la línea base (+ README.md)
+│   ├── 2_agentic/                   # resultados del Agentic RAG (por llenar)
+│   ├── 2_comparacion/               # comparación entre arquitecturas (por llenar)
+│   └── historico/                   # no_reproducible/ + informes_herrera/
 │
-├── docs/referencia/                 # prompt1_UNAL.txt / prompt2_EAN.txt (referencia)
-├── LIMPIEZA_DE_JUAN.md              # bitácora de reproducibilidad
+├── docs/                            # plan, frentes A/B, bitácoras, herencia (ver docs/README.md)
+│   ├── bitacoras/LIMPIEZA_DE_JUAN.md  # bitácora de reproducibilidad
+│   └── herencia_herrera/            # prompt1_UNAL.txt / prompt2_EAN.txt (referencia)
 ├── run_all.py                       # orquestador (ingesta + evaluación)
 └── requirements.txt
 ```
 
 > El system prompt real es el literal `_INSTRUCTIONS` dentro de
-> `src/core/rag_pipeline.py`. Los `.txt` de `docs/referencia/` son solo
+> `src/rag/baseline/rag_pipeline.py`. Los `.txt` de `docs/herencia_herrera/` son solo
 > referencia (no los carga ningún script).
 
 ---
@@ -349,7 +355,7 @@ python evaluation/evaluate_ragas.py \\
 
 ### Resultados
 
-Los resultados se guardan en: `results/evaluations/`
+Los resultados se guardan en: `results/1_baseline/`
 
 Nombre archivo: `ragas_official_[embed]___[rag_llm]_[timestamp].csv`
 
@@ -436,10 +442,10 @@ python run_all.py --rag-llm gemma2:latest --test-version v5 --skip-ingest
 
 ##  Referencia de Códigos
 
-### 1. RAG Pipeline (src/core/rag_pipeline.py)
+### 1. RAG Pipeline (src/rag/baseline/rag_pipeline.py)
 
 ```python
-from src.core.rag_pipeline import load_pipeline
+from src.rag.baseline.rag_pipeline import load_pipeline
 
 # Cargar pipeline
 pipeline = load_pipeline(

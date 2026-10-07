@@ -11,7 +11,7 @@ SOLO este archivo y re-ingestar.
     from src import config
     print(config.as_dict())
 
-Ver Main/LIMPIEZA_DE_JUAN.md para el contexto completo.
+Ver docs/bitacoras/LIMPIEZA_DE_JUAN.md para el contexto completo.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # es `salud_mxbai_embed_large_latest` (62 chunks) y es lo que los runners y las
 # interfaces traían por defecto. Coincide con MANUAL_USUARIO.md.
 #
-# ── Alternativa "Campo A" (INFORMEs 03/04/05 y ENTENDIENDO_EL_PROYECTO.md) ──
+# ── Alternativa "Campo A" (INFORMEs 03/04/05 y docs/herencia_herrera/ENTENDIENDO_EL_PROYECTO.md) ──
 #   LLM_MODEL   = "qwen2.5:14b"
 #   EMBED_MODEL = "qwen3-embedding:4b"      # -> colección salud_qwen3_embedding_4b
 #   JUDGE_EMBED = "nomic-embed-text:latest"
@@ -50,7 +50,7 @@ RERANK_MODEL: str = "BAAI/bge-reranker-v2-m3"  # cross-encoder local (568M)
 
 # Juez RAGAS (evaluación) ────────────────────────────────────────────────────
 # Cambiado de qwen2.5:14b a qwen3:14b el 2026-09-24 (decisión de Juan) — ver
-# LIMPIEZA_DE_JUAN.md §12 para el motivo (riesgo de sesgo del juez, punto 7
+# docs/bitacoras/LIMPIEZA_DE_JUAN.md §12 para el motivo (riesgo de sesgo del juez, punto 7
 # de §10, sin resolver desde el checkpoint 05 de Herrera Acuña).
 JUDGE_LLM: str = "qwen3:14b"
 JUDGE_EMBED: str = "mxbai-embed-large:latest"
@@ -72,6 +72,12 @@ if not OLLAMA_URL:
 # Rutas (absolutas, ancladas a la raíz del repo — funcionan desde cualquier CWD)
 PDF_PATH: str = str(ROOT / "data" / "pdfs" / "reference" / "Salud1.pdf")
 CHROMA_PATH: str = str(ROOT / "data" / "vector_store" / "chroma_db")
+
+# Resultados por frente (Frente A del TDG). Cada arquitectura escribe en su carpeta;
+# la comparación (Actividad 2.3) va en RESULTS_COMPARISON_DIR.
+RESULTS_BASELINE_DIR = ROOT / "results" / "1_baseline"      # Obj. 1: RAG clásico heredado
+RESULTS_AGENTIC_DIR = ROOT / "results" / "2_agentic"        # Obj. 2: Agentic RAG
+RESULTS_COMPARISON_DIR = ROOT / "results" / "2_comparacion"  # Act. 2.3
 
 # Retrieval ─────────────────────────────────────────────────────────────────
 TOP_K: int = 6                  # chunks que llegan al LLM tras el rerank

@@ -1,6 +1,6 @@
 # CSVs de evaluacion NO reproducibles
 
-Movidos aqui el 2026-09-07 durante la limpieza (ver `../../../LIMPIEZA_DE_JUAN.md`).
+Movidos aqui el 2026-09-07 durante la limpieza (ver `../../../docs/bitacoras/LIMPIEZA_DE_JUAN.md`).
 No se pueden regenerar con el estado actual del repo. Se conservan como historial.
 
 | Archivo | n filas | Motivo |

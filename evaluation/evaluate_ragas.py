@@ -73,9 +73,9 @@ import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.core import rag_pipeline
+from src.rag.baseline import rag_pipeline
 rag_pipeline.OLLAMA_URL = args.rag_url
-from src.core.rag_pipeline import load_pipeline
+from src.rag.baseline.rag_pipeline import load_pipeline
 # ── Configurar RAGAS con Ollama (endpoint OpenAI-compatible) ──────────────────
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -133,7 +133,7 @@ context_recall    = ContextRecall(llm=judge_llm)
 
 
 # Solo v2 (15 preguntas) y v5 (78) existen en disco. v3/v4/v6/v7 fueron
-# movidos a _archive/deprecated_scripts/ — ver LIMPIEZA_DE_JUAN.md.
+# movidos a _archive/deprecated_scripts/ — ver docs/bitacoras/LIMPIEZA_DE_JUAN.md.
 if args.test_version == "v2":
     from evaluation.datasets.test_dataset_v2 import TEST_DATASET
 elif args.test_version == "v5":
@@ -170,7 +170,7 @@ print(f"  [Filtro] Dataset: {_antes} → {len(TEST_DATASET)} preguntas "
       f"(eliminadas {_antes - len(TEST_DATASET)} sin contexto recuperable)")
 
 if _descartadas:
-    _desc_path = _cfg.ROOT / "results" / "evaluations" / (
+    _desc_path = _cfg.RESULTS_BASELINE_DIR / (
         f"filtro_descartadas_{args.test_version}_{args.rag_embed.replace(':', '-')}_{ts}.txt"
     )
     _desc_path.write_text(
@@ -286,11 +286,11 @@ print(f"  {'latency_s (media)':<25} {df['latency_s'].mean():.1f}s")
 tag = f"{args.rag_embed.replace(':','-')}___{args.rag_llm.replace(':','-')}"
 # Antes: rutas relativas (`f"ragas_official_..."`) — se guardaban en el cwd
 # del subproceso (raíz del repo si lo lanza run_all.py), no en
-# results/evaluations/ como dice el mensaje de abajo. Encontrado y corregido
-# el 2026-09-25 (ver steps_given_2.md) al preparar la re-evaluación con un
+# results/1_baseline/ como dice el mensaje de abajo. Encontrado y corregido
+# el 2026-09-25 (ver docs/bitacoras/steps_given_2.md) al preparar la re-evaluación con un
 # segundo juez independiente: los 2 CSV de las corridas anteriores a este
-# fix se movieron a mano a results/evaluations/.
-_eval_dir = _cfg.ROOT / "results" / "evaluations"
+# fix se movieron a mano a results/1_baseline/.
+_eval_dir = _cfg.RESULTS_BASELINE_DIR
 out = _eval_dir / f"ragas_official_{tag}_{ts}.csv"
 df.to_csv(out, index=False)
 latest = _eval_dir / f"ragas_latest_{tag}.csv"
