@@ -238,6 +238,20 @@ class CrossEncoderReranker:
         )
         return [chunk for _, _, chunk in ranked[:top_k]]
 
+    def score(self, query: str, chunks: list[str]) -> list[float]:
+        """Puntúa cada chunk SIN reordenar ni filtrar (a diferencia de
+        `rerank()`, que sí hace ambas cosas). Agregado para el Agentic RAG
+        (Objetivo 2, variante A1-rápida): permite usar el score crudo del
+        cross-encoder como evaluador estilo CRAG sin ninguna llamada LLM
+        extra, reutilizando el mismo modelo ya cargado por `rerank()`.
+        No cambia el comportamiento de `rerank()` — es un método nuevo,
+        la línea base no lo llama en ningún punto de su propio flujo."""
+        if not chunks:
+            return []
+        self._ensure_loaded()
+        pairs = [(query, c) for c in chunks]
+        return [float(s) for s in self._model.predict(pairs)]
+
 
 # ── HyDE Retriever ─────────────────────────────────────────────────────────────
 class HyDERetriever:

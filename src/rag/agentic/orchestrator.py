@@ -1,0 +1,320 @@
+"""Orquestador del Agentic RAG — variante A1-rápida.
+
+Ver docs/A_arquitecturas_rag/2.1_diseno_agentic_rag.md (§4, §12) para el
+diseño completo. Resumen de la variante A1-rápida:
+
+  1. Enrutador (idéntico a la línea base: conversacional / offscope /
+     simple / compleja — sin LLM, reutilizado tal cual).
+  2. Recuperación ADAPTATIVA: en preguntas simples se salta la hipótesis
+     HyDE (el paso más caro del pipeline, ~7s de ~16s totales medidos en
+     la línea base) y se busca directo; en preguntas complejas se usa
+     HyDE igual que hoy.
+  3. Evaluación estilo CRAG usando el score crudo del cross-encoder
+     (CrossEncoderReranker.score(), sin llamada LLM): score alto →
+     sintetizar directo; score bajo → re-recuperar con HyDE (máx. 1 vez);
+     score intermedio ("ambiguo") → ahí sí se llama al Verificador LLM.
+  4. Síntesis: EXACTAMENTE el mismo generador, system prompt y demos que
+     la línea base (se piden prestados de una instancia de SaludRAG) —
+     así la comparación mide la orquestación, no un modelo distinto.
+
+No se modifica src/rag/baseline/ (solo se le agregó un método nuevo y
+aditivo, CrossEncoderReranker.score() — no se tocó ningún método
+existente ni su comportamiento).
+"""
+
+import time
+
+import chromadb
+import dspy
+
+from src import config as _cfg
+from src.rag.baseline import rag_pipeline as bl
+from src.rag.agentic.agents import VerificadorSignature
+
+
+class AgenticRAG(dspy.Module):
+    """Variante A1-rápida del Agentic RAG. Misma forma de salida que
+    SaludRAG (.answer, .retrieved_contexts, .complexity, .step_timings),
+    con claves nuevas en step_timings para los pasos propios de esta
+    variante (ver abajo en forward())."""
+
+    def __init__(
+        self,
+        collection: chromadb.Collection,
+        reranker: "bl.CrossEncoderReranker",
+        hyde_retriever: "bl.HyDERetriever",
+        lm,
+        verifier_lm,
+        embed_model: str,
+        pool_k: int,
+        k: int,
+    ):
+        super().__init__()
+        self.collection = collection
+        self.reranker = reranker
+        self.hyde_retriever = hyde_retriever
+        self.lm = lm
+        self.embed_model = embed_model
+        self.pool_k = pool_k
+        self.k = k
+
+        # Verificador: un único dspy.Predict con el modelo liviano (llama3.2,
+        # el mismo que ya usa HyDE, para no cargar VRAM extra).
+        self.verificador = dspy.Predict(VerificadorSignature)
+        self.verifier_lm = verifier_lm
+
+        # Pedir prestado el generador de la línea base (mismo system prompt +
+        # mismas 5 demos few-shot) en vez de duplicarlo — así no hay riesgo
+        # de que la comparación se desalinee si alguien edita las demos en
+        # un solo lado. El retriever que le pasamos no se usa para nada
+        # (SaludRAG.__init__ solo lo guarda en un atributo).
+        _dummy_retriever = bl.ChromaRetriever(collection, k=k, embed_model=embed_model)
+        _demo_source = bl.SaludRAG(_dummy_retriever, lm=lm)
+        self.generate = _demo_source.generate
+
+    # ── Recuperación directa (sin HyDE) para preguntas simples ────────────
+    def _retrieve_direct(self, query: str) -> list[str]:
+        """Búsqueda vectorial directa + reranker, sin generar hipótesis
+        HyDE. Es la pieza que el diseño (§12) proponía verificar: como
+        HyDERetriever no tiene un flag para desactivar HyDE, esta es la
+        alternativa que el propio diseño preveía si no lo tuviera."""
+        query_vec = bl._embed(query, self.embed_model)
+        results = self.collection.query(
+            query_embeddings=[query_vec],
+            n_results=self.pool_k,
+            include=["documents"],
+        )
+        candidates = results["documents"][0]
+        if self.reranker is not None:
+            return self.reranker.rerank(query, candidates, top_k=self.k)
+        return candidates[: self.k]
+
+    def forward(self, question: str, chat_history: list[dict] | None = None) -> dspy.Prediction:
+        _t_start = time.perf_counter()
+        n_llm_calls = 0
+        n_retrievals = 0
+
+        # 1-2. Conversacional / nombre del estudiante — idéntico a la línea base.
+        student_name = bl.SaludRAG._extract_name(chat_history) if chat_history else None
+        direct = bl.SaludRAG._direct_answer(question, student_name)
+        if direct is not None:
+            direct.complexity = "conversational"
+            direct.step_timings = {
+                "total_s": time.perf_counter() - _t_start,
+                "n_llm_calls": 0,
+                "n_retrievals": 0,
+            }
+            return direct
+
+        # 3. Enrutador — idéntico a la línea base (heurístico, sin LLM).
+        _t_routing = time.perf_counter()
+        complexity = bl.classify_question(question)
+        routing_s = time.perf_counter() - _t_routing
+
+        if complexity == "offscope":
+            pred = dspy.Prediction(
+                answer=(
+                    "No tengo esa información disponible. "
+                    "Te recomiendo escribir a salud_delapaz@unal.edu.co "
+                    "para una respuesta precisa."
+                ),
+                retrieved_contexts=[],
+            )
+            pred.complexity = "offscope"
+            pred.step_timings = {
+                "routing_s": routing_s,
+                "total_s": time.perf_counter() - _t_start,
+                "n_llm_calls": 0,
+                "n_retrievals": 0,
+            }
+            return pred
+
+        query = question
+
+        # 4. Recuperación ADAPTATIVA: sin HyDE en preguntas simples.
+        _t_retrieval = time.perf_counter()
+        used_hyde = complexity != "simple"
+        if used_hyde:
+            passages_raw = self.hyde_retriever(query)
+            n_llm_calls += 1  # hipótesis HyDE
+            hyde_breakdown = dict(getattr(self.hyde_retriever, "last_timings", {}))
+        else:
+            passages_raw = self._retrieve_direct(query)
+            hyde_breakdown = {}
+        n_retrievals += 1
+        retrieval_s = time.perf_counter() - _t_retrieval
+
+        passages = bl._deduplicate_passages(passages_raw)
+
+        # 5. Evaluación estilo CRAG: el score del reranker decide sin LLM.
+        _t_crag = time.perf_counter()
+        scores = self.reranker.score(query, passages) if passages else []
+        max_score = max(scores) if scores else -999.0
+        crag_eval_s = time.perf_counter() - _t_crag
+
+        verify_s = 0.0
+        reretrieve_s = 0.0
+        can_reretrieve = n_retrievals <= _cfg.AGENTIC_MAX_RERETRIEVALS
+
+        if max_score >= _cfg.AGENTIC_SCORE_HIGH:
+            decision = "correcto"
+        elif max_score < _cfg.AGENTIC_SCORE_LOW:
+            decision = "incorrecto"
+            if not used_hyde and can_reretrieve:
+                _t_rr = time.perf_counter()
+                passages = bl._deduplicate_passages(self.hyde_retriever(query))
+                n_retrievals += 1
+                n_llm_calls += 1
+                used_hyde = True
+                reretrieve_s = time.perf_counter() - _t_rr
+            # si ya se usó HyDE y sigue bajo: seguir con lo que hay — la
+            # regla 10 del system prompt ("no especular") deriva al correo.
+        else:
+            decision = "ambiguo"
+            _t_verify = time.perf_counter()
+            chunks_numerados = "\n".join(f"[{i}] {c}" for i, c in enumerate(passages))
+            try:
+                with dspy.context(lm=self.verifier_lm):
+                    verif = self.verificador(question=question, chunks_numerados=chunks_numerados)
+                n_llm_calls += 1
+                veredicto = (verif.veredicto or "").strip().lower()
+                if "insuficiente" in veredicto:
+                    if not used_hyde and can_reretrieve:
+                        _t_rr = time.perf_counter()
+                        passages = bl._deduplicate_passages(
+                            self.hyde_retriever(verif.falta or query)
+                        )
+                        n_retrievals += 1
+                        n_llm_calls += 1
+                        used_hyde = True
+                        reretrieve_s = time.perf_counter() - _t_rr
+                else:
+                    idx_str = (verif.indices_utiles or "").strip()
+                    if idx_str:
+                        idxs = [
+                            int(x.strip()) for x in idx_str.split(",")
+                            if x.strip().isdigit()
+                        ]
+                        filtered = [passages[i] for i in idxs if 0 <= i < len(passages)]
+                        if filtered:
+                            passages = filtered
+            except Exception:
+                # Verificador no interpretable → continuar como si fuera
+                # suficiente, tal como define el diseño (§4), y seguir.
+                pass
+            verify_s = time.perf_counter() - _t_verify
+
+        # 6. Re-ranking léxico + límite por complejidad — idéntico a la línea base.
+        passages_reranked = bl._rerank_by_keywords(passages, query)
+        limit = 6 if complexity == "simple" else 8
+        passages_for_llm = passages_reranked[:limit]
+        context = "\n\n---\n\n".join(passages_for_llm)
+
+        header_lines = ["[IDIOMA: Responde ÚNICAMENTE en español. Nunca en inglés.]"]
+        if student_name:
+            header_lines.append(f"[El estudiante se llama {student_name}.]")
+        context = "\n".join(header_lines) + "\n\n" + context
+
+        gen_history = ""
+        if chat_history:
+            qa_start = next(
+                (i for i, m in enumerate(chat_history) if m["role"] == "user"), None
+            )
+            if qa_start is not None:
+                recent_qa = chat_history[qa_start:][-4:]
+                lines = []
+                for m in recent_qa:
+                    role = "Estudiante" if m["role"] == "user" else "Asistente"
+                    content = m["content"][:200].replace("\n", " ")
+                    lines.append(f"{role}: {content}")
+                gen_history = "\n".join(lines)
+
+        # 7. Síntesis — mismo generador/reglas/demos que la línea base.
+        _t_gen = time.perf_counter()
+        with dspy.context(lm=self.lm):
+            pred = self.generate(context=context, chat_history=gen_history, question=question)
+        n_llm_calls += 1
+        generation_s = time.perf_counter() - _t_gen
+
+        # Los contextos reportados son los que de verdad llegaron al
+        # sintetizador (los verificados/filtrados), no todo lo recuperado
+        # — así RAGAS mide precision/recall sobre lo que realmente se usó.
+        pred.retrieved_contexts = passages_for_llm
+        pred.complexity = complexity
+        pred.step_timings = {
+            "routing_s": routing_s,
+            "retrieval_total_s": retrieval_s,
+            "retrieval_hyde_hypothesis_s": hyde_breakdown.get("hyde_hypothesis_s"),
+            "retrieval_embed_and_query_s": hyde_breakdown.get("embed_and_query_s"),
+            "crag_eval_s": crag_eval_s,
+            "crag_decision": decision,
+            "crag_max_score": max_score,
+            "verify_s": verify_s,
+            "reretrieve_s": reretrieve_s,
+            "grounding_s": 0.0,  # chequeo de fundamentación: solo variante A3, no implementada
+            "generation_s": generation_s,
+            "total_s": time.perf_counter() - _t_start,
+            "n_retrievals": n_retrievals,
+            "n_llm_calls": n_llm_calls,
+            "used_hyde": used_hyde,
+        }
+        return pred
+
+
+def load_agentic_pipeline(
+    model: str = None,
+    embed_model: str = None,
+    hyde_model: str = None,
+    verifier_model: str = None,
+    variant: str = "A1-rapida",
+    use_reranker: bool = True,
+) -> AgenticRAG:
+    """Fábrica del Agentic RAG — mismo contrato que
+    `src.rag.baseline.rag_pipeline.load_pipeline`: devuelve un objeto
+    invocable `rag(question=..., chat_history=...)` con `.answer`,
+    `.retrieved_contexts`, `.complexity`, `.step_timings`.
+
+    Por ahora solo existe "A1-rapida" (ver diseño §12). Las variantes A1
+    (verificador siempre activo, sin el atajo CRAG), A2 (+ planificador) y
+    A3 (+ chequeo de fundamentación) quedan para implementar después si el
+    tiempo del TDG lo permite — ver PENDIENTES.md.
+    """
+    if variant != "A1-rapida":
+        raise NotImplementedError(
+            f"Variante '{variant}' no implementada todavía — solo existe "
+            "'A1-rapida'. Ver docs/A_arquitecturas_rag/2.1_diseno_agentic_rag.md §12."
+        )
+
+    model = model or _cfg.LLM_MODEL
+    embed_model = embed_model or _cfg.EMBED_MODEL
+    hyde_model = hyde_model or _cfg.HYDE_MODEL
+    verifier_model = verifier_model or _cfg.AGENTIC_VERIFIER_MODEL
+
+    lm = bl._make_lm(model)
+    hyde_lm = bl._make_lm(hyde_model, max_tokens=_cfg.HYDE_MAX_TOKENS)
+    verifier_lm = bl._make_lm(verifier_model, max_tokens=256)
+
+    col_name = bl._collection_name(embed_model)
+    client = chromadb.PersistentClient(path=bl.CHROMA_PATH)
+    collection = client.get_collection(name=col_name)
+
+    reranker = bl.CrossEncoderReranker() if use_reranker else None
+    hyde_retriever = bl.HyDERetriever(
+        collection,
+        k=bl.TOP_K,
+        embed_model=embed_model,
+        lm=hyde_lm,
+        reranker=reranker,
+        pool_k=bl.RERANK_POOL_K,
+    )
+
+    return AgenticRAG(
+        collection=collection,
+        reranker=reranker,
+        hyde_retriever=hyde_retriever,
+        lm=lm,
+        verifier_lm=verifier_lm,
+        embed_model=embed_model,
+        pool_k=bl.RERANK_POOL_K,
+        k=bl.TOP_K,
+    )

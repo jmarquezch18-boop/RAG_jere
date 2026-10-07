@@ -89,6 +89,22 @@ GEN_TEMPERATURE: float = 0.1
 GEN_MAX_TOKENS: int = 1200
 HYDE_MAX_TOKENS: int = 256
 
+# Agentic RAG — variante A1-rápida (Objetivo 2, Actividad 2.1/2.2) ───────────
+# Ver docs/A_arquitecturas_rag/2.1_diseno_agentic_rag.md §12 para el diseño
+# completo. Usa el score crudo del cross-encoder (BAAI/bge-reranker-v2-m3,
+# CrossEncoderReranker.score()) como evaluador estilo CRAG, sin llamada LLM
+# extra, para decidir si re-recuperar o pedirle al verificador LLM que mire.
+#
+# SIN CALIBRAR TODAVÍA: estos números son un punto de partida razonable
+# (bge-reranker-v2-m3 devuelve logits crudos, no probabilidades 0-1; valores
+# típicos para un par query-chunk relevante rondan 0 o más, uno irrelevante
+# cae bien negativo). Hay que calibrarlos con datos reales una vez haya
+# corridas de A1-rápida — ver el caveat correspondiente en el diseño.
+AGENTIC_VERIFIER_MODEL: str = "llama3.2:latest"   # mismo modelo que ya usa HyDE
+AGENTIC_SCORE_HIGH: float = 2.0    # score >= esto → "correcto", sintetizar directo
+AGENTIC_SCORE_LOW: float = -3.0    # score < esto → "incorrecto", re-recuperar con HyDE
+AGENTIC_MAX_RERETRIEVALS: int = 1  # tope duro de re-recuperaciones por pregunta
+
 # Ingesta / chunking ────────────────────────────────────────────────────────
 MAX_CHUNK_CHARS_DEFAULT: int = 2500
 MAX_CHUNK_CHARS_BY_MODEL: dict[str, int] = {
