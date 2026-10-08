@@ -1,4 +1,4 @@
-embed_model,llm_model,context_recall,answer_recall,hallucination_rate
+﻿embed_model,llm_model,context_recall,answer_recall,hallucination_rate
 mxbai-embed-large:latest,cogito:3b,0.963,0.447,0.262
 mxbai-embed-large:latest,gemma2:latest,0.963,0.758,0.145
 mxbai-embed-large:latest,gemma3:4b,0.963,0.819,0.104

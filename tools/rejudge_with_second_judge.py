@@ -108,7 +108,7 @@ def main():
     metric_cols = ["faithfulness", "answer_relevancy", "context_precision", "context_recall"]
 
     out_path = src_path.parent / f"{src_path.stem}__rejudged_{args.judge.replace(':', '-')}.csv"
-    df_new.to_csv(out_path, index=False)
+    df_new.to_csv(out_path, index=False, encoding="utf-8-sig")  # BOM: se abre bien en Excel
 
     print("\n" + "=" * 70)
     print(f"COMPARACIÓN: juez original vs. {args.judge} (validación cruzada)")

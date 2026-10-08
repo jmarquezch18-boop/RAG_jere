@@ -68,7 +68,7 @@ def main():
     df = pd.DataFrame(rows)
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     out = REPO / "results" / "2_agentic" / f"calibracion_crag_scores_{ts}.csv"
-    df.to_csv(out, index=False)
+    df.to_csv(out, index=False, encoding="utf-8-sig")  # BOM: se abre bien en Excel
 
     scores = df["crag_max_score"].dropna()
     print("\n" + "=" * 70)
