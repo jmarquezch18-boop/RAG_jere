@@ -68,7 +68,7 @@ def main():
     df = pd.DataFrame(rows)
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     out = _cfg.RESULTS_BASELINE_DIR / f"latencia_por_paso_{ts}.csv"
-    df.to_csv(out, index=False)
+    df.to_csv(out, index=False, encoding="utf-8-sig")  # BOM: se abre bien en Excel
 
     print("\n" + "=" * 70)
     print("RESUMEN — media por paso (segundos), por dataset")

@@ -311,9 +311,14 @@ if args.arch == "agentic":
 # segundo juez independiente: los 2 CSV de las corridas anteriores a este
 # fix se movieron a mano a results/1_baseline/.
 # _results_dir ya se calculó arriba (sección del filtro) según --arch.
+# encoding="utf-8-sig": agrega el BOM que Excel en Windows necesita para
+# abrir un CSV con tildes/ñ sin mostrar caracteres corruptos al hacer
+# doble-click. Sin esto el archivo igual es UTF-8 válido y Python/pandas
+# lo leen bien (no afecta los resultados ni el juez RAGAS en nada) — es
+# puramente para que se vea bien al abrirlo a mano en Excel.
 out = _results_dir / f"ragas_official_{tag}_{ts}.csv"
-df.to_csv(out, index=False)
+df.to_csv(out, index=False, encoding="utf-8-sig")
 latest = _results_dir / f"ragas_latest_{tag}.csv"
-df.to_csv(latest, index=False)
+df.to_csv(latest, index=False, encoding="utf-8-sig")
 print(f"\nGuardado en: {out}")
 print(f"Copia 'última corrida' en: {latest}")

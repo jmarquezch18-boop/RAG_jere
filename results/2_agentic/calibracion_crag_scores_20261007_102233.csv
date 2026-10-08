@@ -1,4 +1,4 @@
-dataset,question,complexity,used_hyde,crag_max_score,crag_decision,n_llm_calls,n_retriever_contexts
+﻿dataset,question,complexity,used_hyde,crag_max_score,crag_decision,n_llm_calls,n_retriever_contexts
 v2,"Estoy en el campus un sábado en la noche y un compañero se desmayó y no reacciona, ¿qué pasos sigo?",complex,True,0.12134731560945511,ambiguo,3,6
 v2,"Me caí de la bicicleta en vacaciones y necesito que el seguro de la universidad cubra la atención, ¿a dónde llamo y hasta cuándo estoy cubierto?",simple,False,0.7360782623291016,ambiguo,2,4
 v2,"Tuve gripe fuerte, me atendieron en una clínica privada y falté 3 días a clase. ¿Qué tengo que hacer para que no me cuenten la inasistencia?",complex,True,0.01305306889116764,ambiguo,3,4
