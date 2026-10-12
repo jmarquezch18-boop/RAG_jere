@@ -53,13 +53,26 @@ completo corre sin errores (baseline y agentic, ver abajo).
   formalmente con él).
 - [ ] Informe de seguimiento 2: 2026-11-07 (quedan ~4 semanas).
 
-## B. Frente B — Mensajería / WhatsApp (Objetivo 3, semanas 11–15 ≈ 2026-11-02 → 12-04; NO iniciado)
+## B. Frente B — Mensajería (Objetivo 3, semanas 11–15 ≈ 2026-11-02 → 12-04)
 
-Se puede avanzar ya con la parte documental (3.1), que no necesita código.
+**Decisión de canal — cambiada el 2026-10-11:** se eligió **Google Chat** en
+vez de WhatsApp/Telegram (más viable para un entorno universitario con
+Google Workspace; el plan firmado deja margen para "otros canales", ver
+nota de alcance en `src/channels/google_chat/README.md`). Vale la pena
+mencionarlo al director aunque no requiere aprobación del Comité (es un
+prototipo, no cambia título/objetivos/alcance).
 
-**Decisiones por tomar:**
-- [ ] Canal del prototipo: WhatsApp Business API (prioridad del plan) vs Telegram (alternativa del plan). Telegram no requiere aprobación de Meta; sirve para probar el flujo primero y dejar WhatsApp como objetivo.
-- [ ] Qué pipeline se conecta: el ganador de la comparación (Frente A). Mientras tanto, el baseline sirve de prueba.
+- [x] **3.2 (parcial)** Prototipo implementado: `src/channels/google_chat/`.
+  Conecta el Agentic RAG (A1-rápida). Patrón asíncrono (acuse de recibo
+  inmediato + respuesta real publicada después) porque el pipeline tarda
+  más de lo que Chat espera para una respuesta síncrona. Probado localmente
+  de punta a punta (sin cuenta de servicio real todavía).
+- [ ] **3.2** Falta la prueba end-to-end real: crear el proyecto de Google
+  Cloud, habilitar la Chat API, cuenta de servicio, túnel público, y
+  probarlo desde un espacio de Chat de verdad — requiere que el usuario
+  complete esos pasos (ver el README de `google_chat/`, pasos 1-4).
+- [ ] Decidir si esto reemplaza WhatsApp/Telegram del todo o si se
+  documentan los tres como opciones evaluadas (más fiel al plan original).
 
 **Para 3.1 (requisitos y normativa → `docs/B_mensajeria/requisitos_y_normativa.md`):**
 - [ ] Requisitos de la API de WhatsApp: cuenta/app de Meta for Developers, número de pruebas, verificación, plantillas, ventana de 24 h, límites. (Verificar contra la documentación oficial vigente.)
