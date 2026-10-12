@@ -1,43 +1,57 @@
 # Pendientes del TDG
 
-_Actualizado: 2026-10-05 (semana 7 de 16 del cronograma). Fuente de las actividades:
-`docs/0_plan/plan_trabajo_grado.md`. Estado detallado: `docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`.
+_Actualizado: 2026-10-11 (semana 8 de 16 del cronograma). Fuente de las actividades:
+`docs/0_plan/plan_trabajo_grado.md`. Estado detallado: `docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`
+y `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md`.
 Al terminar algo, tachar aquí (`~~así~~`) o moverlo a "Hecho" y subirlo a git._
 
-## 0. Primero, al bajar esta rama al servidor (D:\TDG-juan\RAG)
+## 0. Verificación de la reorganización — HECHO (2026-10-06/07)
 
-La rama `reorganizar-estructura-frentes-tdg` movió carpetas y rutas. **No se ha podido probar el
-pipeline completo** (hace falta Ollama + GPU). Hacerlo antes de seguir:
-
-```powershell
-git fetch origin
-git checkout reorganizar-estructura-frentes-tdg
-$env:OLLAMA_URL = "http://localhost:11434"        # o la URL de Ollama de esta máquina
-python src/config.py                               # debe imprimir la config sin error
-python run_all.py --skip-ingest --test-version v2  # corrida corta (15 preguntas)
-```
-
-- [ ] Verificar que corre y que el CSV nuevo cae en `results/1_baseline/`.
-- [ ] Si algo falla por rutas, corregirlo y subir el arreglo a esta rama.
-- [ ] Si todo bien: abrir pull request a `master` y unirlo.
-- [ ] En GitHub, borrar la rama vieja `claude/cool-lamport-jxn5u6` (Branches → papelera). Ya está contenida en la nueva.
+La rama de reorganización se verificó, corrigió y ya está unida a `master`. El pipeline
+completo corre sin errores (baseline y agentic, ver abajo).
 
 ## A. Frente A — Arquitecturas RAG (Objetivos 1 y 2)
 
-**Objetivo 1 (semanas 1–6, debería estar cerrado):**
-- [ ] **1.2** Enviar a Yency `docs/A_arquitecturas_rag/Validacion_Ground_Truth_Actividad_1.2.docx` (93 preguntas) y recibirlo corregido/firmado.
-- [ ] Pasar sus correcciones a `evaluation/datasets/test_dataset_v2.py` y `v5.py`; si cambia algo, re-correr la línea base.
-- [ ] **1.3** Diseñar el piloto de satisfacción: cuántos estudiantes, preguntas/tareas fijas, encuesta corta tras usarlo (CSAT o UMUX-lite, ~5 ítems). Acordarlo con Yency. El plan firmado lo exige.
-- [ ] Confirmar que se entregó el informe de seguimiento 1 (fecha plan: 2026-10-02).
+**Objetivo 1 (semanas 1–6):**
+- [x] Métricas de referencia de la línea base (fidelidad, relevancia, precisión/recall de
+  contexto, latencia total y por paso) — corridas 3x sobre v2 y v5, sin errores, con
+  validación cruzada de un segundo juez independiente. Ver `docs/bitacoras/LIMPIEZA_DE_JUAN.md` §9.
+- [ ] **1.2 — BLOQUEADO EN YENCY.** `docs/A_arquitecturas_rag/Validacion_Ground_Truth_Actividad_1.2.docx`
+  (93 preguntas) ya se le envió; falta que lo devuelva corregido/firmado. Al llegar: pasar
+  sus correcciones a `evaluation/datasets/test_dataset_v2.py` y `v5.py`, y re-correr si cambió algo.
+- [ ] **1.3 — BLOQUEADO EN YENCY, a propósito.** El piloto de satisfacción se diseñará y
+  correrá junto con la comparación de ambas arquitecturas (un solo piloto, no uno por
+  arquitectura) — decisión explícita, no un olvido. Falta: definir con ella cuántos
+  estudiantes, qué tareas fijas, y la encuesta corta (CSAT o UMUX-lite, ~5 ítems).
+- [ ] Informe de seguimiento 1 (fecha plan: 2026-10-02) — **la fecha ya pasó.** Hay un
+  `docs/informe_final/Informe_Avance_2026-10-06.docx` listo para entregar; falta que el
+  usuario lo entregue/comunique formalmente al director (acción humana, no de este repo).
 
-**Objetivo 2 (semanas 5–11, hoy debería estar en curso; NO iniciado):**
-- [x] **2.1** Borrador del diseño: `docs/A_arquitecturas_rag/2.1_diseno_agentic_rag.md` (roles, variantes A0–A3, contrato de interfaz, riesgos).
-- [ ] **2.1** Revisar el diseño con el director y cerrar las decisiones abiertas de su §9: framework (recomendado DSPy), número de variantes, qué hacer si la verificación falla, criterios de decisión y umbrales.
-- [ ] **2.1** Leer `HyDERetriever` y confirmar si se puede omitir la hipótesis en la 2.ª pasada (no requiere GPU).
-- [ ] **2.2** Implementar en `src/rag/agentic/` reutilizando la misma base vectorial (`data/`), el mismo `config.py` y el mismo `evaluation/`; guardar resultados en `results/2_agentic/` (`config.RESULTS_AGENTIC_DIR`).
-- [ ] **2.3** Comparar contra `results/1_baseline/` en `results/2_comparacion/`: fidelidad, relevancia, precisión/recall de contexto y latencia (la línea base tarda ~16 s; HyDE es ~7 s de eso).
-- [ ] Antes de comparar: decidir el juez RAGAS definitivo (`answer_relevancy` cambia de veredicto según el juez; ver bitácora) y usar el MISMO para ambas arquitecturas.
-- [ ] Informe de seguimiento 2: 2026-11-07.
+**Objetivo 2 (semanas 5–11):**
+- [x] **2.1** Diseño: `docs/A_arquitecturas_rag/2.1_diseno_agentic_rag.md` (arquitectura,
+  variantes A0–A3, revisión de literatura, contrato de interfaz, riesgos).
+- [x] **2.1** Confirmado en código: `HyDERetriever` no tenía forma de omitir la hipótesis, así
+  que se implementó una ruta alterna de recuperación directa para preguntas simples — ver
+  `src/rag/agentic/orchestrator.py::_retrieve_direct`.
+- [x] **2.2** Implementado `src/rag/agentic/` (variante **A1-rápida**: recuperación adaptativa +
+  evaluador estilo CRAG con el score del reranker, sin llamada LLM extra salvo en el caso
+  ambiguo). Probado manualmente y con el arnés de evaluación real (`--arch agentic`).
+- [x] **2.3** Comparación corrida y documentada en
+  `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md` (y resumida en
+  `results/2_agentic/README.md`): en v5 (dataset grande), calidad dentro de ruido normal
+  frente a la línea base, latencia ~50% más rápida. En v2 hubo una regresión real
+  identificada y explicada (preguntas "simples" que pierden HyDE).
+- [x] Juez RAGAS: se usó `qwen3:14b` para ambas arquitecturas (mismo juez, comparación justa).
+- [ ] **Pendiente real, no bloqueado por nadie:** decidir si calibrar/ajustar el enrutador
+  para la regresión encontrada (preguntas tipo "ayuda fuera de horario laboral" que se
+  clasifican como simples y pierden HyDE), y si vale la pena implementar la variante "A1"
+  llana (verificador siempre activo, sin atajo CRAG) como contraste adicional.
+- [ ] Guardar la comparación también en `results/2_comparacion/` (`config.RESULTS_COMPARISON_DIR`)
+  — hoy solo vive como markdown en `docs/`, la carpeta de resultados sigue vacía.
+- [ ] Compartir el diseño y los resultados con el director (las "decisiones abiertas" del
+  diseño original ya se resolvieron en la práctica al implementar, pero vale confirmarlas
+  formalmente con él).
+- [ ] Informe de seguimiento 2: 2026-11-07 (quedan ~4 semanas).
 
 ## B. Frente B — Mensajería / WhatsApp (Objetivo 3, semanas 11–15 ≈ 2026-11-02 → 12-04; NO iniciado)
 
