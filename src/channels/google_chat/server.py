@@ -32,6 +32,7 @@ Uso local (con un túnel público apuntando a este puerto, ver README.md):
     uvicorn src.channels.google_chat.server:app --host 0.0.0.0 --port 8080
 """
 
+import asyncio
 import os
 import sys
 import threading
@@ -48,9 +49,21 @@ from src.rag.agentic import load_agentic_pipeline
 
 APP_NAME = "Chatbot Salud UNAL La Paz (prototipo Google Chat)"
 CHAT_API_SCOPE = "https://www.googleapis.com/auth/chat.bot"
-CHAT_ISSUER = "chat@system.gserviceaccount.com"
-SERVICE_ACCOUNT_FILE = os.environ.get("GOOGLE_CHAT_SERVICE_ACCOUNT_FILE", "")
-PROJECT_NUMBER = os.environ.get("GOOGLE_CHAT_PROJECT_NUMBER", "")
+# CAMBIADO 2026-10-12: la organización de Google del usuario tiene la
+# política `iam.disableServiceAccountKeyCreation` activa (cada vez más
+# común por defecto en cuentas nuevas) — no se puede descargar una clave
+# JSON de cuenta de servicio en absoluto, con o sin admin. En vez de eso,
+# se usa "impersonation": las credenciales ADC del propio usuario (las
+# suyas, via `gcloud auth application-default login`) piden prestado,
+# por un rato corto, el permiso de la cuenta de servicio — sin que exista
+# nunca un archivo de clave estático. Requiere que el usuario se haya
+# dado a sí mismo el rol "Service Account Token Creator" sobre esa cuenta
+# de servicio (IAM & Admin → IAM → Grant Access).
+SERVICE_ACCOUNT_EMAIL = os.environ.get("GOOGLE_CHAT_SERVICE_ACCOUNT_EMAIL", "")
+# URL pública del propio webhook (la del túnel, o el dominio real en
+# producción) — es el "audience" que trae el systemIdToken. Ver
+# _verify_request para el porqué del cambio frente a GOOGLE_CHAT_PROJECT_NUMBER.
+WEBHOOK_URL = os.environ.get("GOOGLE_CHAT_WEBHOOK_URL", "")
 
 app = FastAPI(title=APP_NAME)
 
@@ -80,52 +93,75 @@ def _get_rag():
 _history: dict[str, list[dict]] = {}
 _HISTORY_MAX_TURNS = 4
 
+# El acuse de recibo síncrono ("Escribiendo...") se demora ~2s a propósito
+# (ver chat_webhook). Si la pregunta es de la ruta rápida (sin HyDE) el
+# pipeline puede responder en menos de eso, y la respuesta real llegaría
+# publicada ANTES que el "Escribiendo..." — se ve al revés. Por eso la
+# publicación real siempre espera, como mínimo, un poco más que esa pausa.
+_MIN_DELAY_ANTES_DE_PUBLICAR_S = 2.5
+
 
 def _verify_request(request: Request, body: dict) -> bool:
     """Verifica que el evento venga de verdad de Google Chat.
 
-    Sin GOOGLE_CHAT_PROJECT_NUMBER configurado, esto no verifica nada —
-    sirve para probar rápido en local, pero NUNCA debe quedar así si el
-    túnel queda expuesto a internet por más de una sesión de prueba.
+    CORREGIDO 2026-10-12 con un payload real: Google ya NO manda el token
+    en el header "Authorization: Bearer ..." (formato "Hangouts Chat"
+    clásico que documentaba mi conocimiento) — ahora el Chat app corre
+    como complemento de Workspace Add-ons, y el token viene DENTRO del
+    body, en `authorizationEventObject.systemIdToken`. Además el
+    `audience` del token es la URL del webhook en sí (no el número de
+    proyecto), y el `issuer` es el estándar de Google
+    ("https://accounts.google.com"), no "chat@system.gserviceaccount.com".
+    Visto en un token real: `email` = algo como
+    "service-<PROJECT_NUMBER>@gcp-sa-gsuiteaddons.iam.gserviceaccount.com".
+
+    Sin GOOGLE_CHAT_WEBHOOK_URL configurado, esto no verifica nada — sirve
+    para probar rápido en local, pero NUNCA debe quedar así si el túnel
+    queda expuesto a internet por más de una sesión de prueba.
     """
-    if not PROJECT_NUMBER:
-        print("[google_chat] AVISO: GOOGLE_CHAT_PROJECT_NUMBER no configurado, "
+    if not WEBHOOK_URL:
+        print("[google_chat] AVISO: GOOGLE_CHAT_WEBHOOK_URL no configurado, "
               "no se está verificando el origen del request.")
         return True
 
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
+    token = body.get("authorizationEventObject", {}).get("systemIdToken", "")
+    if not token:
         return False
-    token = auth_header.removeprefix("Bearer ")
 
     try:
         from google.oauth2 import id_token
         from google.auth.transport import requests as google_requests
 
-        claims = id_token.verify_token(token, google_requests.Request())
-        return (
-            claims.get("iss") == CHAT_ISSUER
-            and claims.get("aud") == PROJECT_NUMBER
-        )
+        claims = id_token.verify_oauth2_token(token, google_requests.Request(), audience=WEBHOOK_URL)
+        issuer_ok = claims.get("iss") in ("accounts.google.com", "https://accounts.google.com")
+        email_ok = claims.get("email", "").endswith("@gcp-sa-gsuiteaddons.iam.gserviceaccount.com")
+        return issuer_ok and email_ok
     except Exception as e:
         print(f"[google_chat] Verificación de token falló: {e}")
         return False
 
 
 def _post_message_async(space_name: str, text: str) -> None:
-    """Publica un mensaje en el espacio usando la cuenta de servicio del
-    Chat app. Se llama desde el hilo de background, después de que el
-    pipeline RAG ya generó la respuesta real."""
-    if not SERVICE_ACCOUNT_FILE:
-        print("[google_chat] ERROR: no hay GOOGLE_CHAT_SERVICE_ACCOUNT_FILE, "
+    """Publica un mensaje en el espacio pidiendo prestado, por un rato corto,
+    el permiso de la cuenta de servicio del Chat app (impersonation) — ver
+    la nota en SERVICE_ACCOUNT_EMAIL sobre por qué no es un archivo de clave.
+    Se llama desde el hilo de background, después de que el pipeline RAG ya
+    generó la respuesta real."""
+    if not SERVICE_ACCOUNT_EMAIL:
+        print("[google_chat] ERROR: no hay GOOGLE_CHAT_SERVICE_ACCOUNT_EMAIL, "
               "no se puede publicar la respuesta real.")
         return
 
-    from google.oauth2 import service_account
+    import google.auth
+    from google.auth import impersonated_credentials
     import google.auth.transport.requests as gatr
 
-    creds = service_account.Credentials.from_service_account_file(
-        SERVICE_ACCOUNT_FILE, scopes=[CHAT_API_SCOPE]
+    source_creds, _ = google.auth.default()
+    creds = impersonated_credentials.Credentials(
+        source_credentials=source_creds,
+        target_principal=SERVICE_ACCOUNT_EMAIL,
+        target_scopes=[CHAT_API_SCOPE],
+        lifetime=300,
     )
     creds.refresh(gatr.Request())
 
@@ -142,12 +178,44 @@ def _post_message_async(space_name: str, text: str) -> None:
         print(f"[google_chat] Error publicando respuesta: {resp.status_code} {resp.text}")
 
 
+def _esperar_antes_de_publicar(t0: float) -> None:
+    """Duerme lo que falte para llegar a `_MIN_DELAY_ANTES_DE_PUBLICAR_S`
+    desde que se recibió el mensaje — ver la nota junto a esa constante."""
+    falta = _MIN_DELAY_ANTES_DE_PUBLICAR_S - (time.perf_counter() - t0)
+    if falta > 0:
+        time.sleep(falta)
+
+
+def _log_step_timings(pred) -> None:
+    """Registra en el log las decisiones internas del Agentic RAG para una
+    respuesta real (no solo en evaluación offline) — sin esto, diagnosticar
+    un caso raro en producción es a ciegas (ver PENDIENTES.md). Se usa
+    .get() en todo porque las rutas conversacional/offscope devuelven un
+    step_timings más chico, sin estas claves."""
+    st = getattr(pred, "step_timings", None) or {}
+    print(
+        f"[google_chat]   complejidad={getattr(pred, 'complexity', '?')} "
+        f"used_hyde={st.get('used_hyde')} "
+        f"crag_decision={st.get('crag_decision')} "
+        f"crag_max_score={st.get('crag_max_score')} "
+        f"n_llm_calls={st.get('n_llm_calls')} "
+        f"n_retrievals={st.get('n_retrievals')}"
+    )
+    numeros_flagged = st.get("numeros_sin_fundamento")
+    if numeros_flagged:
+        print(
+            f"[google_chat]   AVISO fundamentación: {numeros_flagged} no "
+            f"aparece en el contexto recuperado — ver nota en "
+            f"src/rag/agentic/orchestrator.py (_numeros_sin_fundamento)."
+        )
+
+
 def _process_and_reply(space_name: str, question: str) -> None:
     """Corre en un hilo aparte: genera la respuesta real y la publica."""
+    t0 = time.perf_counter()
     try:
         rag = _get_rag()
         history = _history.get(space_name, [])
-        t0 = time.perf_counter()
         pred = rag(question=question, chat_history=history or None)
         elapsed = time.perf_counter() - t0
 
@@ -158,14 +226,26 @@ def _process_and_reply(space_name: str, question: str) -> None:
         _history[space_name] = history[-(_HISTORY_MAX_TURNS * 2):]
 
         print(f"[google_chat] Respondido en {elapsed:.1f}s para {space_name}")
+        _log_step_timings(pred)
+        _esperar_antes_de_publicar(t0)
         _post_message_async(space_name, answer)
     except Exception as e:
         print(f"[google_chat] ERROR procesando pregunta: {type(e).__name__}: {e}")
+        _esperar_antes_de_publicar(t0)
         _post_message_async(
             space_name,
             "Tuve un problema generando la respuesta. Intenta de nuevo o "
             "escribe a salud_delapaz@unal.edu.co.",
         )
+
+
+def _sync_reply(text: str) -> dict:
+    """Respuesta síncrona en el formato de complemento de Workspace Add-ons
+    (confirmado con un payload real 2026-10-12 — el bare `{"text": ...}`
+    de la Hangouts Chat API clásica ya no aplica aquí)."""
+    return {"hostAppDataAction": {"chatDataAction": {"createMessageAction": {
+        "message": {"text": text}
+    }}}}
 
 
 @app.post("/")
@@ -175,27 +255,39 @@ async def chat_webhook(request: Request):
     if not _verify_request(request, body):
         return JSONResponse(status_code=403, content={"error": "No verificado"})
 
-    event_type = body.get("type", "")
+    # CORREGIDO 2026-10-12 con un payload real (ver git log para el diagnóstico
+    # completo): el Chat app corre como complemento de Workspace Add-ons, así
+    # que el evento viene envuelto en "chat", no con un "type" plano al nivel
+    # raíz como documentaba mi conocimiento previo. Formas vistas de verdad:
+    #   - mensaje nuevo:    body["chat"]["messagePayload"]["message"]["text"]
+    #   - agregado a espacio (sin confirmar con un payload real todavía):
+    #     se asume "addedToSpacePayload" seguiendo el mismo patrón de nombres.
+    chat_event = body.get("chat", {})
 
-    if event_type == "ADDED_TO_SPACE":
-        return {"text": f"¡Hola! Soy el asistente del Área de Salud. Escríbeme tu pregunta."}
+    if "addedToSpacePayload" in chat_event:
+        return _sync_reply("¡Hola! Soy el asistente del Área de Salud. Escríbeme tu pregunta.")
 
-    if event_type != "MESSAGE":
+    message_payload = chat_event.get("messagePayload")
+    if not message_payload:
         return {}
 
-    message = body.get("message", {})
+    message = message_payload.get("message", {})
     question = (message.get("text") or "").strip()
-    space_name = body.get("space", {}).get("name") or message.get("space", {}).get("name")
+    space_name = message_payload.get("space", {}).get("name")
 
     if not question or not space_name:
-        return {"text": "No recibí tu pregunta, ¿puedes escribirla de nuevo?"}
+        return _sync_reply("No recibí tu pregunta, ¿puedes escribirla de nuevo?")
 
-    # Responder de inmediato (síncrono) y procesar la respuesta real aparte.
+    # Se lanza el procesamiento real en un hilo aparte, y la respuesta
+    # síncrona se demora un par de segundos a propósito — un acuse de
+    # recibo instantáneo se siente robótico; una pequeña pausa antes de
+    # mostrar "Escribiendo..." se parece más a como responde una persona.
     threading.Thread(
         target=_process_and_reply, args=(space_name, question), daemon=True
     ).start()
 
-    return {"text": "🤔 Buscando la respuesta, un momento..."}
+    await asyncio.sleep(2)
+    return _sync_reply("Escribiendo...")
 
 
 @app.get("/health")

@@ -89,6 +89,14 @@ GEN_TEMPERATURE: float = 0.1
 GEN_MAX_TOKENS: int = 1200
 HYDE_MAX_TOKENS: int = 256
 
+# Timeout por llamada individual a Ollama (no por pipeline completo). Sin
+# esto, un Ollama colgado (modelo cargando, GPU saturada) deja la llamada
+# esperando indefinidamente. 120s da margen holgado: el peor total_s
+# registrado en corridas reales (warm) fue 38.2s (ver
+# results/1_baseline/latencia_por_paso_*.csv), y esto es por-llamada, no
+# por-pipeline — cubre con margen hasta un cold start de modelo.
+LLM_TIMEOUT_S: int = 120
+
 # Agentic RAG — variante A1-rápida (Objetivo 2, Actividad 2.1/2.2) ───────────
 # Ver docs/A_arquitecturas_rag/2.1_diseno_agentic_rag.md §12 para el diseño
 # completo. Usa el score crudo del cross-encoder (BAAI/bge-reranker-v2-m3,

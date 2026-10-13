@@ -22,6 +22,7 @@ aditivo, CrossEncoderReranker.score() — no se tocó ningún método
 existente ni su comportamiento).
 """
 
+import re
 import time
 
 import chromadb
@@ -29,7 +30,36 @@ import dspy
 
 from src import config as _cfg
 from src.rag.baseline import rag_pipeline as bl
-from src.rag.agentic.agents import VerificadorSignature
+from src.rag.agentic.agents import FundamentacionSignature, VerificadorSignature
+from src.rag.agentic.router import RouterSemantico
+
+# Hallazgo 2026-10-13 (ver docs/A_arquitecturas_rag/2.3_comparacion_resultados.md):
+# el generador recibe siempre 5 ejemplos de muestra fijos (few-shot demos,
+# prestados de SaludRAG) además del contexto real recuperado. Uno de esos
+# ejemplos trae, como dato de muestra, un número de teléfono real (el de
+# "Área Protegida"). Se confirmó un caso donde el generador citó ese número
+# en una respuesta cuyo contexto REAL no lo contenía — lo tomó del ejemplo,
+# no de lo recuperado para esa pregunta. No es grave si el ejemplo tiene el
+# dato correcto, pero es un riesgo de fundamentación: el día que ese dato
+# cambie en la realidad, el generador seguiría citando el viejo con la
+# misma confianza. Esta heurística no lo evita (eso requeriría la variante
+# A3 — chequeo de fundamentación — pendiente), pero sí lo DETECTA: compara
+# cualquier número con forma de teléfono en la respuesta contra el contexto
+# real que se le dio al generador.
+_PHONE_PATTERN = re.compile(r"\b\d{2,3}[ .-]\d{3}[ .-]\d{2}[ .-]\d{2}\b|\b\d{10}\b")
+
+
+def _numeros_sin_fundamento(answer: str, context: str) -> list[str]:
+    """Números con forma de teléfono citados en `answer` que no aparecen
+    (ni siquiera sin espacios/separadores) en `context`."""
+    encontrados = _PHONE_PATTERN.findall(answer or "")
+    if not encontrados:
+        return []
+    context_compacto = re.sub(r"\D", "", context or "")
+    return [
+        num for num in encontrados
+        if re.sub(r"\D", "", num) not in context_compacto
+    ]
 
 
 class AgenticRAG(dspy.Module):
@@ -58,10 +88,19 @@ class AgenticRAG(dspy.Module):
         self.pool_k = pool_k
         self.k = k
 
+        # Enrutador semántico (ver src/rag/agentic/router.py) en vez del
+        # heurístico de palabras clave de la línea base — generaliza a
+        # frases no anticipadas a mano. No se usa en baseline a propósito.
+        self.router = RouterSemantico(embed_model)
+
         # Verificador: un único dspy.Predict con el modelo liviano (llama3.2,
         # el mismo que ya usa HyDE, para no cargar VRAM extra).
         self.verificador = dspy.Predict(VerificadorSignature)
         self.verifier_lm = verifier_lm
+
+        # Chequeo de fundamentación general (variante A3, ver nota en
+        # agents.py) — mismo modelo liviano que el Verificador.
+        self.fundamentador = dspy.Predict(FundamentacionSignature)
 
         # Pedir prestado el generador de la línea base (mismo system prompt +
         # mismas 5 demos few-shot) en vez de duplicarlo — así no hay riesgo
@@ -106,9 +145,11 @@ class AgenticRAG(dspy.Module):
             }
             return direct
 
-        # 3. Enrutador — idéntico a la línea base (heurístico, sin LLM).
+        # 3. Enrutador semántico (ver router.py) — reemplaza el heurístico
+        # de palabras clave de la línea base. Sigue sin LLM (solo un
+        # embedding), pero generaliza a frases no anticipadas a mano.
         _t_routing = time.perf_counter()
-        complexity = bl.classify_question(question)
+        complexity = self.router.classify(question)
         routing_s = time.perf_counter() - _t_routing
 
         if complexity == "offscope":
@@ -147,30 +188,86 @@ class AgenticRAG(dspy.Module):
         passages = bl._deduplicate_passages(passages_raw)
 
         # 5. Evaluación estilo CRAG: el score del reranker decide sin LLM.
+        def _evaluar_crag(p: list[str]) -> tuple[str, float]:
+            s = self.reranker.score(query, p) if p else []
+            m = max(s) if s else -999.0
+            if m >= _cfg.AGENTIC_SCORE_HIGH:
+                return "correcto", m
+            if m < _cfg.AGENTIC_SCORE_LOW:
+                return "incorrecto", m
+            return "ambiguo", m
+
         _t_crag = time.perf_counter()
-        scores = self.reranker.score(query, passages) if passages else []
-        max_score = max(scores) if scores else -999.0
+        decision, max_score = _evaluar_crag(passages)
         crag_eval_s = time.perf_counter() - _t_crag
 
         verify_s = 0.0
         reretrieve_s = 0.0
         can_reretrieve = n_retrievals <= _cfg.AGENTIC_MAX_RERETRIEVALS
 
-        if max_score >= _cfg.AGENTIC_SCORE_HIGH:
-            decision = "correcto"
-        elif max_score < _cfg.AGENTIC_SCORE_LOW:
-            decision = "incorrecto"
-            if not used_hyde and can_reretrieve:
-                _t_rr = time.perf_counter()
-                passages = bl._deduplicate_passages(self.hyde_retriever(query))
-                n_retrievals += 1
-                n_llm_calls += 1
-                used_hyde = True
-                reretrieve_s = time.perf_counter() - _t_rr
-            # si ya se usó HyDE y sigue bajo: seguir con lo que hay — la
-            # regla 10 del system prompt ("no especular") deriva al correo.
-        else:
-            decision = "ambiguo"
+        # CORREGIDO 2026-10-13 — regresión real encontrada en la revisión
+        # manual (docs/A_arquitecturas_rag/2.3_comparacion_resultados.md):
+        # antes solo se reintentaba con HyDE cuando el score quedaba MUY
+        # bajo ("incorrecto"). Un caso real (pregunta sobre ayuda médica
+        # fuera de horario laboral) quedó en la zona "ambiguo" con chunks
+        # equivocados — el Verificador LLM no pudo rescatarla porque el
+        # chunk correcto nunca estuvo en el candidate pool (recuperación
+        # directa sin HyDE, no encontró el chunk por diferencia de
+        # vocabulario). El Verificador solo puede juzgar lo que ya se
+        # recuperó, no puede inventar un chunk mejor. Por eso ahora
+        # cualquier resultado que no sea claramente "correcto" dispara un
+        # reintento con HyDE antes de gastar la llamada al Verificador.
+        if decision != "correcto" and not used_hyde and can_reretrieve:
+            _t_rr = time.perf_counter()
+            passages = bl._deduplicate_passages(self.hyde_retriever(query))
+            n_retrievals += 1
+            n_llm_calls += 1
+            used_hyde = True
+            reretrieve_s = time.perf_counter() - _t_rr
+            decision, max_score = _evaluar_crag(passages)
+
+        # NUEVO 2026-10-13 — confirmado en uso real el mismo día (prototipo
+        # de Google Chat): cuando ni la recuperación directa ni el
+        # reintento con HyDE encuentran algo mínimamente relevante (score
+        # por debajo de AGENTIC_SCORE_LOW incluso después del reintento),
+        # el generador NO sigue de forma confiable la regla 10 del system
+        # prompt ("no especular") — en dos casos reales citó con total
+        # confianza un número de teléfono tomado de un ejemplo de muestra
+        # en vez de admitir que no tenía la información (detectado por
+        # _numeros_sin_fundamento). En vez de confiar en que el LLM se
+        # autocontrole, con esta confianza de recuperación se corta ANTES
+        # de generar — determinístico, sin riesgo de alucinación.
+        if decision == "incorrecto":
+            pred = dspy.Prediction(
+                answer=(
+                    "No tengo información suficiente para responder esto "
+                    "con seguridad. Te recomiendo escribir a "
+                    "salud_delapaz@unal.edu.co para una respuesta precisa."
+                ),
+                retrieved_contexts=passages,
+            )
+            pred.complexity = complexity
+            pred.step_timings = {
+                "routing_s": routing_s,
+                "retrieval_total_s": retrieval_s,
+                "retrieval_hyde_hypothesis_s": hyde_breakdown.get("hyde_hypothesis_s"),
+                "retrieval_embed_and_query_s": hyde_breakdown.get("embed_and_query_s"),
+                "crag_eval_s": crag_eval_s,
+                "crag_decision": decision,
+                "crag_max_score": max_score,
+                "verify_s": verify_s,
+                "reretrieve_s": reretrieve_s,
+                "grounding_s": 0.0,
+                "numeros_sin_fundamento": [],
+                "generation_s": 0.0,
+                "total_s": time.perf_counter() - _t_start,
+                "n_retrievals": n_retrievals,
+                "n_llm_calls": n_llm_calls,
+                "used_hyde": used_hyde,
+            }
+            return pred
+
+        if decision == "ambiguo":
             _t_verify = time.perf_counter()
             chunks_numerados = "\n".join(f"[{i}] {c}" for i, c in enumerate(passages))
             try:
@@ -178,17 +275,7 @@ class AgenticRAG(dspy.Module):
                     verif = self.verificador(question=question, chunks_numerados=chunks_numerados)
                 n_llm_calls += 1
                 veredicto = (verif.veredicto or "").strip().lower()
-                if "insuficiente" in veredicto:
-                    if not used_hyde and can_reretrieve:
-                        _t_rr = time.perf_counter()
-                        passages = bl._deduplicate_passages(
-                            self.hyde_retriever(verif.falta or query)
-                        )
-                        n_retrievals += 1
-                        n_llm_calls += 1
-                        used_hyde = True
-                        reretrieve_s = time.perf_counter() - _t_rr
-                else:
+                if "insuficiente" not in veredicto:
                     idx_str = (verif.indices_utiles or "").strip()
                     if idx_str:
                         idxs = [
@@ -198,11 +285,17 @@ class AgenticRAG(dspy.Module):
                         filtered = [passages[i] for i in idxs if 0 <= i < len(passages)]
                         if filtered:
                             passages = filtered
+                # Si dice "insuficiente": ya no queda otro reintento posible
+                # en esta variante (el de HyDE ya se gastó arriba) — seguir
+                # con lo que hay, la regla 10 del system prompt deriva al
+                # correo si de verdad no alcanza.
             except Exception:
                 # Verificador no interpretable → continuar como si fuera
                 # suficiente, tal como define el diseño (§4), y seguir.
                 pass
             verify_s = time.perf_counter() - _t_verify
+        # decision == "correcto": nada más que hacer, se sintetiza directo
+        # con los passages ya recuperados.
 
         # 6. Re-ranking léxico + límite por complejidad — idéntico a la línea base.
         passages_reranked = bl._rerank_by_keywords(passages, query)
@@ -236,6 +329,64 @@ class AgenticRAG(dspy.Module):
         n_llm_calls += 1
         generation_s = time.perf_counter() - _t_gen
 
+        numeros_flagged = _numeros_sin_fundamento(pred.answer, context)
+        if numeros_flagged:
+            # NUEVO 2026-10-13 — ya no solo se avisa: se BLOQUEA. Confirmado
+            # en uso real que el camino "ambiguo" (con Verificador) también
+            # puede, a veces, dejar pasar una respuesta con un dato que no
+            # está en el contexto recuperado (ver nota junto a
+            # _numeros_sin_fundamento) — no es solo el camino "incorrecto"
+            # ya cortado arriba. Mejor una derivación de más que un número
+            # de emergencia equivocado.
+            print(
+                f"[agentic] BLOQUEADO por fundamentación: la respuesta citaba "
+                f"{numeros_flagged}, que no aparece en el contexto recuperado "
+                f"para esta pregunta — posible dato tomado de un ejemplo de "
+                f"muestra (few-shot demo) en vez del contexto real. Se "
+                f"reemplaza por la derivación segura."
+            )
+            pred.answer = (
+                "No tengo información suficiente para responder esto con "
+                "seguridad. Te recomiendo escribir a "
+                "salud_delapaz@unal.edu.co para una respuesta precisa."
+            )
+
+        # NUEVO 2026-10-12 — chequeo de fundamentación general (variante A3
+        # del diseño original, antes sin implementar). La heurística de
+        # arriba solo revisa números de teléfono; esta revisa CUALQUIER
+        # afirmación concreta (plazos, requisitos, lugares...), con el
+        # mismo patrón del Verificador: un modelo chico, una pregunta
+        # puntual. Gateado a la zona "ambiguo" (ahí es donde ya sabemos
+        # que la confianza del CRAG fue dudosa) y solo si el chequeo de
+        # arriba no bloqueó ya la respuesta — no tiene sentido pagar dos
+        # chequeos si el primero ya la reemplazó.
+        grounding_s = 0.0
+        if decision == "ambiguo" and not numeros_flagged:
+            _t_fund = time.perf_counter()
+            try:
+                with dspy.context(lm=self.verifier_lm):
+                    fund = self.fundamentador(respuesta=pred.answer, contexto=context)
+                n_llm_calls += 1
+                if (fund.veredicto or "").strip().lower() == "no_fundamentada":
+                    print(
+                        f"[agentic] BLOQUEADO por fundamentación (chequeo "
+                        f"general): {fund.afirmacion_sin_respaldo!r} no "
+                        f"aparece en el contexto recuperado. Se reemplaza "
+                        f"por la derivación segura."
+                    )
+                    pred.answer = (
+                        "No tengo información suficiente para responder "
+                        "esto con seguridad. Te recomiendo escribir a "
+                        "salud_delapaz@unal.edu.co para una respuesta "
+                        "precisa."
+                    )
+            except Exception:
+                # Chequeo no interpretable → no bloquear por un fallo del
+                # propio chequeo, sería peor que no revisar nada (mismo
+                # criterio que el Verificador, ver diseño §4).
+                pass
+            grounding_s = time.perf_counter() - _t_fund
+
         # Los contextos reportados son los que de verdad llegaron al
         # sintetizador (los verificados/filtrados), no todo lo recuperado
         # — así RAGAS mide precision/recall sobre lo que realmente se usó.
@@ -251,7 +402,8 @@ class AgenticRAG(dspy.Module):
             "crag_max_score": max_score,
             "verify_s": verify_s,
             "reretrieve_s": reretrieve_s,
-            "grounding_s": 0.0,  # chequeo de fundamentación: solo variante A3, no implementada
+            "grounding_s": grounding_s,  # chequeo general (A3), gateado a la zona "ambiguo"
+            "numeros_sin_fundamento": numeros_flagged,  # heurística ligera adicional, ver nota junto a _numeros_sin_fundamento
             "generation_s": generation_s,
             "total_s": time.perf_counter() - _t_start,
             "n_retrievals": n_retrievals,

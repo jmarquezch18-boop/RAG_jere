@@ -66,9 +66,10 @@ _UNAL_SERVICES_KW = {
 _HEALTH_SITUATION_KW = {
     # Síntomas comunes (incluyendo conjugaciones)
     'dolor', 'duele', 'duelen', 'doler', 'mareo', 'fiebre', 'gripe', 'tos',
-    'nausea', 'nauseas', 'vomito', 'vomitar', 'diarrea', 'hinchazon',
+    'nausea', 'nauseas', 'vomit', 'diarrea', 'hinchazon',  # 'vomit': raíz, cubre vomito/vomitar/vomitando/vomité...
     'inflamacion', 'alergia', 'alergico', 'alergica',
-    'malestar', 'siente mal', 'me siento mal', 'me siento ', 'enfermo', 'enferma',
+    'malestar', 'siente mal', 'me siento mal', 'enfermo', 'enferma',
+    'borroso', 'borrosa', 'vision borrosa',
     # Lesiones y accidentes
     'accidente', 'caida', 'cai', 'cayo', 'caer', 'fractura', 'fracture',
     'lesion', 'lesionado', 'lesionada', 'herida', 'herido', 'golpe',
@@ -1151,6 +1152,7 @@ def _make_lm(model: str, max_tokens: int = _cfg.GEN_MAX_TOKENS) -> dspy.LM:
         temperature=_cfg.GEN_TEMPERATURE,
         max_tokens=max_tokens,
         cache=False,
+        timeout=_cfg.LLM_TIMEOUT_S,
     )
 
 

@@ -1,6 +1,6 @@
 # Pendientes del TDG
 
-_Actualizado: 2026-10-11 (semana 8 de 16 del cronograma). Fuente de las actividades:
+_Actualizado: 2026-10-12 (semana 8 de 16 del cronograma). Fuente de las actividades:
 `docs/0_plan/plan_trabajo_grado.md`. Estado detallado: `docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`
 y `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md`.
 Al terminar algo, tachar aquí (`~~así~~`) o moverlo a "Hecho" y subirlo a git._
@@ -42,10 +42,37 @@ completo corre sin errores (baseline y agentic, ver abajo).
   frente a la línea base, latencia ~50% más rápida. En v2 hubo una regresión real
   identificada y explicada (preguntas "simples" que pierden HyDE).
 - [x] Juez RAGAS: se usó `qwen3:14b` para ambas arquitecturas (mismo juez, comparación justa).
-- [ ] **Pendiente real, no bloqueado por nadie:** decidir si calibrar/ajustar el enrutador
-  para la regresión encontrada (preguntas tipo "ayuda fuera de horario laboral" que se
-  clasifican como simples y pierden HyDE), y si vale la pena implementar la variante "A1"
+- [x] **Regresión de "ayuda fuera de horario laboral" corregida (2026-10-12):** cuando la
+  recuperación sin HyDE no deja el score claramente alto, ahora se reintenta con HyDE
+  *antes* de llamar al Verificador (antes solo pasaba si el score quedaba muy bajo). Ver
+  `src/rag/agentic/orchestrator.py` (comentario "CORREGIDO 2026-10-13").
+- [ ] Sigue pendiente, sin bloqueo: decidir si vale la pena implementar la variante "A1"
   llana (verificador siempre activo, sin atajo CRAG) como contraste adicional.
+- [x] **Robustez del Agentic RAG, sesión 2026-10-12** (encontrado probando el prototipo de
+  Google Chat con mensajes reales, no solo las 93+15 preguntas fijas):
+  - Timeout de 120 s por llamada a Ollama (`src/config.py::LLM_TIMEOUT_S`) — antes una
+    llamada colgada se quedaba esperando indefinidamente.
+  - **Enrutador semántico** para el Agentic RAG (`src/rag/agentic/router.py`): reemplaza el
+    enrutador de palabras clave de la línea base (que no se tocó, sigue siendo la
+    referencia) por comparación de embeddings contra ejemplos por categoría. Arregla tanto
+    casos reales del chat ("vomitando", "viendo borroso" no se reconocían) como **9 de las
+    93+15 preguntas de evaluación** que el enrutador de palabras clave clasificaba mal como
+    `offscope` (ej. "¿Dónde puedo enviar mi certificado de defunción?") — afecta a ambas
+    arquitecturas por igual así que no sesga la comparación, pero sí hace que ambas luzcan
+    peor de lo real en las métricas históricas. Limitación conocida: "me siento bien" queda
+    mal clasificado (como `simple`, no `offscope`) — bajo riesgo, no se persiguió más para
+    no caer en parchar caso por caso.
+  - **Chequeo de fundamentación** — variante A3 del diseño original, antes sin implementar.
+    Dos capas: una heurística barata (regex de números de teléfono, siempre activa) y un
+    chequeo general con LLM chico (`FundamentacionSignature` en `agents.py`, gateado a la
+    zona "ambiguo" del CRAG). Confirmado en uso real: el generador citó dos veces un número
+    de teléfono real tomado de un ejemplo de muestra fijo (few-shot demo), no del contexto
+    recuperado — ahora se bloquea y se deriva al correo en vez de arriesgar un dato mal
+    fundamentado.
+  - Bug real encontrado y corregido en el **dataset de evaluación** (no en el pipeline):
+    `evaluation/datasets/test_dataset_v5.py` Q61 (picadura de avispa) tenía el
+    `ground_truth` de "crisis de salud mental" por error de copiado — corregido contra el
+    chunk real del KB.
 - [ ] Guardar la comparación también en `results/2_comparacion/` (`config.RESULTS_COMPARISON_DIR`)
   — hoy solo vive como markdown en `docs/`, la carpeta de resultados sigue vacía.
 - [ ] Compartir el diseño y los resultados con el director (las "decisiones abiertas" del
@@ -62,15 +89,23 @@ nota de alcance en `src/channels/google_chat/README.md`). Vale la pena
 mencionarlo al director aunque no requiere aprobación del Comité (es un
 prototipo, no cambia título/objetivos/alcance).
 
-- [x] **3.2 (parcial)** Prototipo implementado: `src/channels/google_chat/`.
-  Conecta el Agentic RAG (A1-rápida). Patrón asíncrono (acuse de recibo
-  inmediato + respuesta real publicada después) porque el pipeline tarda
-  más de lo que Chat espera para una respuesta síncrona. Probado localmente
-  de punta a punta (sin cuenta de servicio real todavía).
-- [ ] **3.2** Falta la prueba end-to-end real: crear el proyecto de Google
-  Cloud, habilitar la Chat API, cuenta de servicio, túnel público, y
-  probarlo desde un espacio de Chat de verdad — requiere que el usuario
-  complete esos pasos (ver el README de `google_chat/`, pasos 1-4).
+- [x] **3.2 — probado de punta a punta con un espacio de Chat real (2026-10-12).**
+  Prototipo en `src/channels/google_chat/`, conecta el Agentic RAG (A1-rápida). Patrón
+  asíncrono (acuse "Escribiendo..." con una pequeña pausa a propósito + respuesta real
+  publicada después, nunca antes del acuse — ver `_MIN_DELAY_ANTES_DE_PUBLICAR_S`).
+  Autenticación por *impersonation* (no clave JSON — la organización de Google bloquea
+  crear claves de cuenta de servicio): las credenciales ADC del usuario piden prestado,
+  por un rato corto, el permiso de la cuenta de servicio del Chat app.
+- [x] **Hallazgo importante:** con la cuenta personal, la *impersonation* nunca funcionó —
+  Google bloquea que una cuenta externa al dominio de la organización impersone una cuenta
+  de servicio dentro de ella. Repitiendo todo el proceso con la cuenta de la universidad
+  (mismo dominio) funcionó a la primera. Proyecto actual: `chatbot-salud-prototipo-unal`.
+- [x] Logging de las decisiones internas (CRAG, HyDE, fundamentación) en los logs del
+  servidor para cada mensaje real — antes solo se veía en evaluación offline.
+- [ ] Con cuenta personal, Google Chat solo deja usar la app al dueño (no se puede
+  compartir con otros usuarios) — es una restricción de Google para apps de Chat creadas
+  con cuentas no-Workspace, no algo que se pueda configurar distinto. Con la cuenta de la
+  universidad sí se puede compartir (campo de visibilidad en Configuration).
 - [ ] Decidir si esto reemplaza WhatsApp/Telegram del todo o si se
   documentan los tres como opciones evaluadas (más fiel al plan original).
 
