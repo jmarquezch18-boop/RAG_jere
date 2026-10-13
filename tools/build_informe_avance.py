@@ -4,6 +4,12 @@ v2 (2026-10-06): reescrito en primera persona, tono natural, con una caja
 resaltada para el resumen en vez del patron repetitivo "Actividad X (color):
 texto" que se sentia como plantilla de IA. El contenido (metricas, hallazgos)
 es el mismo que v1.
+
+v3 (2026-10-13): el Agentic RAG ya no esta "listo para programar" (v2 decia
+eso) -- ya esta programado, comparado contra la linea base, y conectado a
+un prototipo de Google Chat. Se actualizo el resumen y Objetivo 2, se agrego
+Objetivo 3 (no existia en v2) y una seccion sobre el trabajo de robustez de
+hoy. Pendientes actualizados para no dejar items ya resueltos.
 """
 
 import sys
@@ -91,15 +97,18 @@ def main():
     # ── Resumen (caja resaltada, primera persona) ───────────────────────
     highlight_box(
         doc,
-        "Para resumirlo rápido: ya tengo el Objetivo 1 corriendo sin errores "
-        "y con más rigor del que pedía el plan (revisé el resultado con dos "
-        "jueces distintos, no uno solo). El diseño del Agentic RAG "
-        "(Objetivo 2) también está listo para empezar a programarlo. Lo que "
-        "me falta y ya sé que falta: que Yency confirme las respuestas "
+        "Para resumirlo rápido: el Objetivo 1 (medir cómo responde el "
+        "chatbot actual) está completo y con más rigor del que pedía el "
+        "plan (lo revisé con dos jueces distintos, no uno solo). El "
+        "Objetivo 2 ya no es solo diseño: ya programé el Agentic RAG, lo "
+        "comparé contra la versión actual, y encontré y corregí una "
+        "regresión real durante la revisión manual de resultados. Del "
+        "Objetivo 3 ya tengo un primer prototipo funcionando, conectado a "
+        "Google Chat en vez de WhatsApp (lo explico más abajo). Lo que me "
+        "falta y ya sé que falta: que Yency confirme las respuestas "
         "correctas del set de evaluación, y la prueba con estudiantes "
-        "reales — esa la voy a hacer una sola vez cuando tenga las dos "
-        "versiones del chatbot, para compararlas directamente en vez de "
-        "hacer la prueba dos veces."
+        "reales — esa la voy a hacer una sola vez con las dos versiones "
+        "del chatbot ya comparadas, en vez de hacerla dos veces."
     )
 
     # ── Objetivo 1 ───────────────────────────────────────────────────────
@@ -225,6 +234,44 @@ def main():
         "verificador dice \"esto no alcanza\" dos veces seguidas."
     )
 
+    h(doc, "Ya está programado y comparado", level=3)
+    doc.add_paragraph(
+        "Desde que escribí lo anterior, ya programé la variante "
+        "\"A1-rápida\" y corrí la comparación completa contra la versión "
+        "actual, tres veces por cada set de preguntas, igual que hice con "
+        "el Objetivo 1. En el set grande (el más representativo), la "
+        "calidad queda esencialmente igual y el tiempo de respuesta se "
+        "reduce a la mitad — el resultado que esperaba cuando decidí la "
+        "variante \"A1-rápida\". Revisé a mano las preguntas con peor "
+        "puntaje para no quedarme solo con el promedio, y encontré una "
+        "regresión real (una pregunta puntual que el sistema nuevo "
+        "responde peor que el actual) — ya la diagnostiqué y corregí. "
+        "Los números completos y la explicación de la regresión están "
+        "en un documento aparte, lo traigo impreso/listo para revisar "
+        "en detalle si quieres verlo junto."
+    )
+
+    # ── Objetivo 3 ───────────────────────────────────────────────────────
+    h(doc, "Objetivo 3 — conectar el chatbot a un canal real", level=1)
+    doc.add_paragraph(
+        "Esto todavía no había arrancado cuando escribí el informe "
+        "anterior. Ya tengo un primer prototipo funcionando de punta a "
+        "punta: alguien le escribe al bot, el bot contesta de inmediato "
+        "\"Escribiendo...\" (para que no se sienta instantáneo/robótico) "
+        "y después, cuando el Agentic RAG ya generó la respuesta real, la "
+        "publica en la misma conversación."
+    )
+    doc.add_paragraph(
+        "Una decisión que quiero que quede clara: conecté el prototipo a "
+        "Google Chat en vez de WhatsApp Business API, que es lo que "
+        "nombra el plan firmado. Lo cambié porque es el canal que de "
+        "verdad se usa en la universidad (cuenta de Google institucional) "
+        "y el propio plan deja margen para evaluar otros canales durante "
+        "la ejecución. No es un cambio de alcance del TDG, es una "
+        "decisión de implementación — pero prefiero mencionarlo "
+        "explícitamente en vez de que parezca que lo cambié por debajo."
+    )
+
     # ── Infraestructura ──────────────────────────────────────────────────
     h(doc, "Una nota aparte sobre el entorno técnico", level=1)
     doc.add_paragraph(
@@ -235,6 +282,78 @@ def main():
         "instalación mal hecha. Ya está todo resuelto — lo menciono solo "
         "para que quede claro por qué parte del tiempo se fue en "
         "destrabar el entorno antes de tener resultados."
+    )
+
+    # ── Robustez (2026-10-13) ──────────────────────────────────────────────
+    h(doc, "Probando el prototipo con mensajes reales: lo que encontré", level=1)
+    doc.add_paragraph(
+        "Las 93 preguntas de evaluación son fijas y ya las probé muchas "
+        "veces, pero no cubren todo lo que alguien puede llegar a "
+        "escribirle al bot de verdad. Así que le mandé mensajes reales al "
+        "prototipo de Google Chat, variando cómo pregunto, y encontré "
+        "varios huecos que las 93 preguntas no habían sacado a la luz."
+    )
+    doc.add_paragraph(
+        "El más serio: dos veces, ante una pregunta donde el sistema no "
+        "encontró información realmente relevante en los documentos, el "
+        "modelo igual respondió con total confianza citando un número de "
+        "teléfono real — pero no porque lo hubiera encontrado en lo que "
+        "buscó para esa pregunta, sino porque lo \"recordó\" de un ejemplo "
+        "de muestra fijo que el sistema siempre tiene como referencia de "
+        "estilo. La respuesta sonaba bien y el dato era correcto, pero no "
+        "estaba basada en lo que de verdad se buscó — es decir, la "
+        "respuesta correcta por la razón equivocada. Si ese dato cambia "
+        "algún día y solo actualizo los documentos (no el ejemplo fijo), "
+        "el sistema seguiría diciendo el dato viejo con la misma "
+        "confianza."
+    )
+    doc.add_paragraph(
+        "Para esto agregué una verificación: después de generar la "
+        "respuesta, el sistema revisa si algún dato así de específico "
+        "aparece de verdad en lo que recuperó para esa pregunta puntual. "
+        "Si no, descarta la respuesta y en su lugar dice que no tiene "
+        "información suficiente y deriva al correo del Área de Salud — en "
+        "vez de arriesgarse a decir un dato mal fundamentado. También "
+        "encontré y corregí dos casos donde el clasificador de preguntas "
+        "(que decide si una pregunta es sobre salud o no) no reconocía "
+        "formas comunes de preguntar (p.ej. \"estoy vomitando\") y un caso "
+        "donde reconocía de más (trataba \"me siento bien\" como si fuera "
+        "una queja de salud)."
+    )
+    doc.add_paragraph(
+        "Una cosa honesta que quiero dejar clara: esto lo encontré "
+        "probando a mano con un puñado de mensajes, no de forma "
+        "sistemática — así que es un parche puntual sobre los casos que "
+        "sí probé, no una garantía de que no queden huecos parecidos sin "
+        "encontrar."
+    )
+    doc.add_paragraph(
+        "Por eso, el mismo día, cambié el clasificador de preguntas del "
+        "Agentic RAG: en vez de buscar palabras clave exactas, ahora "
+        "compara el significado de la pregunta contra ejemplos por "
+        "categoría (usando el mismo modelo de embeddings que ya uso para "
+        "buscar en los documentos, sin agregar nada nuevo). Esto no solo "
+        "arregló los casos de mensajes reales — revisando con qué "
+        "clasificaba cada una de las 93+15 preguntas de evaluación, "
+        "encontré que **9 de ellas** (preguntas reales y válidas, como "
+        "\"¿dónde envío mi certificado de defunción?\") el clasificador "
+        "viejo las rechazaba por completo, dándoles la respuesta fija de "
+        "\"no tengo información\" en lugar de buscar de verdad. Afecta "
+        "por igual a las dos arquitecturas que comparo, así que no "
+        "cambia la comparación entre ellas, pero sí significa que "
+        "~10% de cada evaluación histórica tenía una respuesta vacía por "
+        "un error del enrutador, no por calidad real del sistema — vale "
+        "la pena que lo sepas antes de citar esos números."
+    )
+    doc.add_paragraph(
+        "También implementé la verificación de fundamentación general "
+        "que mencioné como pendiente (la variante \"A3\" que había dejado "
+        "en el diseño original sin programar): en vez de revisar solo "
+        "números de teléfono, ahora un modelo chico revisa si cualquier "
+        "dato concreto de la respuesta aparece de verdad en el contexto "
+        "recuperado, y corre solo cuando la confianza de la recuperación "
+        "ya era dudosa — no en cada pregunta, para no gastar tiempo de "
+        "más en los casos fáciles."
     )
 
     # ── Repositorio ──────────────────────────────────────────────────────
@@ -251,10 +370,14 @@ def main():
     h(doc, "Lo que sigue", level=1)
     items = [
         "Que Yency confirme el set de 93 preguntas (documento ya enviado).",
-        "Revisar el diseño del Agentic RAG contigo y cerrar las decisiones abiertas.",
-        "Programar la versión A1-rápida del Agentic RAG.",
         "Correr la prueba piloto con estudiantes reales, comparando las dos versiones a la vez.",
-        "Objetivo 3 (WhatsApp): todavía sin empezar — según el cronograma arranca más adelante (noviembre).",
+        "Decidir si vale la pena cambiar el clasificador de preguntas y la "
+        "verificación de fundamentación por versiones más generales (ver "
+        "sección de robustez arriba), o dejarlo documentado como "
+        "limitación conocida del prototipo.",
+        "Escribir la normativa/requisitos y la hoja de ruta a producción "
+        "del Objetivo 3 (todavía pendientes, el prototipo ya funciona "
+        "pero esos documentos no están escritos).",
     ]
     for it in items:
         doc.add_paragraph(it, style="List Bullet")

@@ -887,20 +887,26 @@ TEST_DATASET = [
         "source": "Salud1", "difficulty": "medium",
     },
 
-    # ── Q61: [MEDIUM] Inferencia/escenario — fuente: Salud1 ──
+    # ── Q61: [EASY] Directa — fuente: Salud1 ──
+    # CORREGIDO 2026-10-13: el ground_truth original citaba la respuesta de
+    # "Crisis de salud mental" (psicólogas de acompañamiento integral), que
+    # no tiene relación con una picadura física. El KB sí tiene un chunk
+    # propio y directo para esta pregunta ("Qué hacer si te pica una avispa
+    # o abeja") — se corrige para que el ground_truth sea ese, no el de
+    # salud mental. Confirmado contra el chunk real ingerido en ChromaDB.
     {
         "question": (
             "Si me pican una avispa o abeja mientras estoy en el campus, "
             "¿qué debo hacer?"
         ),
         "ground_truth": (
-            "Debes acercarte a la oficina 201 y solicitar apoyo a las "
-            "psicólogas de acompañamiento integral disponibles o "
-            "contactar con la profesional del área de salud disponible en "
-            "esa misma oficina."
+            "Aléjate del lugar, limpia la zona afectada y aplica frío para "
+            "reducir la inflamación. Si presentas síntomas como dificultad "
+            "para respirar o hinchazón excesiva, busca ayuda inmediata y "
+            "dirígete al bloque 20 para recibir atención."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
-        "source": "Salud1", "difficulty": "medium",
+        "type": "factual", "hops": 1, "chunks_needed": 1,
+        "source": "Salud1", "difficulty": "easy",
     },
 
     # ── Q62: [EASY] Directa — fuente: Salud1 ──
