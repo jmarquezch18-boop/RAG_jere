@@ -31,6 +31,7 @@ import dspy
 from src import config as _cfg
 from src.rag.baseline import rag_pipeline as bl
 from src.rag.agentic.agents import FundamentacionSignature, VerificadorSignature
+from src.rag.agentic.hyde import AgenticHyDERetriever
 from src.rag.agentic.router import RouterSemantico
 
 # Hallazgo 2026-10-13 (ver docs/A_arquitecturas_rag/2.3_comparacion_resultados.md):
@@ -188,8 +189,21 @@ class AgenticRAG(dspy.Module):
         passages = bl._deduplicate_passages(passages_raw)
 
         # 5. Evaluación estilo CRAG: el score del reranker decide sin LLM.
+        # NUEVO 2026-10-13 — hallazgo probando "me duele la espalda": el
+        # reranker no conecta bien un síntoma genérico con la pregunta
+        # CRUDA (score ~0.0002), pero sí con la HIPÓTESIS de HyDE para esa
+        # misma pregunta (score ~0.9998) — la hipótesis ya usa el
+        # vocabulario del documento ("oficina 201", "medicina general"),
+        # que es justo el puente que el reranker necesita. Por eso, si ya
+        # se usó HyDE, se compara contra la hipótesis, no la pregunta cruda.
+        def _query_para_score() -> str:
+            if used_hyde:
+                return getattr(self.hyde_retriever, "last_hypothesis", None) or query
+            return query
+
         def _evaluar_crag(p: list[str]) -> tuple[str, float]:
-            s = self.reranker.score(query, p) if p else []
+            q = _query_para_score()
+            s = self.reranker.score(q, p) if p else []
             m = max(s) if s else -999.0
             if m >= _cfg.AGENTIC_SCORE_HIGH:
                 return "correcto", m
@@ -451,13 +465,26 @@ def load_agentic_pipeline(
     collection = client.get_collection(name=col_name)
 
     reranker = bl.CrossEncoderReranker() if use_reranker else None
-    hyde_retriever = bl.HyDERetriever(
+    # AgenticHyDERetriever, no bl.HyDERetriever: misma lógica de recuperación,
+    # pero con la hipótesis corregida para no alucinar diagnósticos médicos
+    # (ver src/rag/agentic/hyde.py). No se tocó la línea base.
+    #
+    # cos_threshold más bajo que el default (0.55): hallazgo 2026-10-13con
+    # "me duele la espalda" — la hipótesis correcta ("acude a la oficina
+    # 201...") quedó en coseno 0.544 contra la pregunta, justo por debajo
+    # del default, y el filtro de "hipótesis fuera de tema" la descartaba
+    # de vuelta a la pregunta cruda (que el reranker no conecta con el
+    # chunk). 0.45 da margen para síntomas genéricos sin abrir la puerta a
+    # hipótesis realmente desviadas (ver diseño del filtro en
+    # HyDERetriever.__call__).
+    hyde_retriever = AgenticHyDERetriever(
         collection,
         k=bl.TOP_K,
         embed_model=embed_model,
         lm=hyde_lm,
         reranker=reranker,
         pool_k=bl.RERANK_POOL_K,
+        cos_threshold=0.45,
     )
 
     return AgenticRAG(

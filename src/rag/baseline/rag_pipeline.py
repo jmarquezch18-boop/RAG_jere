@@ -297,6 +297,7 @@ class HyDERetriever:
         lm=None,
         reranker: "CrossEncoderReranker | None" = None,
         pool_k: int = RERANK_POOL_K,
+        cos_threshold: float = _cfg.HYDE_COS_THRESHOLD,
     ):
         self.collection  = collection
         self.k           = k
@@ -307,6 +308,11 @@ class HyDERetriever:
         # reduce a k. Si no hay reranker, pool_k se ignora y se recupera k directo.
         self.pool_k      = pool_k if reranker is not None else k
         self._hypothesize = dspy.Predict(self._HypothesisSignature)
+        # Parámetro (antes constante de módulo, ver __call__): aditivo, el
+        # default reproduce el valor de siempre, así que no cambia nada para
+        # quien no lo pase explícitamente (ver AgenticHyDERetriever para el
+        # porqué de necesitar uno distinto).
+        self.cos_threshold = cos_threshold
 
         # ── Pre-carga + pre-normalización de la colección (UNA sola vez) ─────
         # Antes, en cada __call__ se llamaba `collection.get(...)` y se
@@ -355,13 +361,20 @@ class HyDERetriever:
                 norm_q  = sum(a * a for a in query_vec_for_hyde) ** 0.5
                 norm_h  = sum(a * a for a in hyp_vec) ** 0.5
                 cosine  = dot / (norm_q * norm_h) if norm_q and norm_h else 0.0
-                if cosine < _cfg.HYDE_COS_THRESHOLD:
+                if cosine < self.cos_threshold:
                     hypothesis = query   # hipótesis fuera de tema → fallback
         except Exception:
             hypothesis = query
             hyp_vec    = query_vec_for_hyde
 
         self.last_timings["hyde_hypothesis_s"] = time.perf_counter() - _t0
+        # Expuesto como atributo (no cambia el valor de retorno de __call__,
+        # ni afecta a quien ya lo usa) para que el Agentic RAG pueda, si
+        # quiere, comparar contra la hipótesis en vez de la pregunta cruda
+        # (ver src/rag/agentic/orchestrator.py — el reranker a veces no
+        # conecta un síntoma genérico con la pregunta cruda, pero sí con la
+        # hipótesis, que ya usa el vocabulario del documento).
+        self.last_hypothesis = hypothesis
         _t1 = time.perf_counter()
 
         # 2. Búsqueda HyDE — hipótesis validada en espacio de documentos
