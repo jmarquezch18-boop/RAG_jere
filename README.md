@@ -126,14 +126,15 @@ Resultados en `results/1_baseline/` (ver su `README.md`).
 src/config.py            configuración única (modelos, rutas, carpetas de resultados)
 src/core/                ingest.py (ingesta, compartida por todas las arquitecturas)
 src/rag/baseline/        rag_pipeline.py — RAG clásico heredado (Frente A, Obj. 1)
-src/rag/agentic/         Agentic RAG multi-agente (Frente A, Obj. 2) — por construir
-src/channels/            conexión con WhatsApp/Telegram (Frente B, Obj. 3) — por construir
+src/rag/agentic/         Agentic RAG multi-agente, variante A1-rápida (Frente A, Obj. 2)
+src/channels/            prototipo de conexión con Google Chat (Frente B, Obj. 3)
 src/interfaces/          app.py (Streamlit), chatbot_cli.py (CLI)
 evaluation/              evaluate_ragas.py + datasets/ (compartido: mismas condiciones para todo)
+tests/                   pruebas unitarias (pytest, no necesitan Ollama/ChromaDB — ver tests/README.md)
 tools/                   utilidades one-off (no forman parte del pipeline)
 data/                    PDF fuente + ChromaDB
 results/1_baseline/      CSV RAGAS de la línea base (resultados oficiales del Paso 6)
-results/2_agentic/       resultados del Agentic RAG — por llenar
+results/2_agentic/       resultados del Agentic RAG
 results/2_comparacion/   comparación entre arquitecturas (Act. 2.3) — por llenar
 results/historico/       corridas no reproducibles e informes del sistema heredado
 docs/                    plan, frentes A/B, informe final, bitácoras, herencia (ver docs/README.md)

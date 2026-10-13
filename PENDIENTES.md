@@ -124,6 +124,12 @@ prototipo, no cambia título/objetivos/alcance).
 
 ## C. Transversal
 
+- [x] **Pruebas unitarias (2026-10-12).** El proyecto no tenía ninguna — se agregó
+  `tests/` (pytest, 27 pruebas, no necesitan Ollama/ChromaDB — embeddings simulados donde
+  hace falta). Cubre el enrutador de palabras clave de la línea base, los helpers de
+  dedup/rerank, la heurística de fundamentación y el mecanismo del enrutador semántico
+  del Agentic RAG. Ver `tests/README.md` para qué falta (HyDE, reranker, flujo completo —
+  necesitarían el entorno levantado o mocks más grandes).
 - [ ] **4.1** Informe final (`docs/informe_final/`), se va escribiendo todo el periodo. Fin del periodo: 2026-12-12.
 - [ ] Cualquier cambio de título, objetivos o alcance debe justificarse ante el Comité Académico Asesor (nota del plan firmado).
 
