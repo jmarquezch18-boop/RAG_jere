@@ -17,7 +17,25 @@ python evaluation/evaluate_ragas.py --arch agentic --test-version v5
 
 ## Corridas (F=faithfulness AR=answer_relevancy CP=context_precision CR=context_recall)
 
-### Corrida 2 — umbrales CRAG calibrados (2026-10-07) — **la válida**
+### Corrida 3 — tras robustecer el Agentic RAG (2026-10-13/14) — **la vigente**
+
+Ver `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md` §"Corrida 3"
+para la lectura completa — incluye el desglose entre respuestas
+bloqueadas por el nuevo chequeo de seguridad (31% en v2, 8% en v5) y el
+resto, porque el promedio agregado solo no cuenta toda la historia.
+
+| Dataset | Corrida | n | F | AR | CP | CR | Latencia |
+|---|---|---|---|---|---|---|---|
+| v2 | `20261013_154057` | 15 | 0.577 | 0.447 | 0.796 | 0.911 | 25.0s |
+| v2 | `20261013_162614` | 15 | 0.688 | 0.507 | 0.832 | 0.890 | 25.2s |
+| v2 | `20261013_171049` | 15 | 0.683 | 0.388 | 0.830 | 0.921 | 24.5s |
+| v2 | **media** | 15 | **0.650** | **0.447** | **0.819** | **0.908** | **24.9s** |
+| v5 | `20261013_175705` | 78 | 0.895 | 0.617 | 0.820 | 0.913 | 18.3s |
+| v5 | `20261013_205631` | 78 | 0.850 | 0.596 | 0.810 | 0.913 | 17.9s |
+| v5 | `20261013_235946` | 78 | 0.832 | 0.594 | 0.820 | 0.887 | 18.4s |
+| v5 | **media** | 78 | **0.859** | **0.602** | **0.816** | **0.904** | **18.2s** |
+
+### Corrida 2 — umbrales CRAG calibrados (2026-10-07) — histórico, superado por la Corrida 3
 
 | Dataset | Corrida | n | F | AR | CP | CR | Latencia |
 |---|---|---|---|---|---|---|---|

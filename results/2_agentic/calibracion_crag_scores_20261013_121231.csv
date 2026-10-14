@@ -1,0 +1,94 @@
+﻿dataset,question,complexity,used_hyde,crag_max_score,crag_decision,n_llm_calls,n_retriever_contexts
+v2,"Estoy en el campus un sábado en la noche y un compañero se desmayó y no reacciona, ¿qué pasos sigo?",simple,True,0.7232286334037781,ambiguo,4,6
+v2,"Me caí de la bicicleta en vacaciones y necesito que el seguro de la universidad cubra la atención, ¿a dónde llamo y hasta cuándo estoy cubierto?",simple,True,0.5183911323547363,ambiguo,4,4
+v2,"Tuve gripe fuerte, me atendieron en una clínica privada y falté 3 días a clase. ¿Qué tengo que hacer para que no me cuenten la inasistencia?",complex,True,0.058951620012521744,incorrecto,1,6
+v2,Soy de Barranquilla pero voy a vivir 8 meses en La Paz mientras estudio. ¿Cómo hago para seguir usando mi EPS acá sin tener que cambiarme?,simple,True,0.6140674352645874,ambiguo,4,2
+v2,"Un viernes por la mañana me siento mal con dolor de cabeza y náuseas, ¿hay servicio médico en el campus ese día o a dónde puedo acudir?",simple,True,0.9999181032180786,correcto,2,6
+v2,"Estoy estresado con los exámenes y necesito hablar con alguien pero no quiero psicoterapia formal, ¿qué opciones me ofrece la universidad y cuánto dura?",simple,True,0.9188080430030823,correcto,2,6
+v2,"Un amigo me dijo que no quiere seguir viviendo y está en el campus ahorita, ¿qué hago?",simple,True,0.8349042534828186,ambiguo,3,5
+v2,"En la madrugada tengo ataques de ansiedad fuertes y ninguna oficina de la U está abierta, ¿hay algún teléfono de ayuda en salud mental que funcione a esa hora en el Cesar?",complex,True,0.911208987236023,correcto,2,6
+v2,"Ya mandé mis papeles al Área de Salud para convalidar la incapacidad, ¿cuánto se demoran en responderme?",simple,True,0.15487799048423767,incorrecto,1,6
+v2,"Quiero hablar con alguien de la universidad sobre planificación familiar y métodos anticonceptivos, ¿el Área de Salud ofrece ese servicio y cómo lo agendo?",complex,True,0.9862099289894104,correcto,2,6
+v2,"Si la persona que sostiene económicamente mis estudios fallece, ¿hay algún apoyo de la universidad para que pueda seguir estudiando?",simple,True,0.5138899683952332,ambiguo,4,5
+v2,Soy docente y voy a llevar a mis estudiantes a una salida de campo. ¿Qué información debo enviar al Área de Salud y cuánto tarda el trámite?,complex,True,0.8515427112579346,ambiguo,4,5
+v2,Voy a hacer un intercambio en otro país por un semestre. ¿La póliza estudiantil de la universidad me cubre allá o necesito comprar otro seguro?,simple,False,0.9727509021759033,correcto,1,6
+v2,Tengo una discapacidad visual y a veces tengo dificultades para seguir las clases. ¿La universidad ofrece algún tipo de adaptación para estudiantes en mi situación?,simple,True,0.047252506017684937,incorrecto,1,6
+v2,"Soy estudiante de posgrado, ¿la póliza de accidentes me aplica igual que a los de pregrado o tiene condiciones distintas?",simple,False,0.9911324381828308,correcto,1,6
+v5,¿Qué es lo primero que se hace en la identificación de factores de riesgo?,simple,True,0.8926581740379333,ambiguo,4,2
+v5,"Si estoy en el campus y necesito ayuda para una emergencia, ¿qué programa puedo utilizar?",simple,True,0.5804246664047241,ambiguo,4,5
+v5,¿Cómo termina el procedimiento para disminuir factores de riesgo?,simple,False,0.962006151676178,correcto,1,6
+v5,¿Cuál es el número al que debo llamar si necesito ayuda médica urgente dentro del campus?,simple,True,0.955775260925293,correcto,2,6
+v5,"Si estoy en el campus y veo a alguien que necesita ayuda médica inmediata, ¿qué debería hacer?",simple,True,0.9809096455574036,correcto,2,6
+v5,¿Qué pasa si necesito ayuda médica fuera del horario laboral en el campus?,complex,True,0.9368151426315308,correcto,2,6
+v5,¿Cómo puedo llamar al seguro de accidentes si me pasa algo mientras estoy en el campus?,simple,False,0.938425600528717,correcto,1,6
+v5,¿A quién cubre el seguro de auxilio educativo si fallece alguien que me mantiene?,simple,False,0.943461537361145,correcto,1,6
+v5,¿Qué documentos necesito para reclamar la cobertura del auxilio educativo si muere alguien que me mantiene?,complex,True,0.9805321097373962,correcto,2,6
+v5,¿Cuánto tiempo tarda en hacerse efectiva la transferencia del monto de cobertura después de presentar todos los documentos necesarios?,complex,True,0.5839630961418152,ambiguo,4,2
+v5,¿Qué información debe incluir el docente responsable en el listado remitido al área de salud para las salidas de campo?,complex,True,0.8344196081161499,ambiguo,4,5
+v5,¿Quién presenta las reclamaciones por accidentes ocurridos en el extranjero?,simple,False,0.9252789616584778,correcto,1,6
+v5,¿Qué pasa si tengo un accidente fuera del campus y necesito ayuda médica?,simple,True,0.8484345078468323,ambiguo,4,5
+v5,¿Cómo puedo acceder a servicios médicos en otro municipio si cambio mi residencia por razones académicas?,complex,True,0.1776333600282669,incorrecto,1,6
+v5,¿Puedo pedir la portabilidad por correo electrónico o tengo que ir personalmente?,simple,False,0.9091320037841797,correcto,1,6
+v5,¿Quiénes pueden solicitar la residencia en otro municipio?,simple,True,0.8801988959312439,ambiguo,4,6
+v5,"Si me mudo temporalmente a un nuevo municipio para estudiar durante 6 meses, ¿qué tipo de residencia solicito?",simple,True,0.8214334845542908,ambiguo,4,3
+v5,¿Qué información mínima debe incluirse en una solicitud de portabilidad para un nuevo municipio?,simple,False,0.9983867406845093,correcto,1,6
+v5,¿Cómo puedo hacer el trámite de movilidad entre regímenes si mi EPS me lo pide?,complex,True,0.9221886396408081,correcto,2,6
+v5,"Si estoy en el Régimen Contributivo y pierdo mi empleo, ¿puedo quedarme en la misma EPS?",complex,True,0.7853659987449646,ambiguo,4,2
+v5,¿Cómo puedo contactarme para resolver dudas sobre movilidad y portabilidad?,simple,True,0.9261965155601501,correcto,2,6
+v5,¿Cómo puedo solicitar un traslado de EPS si estoy en el campus?,simple,False,0.9427386522293091,correcto,1,6
+v5,¿Qué pasa si estoy internado y quiero hacer un traslado de EPS?,simple,False,0.9112040400505066,correcto,1,6
+v5,¿Cuánto tiempo mínimo tengo que estar afiliado a la EPS actual para poder hacer el traslado?,simple,False,0.9985108971595764,correcto,1,6
+v5,¿Cuántos días mínimo tengo que estar afiliado a una EPS para poder cambiarla?,simple,False,0.9923491477966309,correcto,1,6
+v5,"Si quiero trasladarme a otra EPS y estoy en el campus universitario, ¿qué puedo hacer para empezar el proceso?",complex,True,0.9465954899787903,correcto,2,6
+v5,¿Qué hago si mi EPS no responde o no soluciona mi reclamo?,complex,True,0.9875311255455017,correcto,2,6
+v5,¿Cómo puedo hacer una queja si mi EPS no me responde?,simple,False,0.992027223110199,correcto,1,6
+v5,¿Qué información necesitan para hacer mi consulta de ingreso como nuevo estudiante?,complex,True,0.9367818832397461,correcto,2,6
+v5,¿Cómo puedo agendar una cita médica en el sistema SINSU?,simple,False,0.9972896575927734,correcto,1,6
+v5,¿Cómo puedo hacer una cita médica en la universidad?,complex,True,0.9029091000556946,correcto,2,6
+v5,"Si me muevo a otra sede de la UNAL, ¿qué información necesito enviar al área de salud?",complex,True,0.5660707950592041,ambiguo,4,6
+v5,¿Qué pasa si tengo problemas para ingresar a SINSU?,simple,True,0.8364086151123047,ambiguo,4,5
+v5,¿A quién debo enviar un correo si regreso a la Sede de La Paz después de una movilidad en otra sede?,simple,False,0.9993896484375,correcto,1,6
+v5,"Si estoy en emergencia y no puedo asistir a mi EPS, ¿puedo usar la constancia del hospital para la convalidación?",complex,True,0.22952398657798767,incorrecto,1,6
+v5,¿Cuánto tiempo tengo para presentar una incapacidad médica después de que me la dan?,complex,True,0.9817177057266235,correcto,2,6
+v5,¿Cuánto tiempo tengo para entregar una incapacidad médica después de que me la dan?,simple,True,0.4660651981830597,ambiguo,4,2
+v5,"Si estoy en el campus y siento que necesito una excusa médica, ¿qué debería hacer primero?",simple,True,0.9398844838142395,correcto,2,6
+v5,"¿Qué pasa si mi incapacidad es emitida por un médico particular, no por mi EPS?",simple,False,0.9358280301094055,correcto,1,6
+v5,¿Qué hace el Área de Salud cuando la información del estudiante no coincide con la verificada?,complex,True,0.9945738911628723,correcto,2,6
+v5,"Si necesito que mi incapacidad médica se envíe a mis docentes, ¿qué datos debo proporcionar?",simple,False,0.9824397563934326,correcto,1,6
+v5,¿Quién realiza la convalidación en SINSU de las excusas o incapacidades médicas?,simple,False,0.9995864033699036,correcto,1,6
+v5,¿A quién tengo que enviar un correo para validar una incapacidad médica?,simple,False,0.9730456471443176,correcto,1,6
+v5,"Si quiero ampliar información sobre un trámite de incapacidad médica, ¿con quién debería contactarme?",simple,False,0.9836583733558655,correcto,1,6
+v5,Estoy en el campus y necesito saber si puedo hacer la convalidación sin tener el soporte médico. ¿Qué respuesta obtendría?,complex,True,0.9918758869171143,correcto,2,6
+v5,¿Qué documentos necesito para solicitar una convalidación por incapacidad médica?,simple,False,0.9971367120742798,correcto,1,6
+v5,"Si estoy enfermo y no puedo asistir a clase, ¿qué debo hacer para que me convaliden las clases perdidas?",complex,True,0.82981276512146,ambiguo,4,4
+v5,¿Cuánto tiempo tardan en verificar mi solicitud para la convalidación de una incapacidad médica?,complex,True,0.9954628348350525,correcto,2,6
+v5,¿Dónde puedo enviar mi certificado de defunción si un familiar fallece?,simple,False,0.990376889705658,correcto,1,6
+v5,"Si la información que proporciono no coincide con lo verificado por el Área de Salud, ¿qué sucede?",complex,True,0.7802534103393555,ambiguo,4,5
+v5,¿Qué información necesito incluir si quiero que la excusa médica se envíe a mis docentes?,complex,True,0.9086729884147644,correcto,2,6
+v5,¿Cómo puedo obtener una excusa por acompañar a un familiar que está enfermo?,simple,False,0.993594229221344,correcto,1,6
+v5,¿A quién debo contactar si necesito más información sobre un trámite de incapacidad médica?,simple,False,0.9700013995170593,correcto,1,6
+v5,¿Cómo puedo agendar una cita para asesorías en salud sobre temas relacionados con la medicina general?,complex,True,0.9917783141136169,correcto,2,6
+v5,¿Dónde puedo encontrar información sobre la agenda para asesorías en salud?,complex,True,0.7204185128211975,ambiguo,4,5
+v5,¿Cuándo y cómo puedo acceder a orientación psicológica de emergencia?,complex,True,0.8880301117897034,ambiguo,4,4
+v5,¿Cómo puedo solicitar una orientación psicológica desde el campus?,simple,True,0.9503035545349121,correcto,2,6
+v5,¿Dónde puedo ir si me siento mal en el campus?,simple,False,0.9696840643882751,correcto,1,6
+v5,¿Qué hago si tengo una emergencia médica fuera del campus?,simple,True,0.9098842740058899,correcto,2,6
+v5,¿Cómo puedo solicitar orientación psicológica si estoy en crisis emocional?,complex,True,0.9628715515136719,correcto,2,6
+v5,"Si me pican una avispa o abeja mientras estoy en el campus, ¿qué debo hacer?",simple,False,0.999757707118988,correcto,1,6
+v5,¿Cómo puedo obtener una excusa médica si no pude asistir a clase por ir al médico?,complex,True,0.9707455039024353,correcto,2,6
+v5,"Si un amigo mío sufre una crisis de salud mental y está en el campus, ¿qué puedo hacer?",simple,False,0.9720417857170105,correcto,1,6
+v5,¿Qué debo hacer si un amigo se siente mal en el campus?,simple,True,0.809688925743103,ambiguo,4,6
+v5,¿Qué hago si me pica una abeja mientras estoy en el campus?,simple,False,0.9989922642707825,correcto,1,6
+v5,¿Cómo puedo cancelar una asignatura por razones de salud si ya pasó la mitad del periodo académico?,complex,True,0.9952927827835083,correcto,2,6
+v5,¿Qué documentos necesito para solicitar la cancelación de asignaturas por temas de salud?,complex,True,0.9992110729217529,correcto,2,6
+v5,"Si estoy en el campus y me siento mal, ¿a quién puedo contactar para asesorarme sobre cómo hacerme cargo de mi salud y mis estudios?",simple,False,0.9584677815437317,correcto,1,6
+v5,¿Cuánto tiempo debo esperar después de enviar mi solicitud para saber si me aprobaron la cancelación de asignaturas por temas de salud?,complex,True,0.9603487849235535,correcto,2,6
+v5,¿Qué debo hacer si necesito cancelar mi periodo académico por razones de salud?,complex,True,0.9962249994277954,correcto,2,6
+v5,¿Cuál es el siguiente paso después de enviar mi solicitud para cancelar el periodo académico?,complex,True,0.6784833669662476,ambiguo,4,5
+v5,¿Qué sucede si mi solicitud para cancelar un periodo académico es aceptada?,complex,True,0.8258287906646729,ambiguo,4,3
+v5,¿Cuál es la definición de Discapacidad psicosocial según el contexto?,complex,True,0.9729598760604858,correcto,2,6
+v5,¿Qué sucede si un estudiante necesita cancelar el período académico por razones de salud?,complex,True,0.9985106587409973,correcto,2,6
+v5,¿Qué son los Ajustes Razonables según la Convención Internacional de las Personas con Discapacidad?,simple,False,0.9998950958251953,correcto,1,6
+v5,¿Qué significa Capacidad según lo que se menciona?,offscope,,,,0,0
+v5,¿Qué son diseños inclusivos?,complex,True,0.956407368183136,correcto,2,6
+v5,"Si estoy en el campus universitario y necesito entender cómo la equidad se aplica para superar desequilibrios sociales debido a discapacidad, ¿qué aspecto de la equidad debería considerar?",simple,True,0.9919427633285522,correcto,2,6

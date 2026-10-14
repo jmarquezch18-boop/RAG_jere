@@ -1,6 +1,6 @@
 # Pendientes del TDG
 
-_Actualizado: 2026-10-12 (semana 8 de 16 del cronograma). Fuente de las actividades:
+_Actualizado: 2026-10-14 (semana 8 de 16 del cronograma). Fuente de las actividades:
 `docs/0_plan/plan_trabajo_grado.md`. Estado detallado: `docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`
 y `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md`.
 Al terminar algo, tachar aquí (`~~así~~`) o moverlo a "Hecho" y subirlo a git._
@@ -73,6 +73,22 @@ completo corre sin errores (baseline y agentic, ver abajo).
     `evaluation/datasets/test_dataset_v5.py` Q61 (picadura de avispa) tenía el
     `ground_truth` de "crisis de salud mental" por error de copiado — corregido contra el
     chunk real del KB.
+  - Fix adicional de HyDE (2026-10-13): la hipótesis a veces alucinaba diagnósticos médicos
+    en vez de imitar el estilo del documento (encontrado con "me duele la espalda"), y un
+    umbral de similitud demasiado estricto la descartaba de vuelta a la pregunta cruda. Ver
+    `src/rag/agentic/hyde.py` (no toca la línea base).
+- [x] **Recalibración de umbrales CRAG + corrida oficial completa (2026-10-13/14).** Tras
+  todo lo de arriba, se recalibró (`tools/calibrar_umbrales_crag.py` — los umbrales
+  HIGH=0.90/LOW=0.30 siguen sirviendo, no hacía falta cambiarlos) y se corrió la
+  comparación oficial completa (v2+v5, 3 corridas c/u). **Resultado importante, ver
+  `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md` §"Corrida 3" para el detalle
+  completo:** la calidad real mejoró (recall y precisión por encima de la línea base en
+  ambos datasets cuando el sistema sí responde), pero **la latencia ya no es la ventaja**
+  — v5 pasó de ~2x más rápido a prácticamente igual que la línea base (18.2s vs 16.4s), y
+  v2 quedó más lento (24.9s vs 17.9s). Es el costo directo de las nuevas verificaciones de
+  seguridad disparándose con más frecuencia. **Pendiente de verdad: decidir con el director
+  si esta narrativa (más confiable, ya no más rápido) reemplaza la anterior ("misma
+  calidad, el doble de rápido") en el informe final.**
 - [ ] Guardar la comparación también en `results/2_comparacion/` (`config.RESULTS_COMPARISON_DIR`)
   — hoy solo vive como markdown en `docs/`, la carpeta de resultados sigue vacía.
 - [ ] Compartir el diseño y los resultados con el director (las "decisiones abiertas" del
