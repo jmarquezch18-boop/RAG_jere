@@ -464,7 +464,13 @@ def load_agentic_pipeline(
     client = chromadb.PersistentClient(path=bl.CHROMA_PATH)
     collection = client.get_collection(name=col_name)
 
-    reranker = bl.CrossEncoderReranker() if use_reranker else None
+    # RAMA agentic-v3-modelos-nuevos: Qwen3-Reranker-0.6B (ver config.py)
+    # devuelve logits crudos sin acotar por defecto — necesita Sigmoid
+    # explícito para quedar en la misma escala 0-1 que asumen
+    # AGENTIC_SCORE_HIGH/LOW (confirmado: salía 7.375 sin esto). Si se
+    # vuelve a BAAI/bge-reranker-v2-m3, quitar esto (ya da ~0-1 sin ayuda).
+    import torch as _torch
+    reranker = bl.CrossEncoderReranker(activation_fn=_torch.nn.Sigmoid()) if use_reranker else None
     # AgenticHyDERetriever, no bl.HyDERetriever: misma lógica de recuperación,
     # pero con la hipótesis corregida para no alucinar diagnósticos médicos
     # (ver src/rag/agentic/hyde.py). No se tocó la línea base.

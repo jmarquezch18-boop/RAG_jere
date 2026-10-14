@@ -214,14 +214,27 @@ class CrossEncoderReranker:
     importa pero no se usa (p.ej. tests de estructura).
     """
 
-    def __init__(self, model_name: str = RERANK_MODEL):
+    def __init__(self, model_name: str = RERANK_MODEL, activation_fn=None):
         self.model_name = model_name
+        # RAMA agentic-v3-modelos-nuevos: Qwen3-Reranker-0.6B devuelve logits
+        # crudos sin acotar por defecto (confirmado: 7.375 en una prueba real),
+        # a diferencia de BAAI/bge-reranker-v2-m3 que ya da algo ~0-1 — mismo
+        # bug de escala que ya se había encontrado y corregido una vez con los
+        # umbrales CRAG. `None` preserva el comportamiento exacto de siempre
+        # (no pasarle nada a `.predict()`); solo se pasa Sigmoid explícito
+        # para el reranker nuevo, en el loader de esta rama.
+        self.activation_fn = activation_fn
         self._model = None  # se carga al primer uso
 
     def _ensure_loaded(self):
         if self._model is None:
             from sentence_transformers import CrossEncoder
             self._model = CrossEncoder(self.model_name, max_length=512)
+
+    def _predict(self, pairs):
+        if self.activation_fn is not None:
+            return self._model.predict(pairs, activation_fn=self.activation_fn)
+        return self._model.predict(pairs)
 
     def rerank(self, query: str, chunks: list[str], top_k: int) -> list[str]:
         """Reordena `chunks` por relevancia a `query` y devuelve los `top_k` mejores."""
@@ -231,7 +244,7 @@ class CrossEncoderReranker:
             return chunks
         self._ensure_loaded()
         pairs  = [(query, c) for c in chunks]
-        scores = self._model.predict(pairs)
+        scores = self._predict(pairs)
         # Orden descendente por score, desempate estable por posición original.
         ranked = sorted(
             zip(scores, range(len(chunks)), chunks),
@@ -251,7 +264,7 @@ class CrossEncoderReranker:
             return []
         self._ensure_loaded()
         pairs = [(query, c) for c in chunks]
-        return [float(s) for s in self._model.predict(pairs)]
+        return [float(s) for s in self._predict(pairs)]
 
 
 # ── HyDE Retriever ─────────────────────────────────────────────────────────────
@@ -1166,6 +1179,11 @@ def _make_lm(model: str, max_tokens: int = _cfg.GEN_MAX_TOKENS) -> dspy.LM:
         max_tokens=max_tokens,
         cache=False,
         timeout=_cfg.LLM_TIMEOUT_S,
+        # RAMA agentic-v3-modelos-nuevos: qwen3.5:4b es un modelo "pensante"
+        # — sin esto, gasta todo max_tokens en el razonamiento interno y
+        # nunca llega a escribir la respuesta (sale vacía). Probado que no
+        # rompe modelos no-pensantes como gemma3:4b (lo ignoran).
+        think=False,
     )
 
 
