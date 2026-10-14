@@ -43,10 +43,20 @@ ROOT = Path(__file__).resolve().parents[1]
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Modelos ────────────────────────────────────────────────────────────────────
-LLM_MODEL: str = "gemma3:4b"                 # generación de la respuesta final
+# RAMA agentic-v3-modelos-nuevos (2026-10-14): mismo tamaño que antes, pero
+# generaciones más nuevas con mejor benchmark publicado — no modelos más
+# grandes. Gemma3:4b -> Qwen3.5:4b (multimodal, tools, thinking, lanzado
+# después que Gemma 3) y BAAI/bge-reranker-v2-m3 -> Qwen3-Reranker-0.6B
+# (líder actual en nDCG@10 sobre BEIR, mismo tamaño aproximado, mismo
+# contrato de CrossEncoder de sentence-transformers — no necesita cambios
+# de código en CrossEncoderReranker). Afecta a baseline Y agentic por
+# igual en esta rama (son la misma constante) — a propósito, ya que esta
+# rama no busca mantener la comparación justa con baseline, busca ver qué
+# tan bueno puede llegar a ser el pipeline con mejores piezas.
+LLM_MODEL: str = "qwen3.5:4b"                 # generación de la respuesta final
 HYDE_MODEL: str = "llama3.2:latest"          # hipótesis HyDE (3B, solo velocidad)
 EMBED_MODEL: str = "mxbai-embed-large:latest"  # embeddings de ingesta y retrieval
-RERANK_MODEL: str = "BAAI/bge-reranker-v2-m3"  # cross-encoder local (568M)
+RERANK_MODEL: str = "Qwen/Qwen3-Reranker-0.6B"  # cross-encoder local (0.6B)
 
 # Juez RAGAS (evaluación) ────────────────────────────────────────────────────
 # Cambiado de qwen2.5:14b a qwen3:14b el 2026-09-24 (decisión de Juan) — ver
