@@ -7,7 +7,20 @@ Fuentes:      carpeta db_externos/ (1 PDFs)
 
   - Salud1: 78 preguntas (43 easy, 35 medium)
 
-Total: 78 preguntas (43 easy, 35 medium)
+Total original: 78 preguntas (43 easy, 35 medium)
+Curado 2026-10-15 (Juan): se podaron 10 duplicados casi exactos
+(Q25, Q37, Q28, Q55, Q40, Q31, Q41, Q53, Q65, Q74) y se agregaron 2 preguntas
+nuevas de contenido de Yency (Q79 póliza opción 4, Q80 Positivamente pasos)
+-> 70 preguntas (36 easy, 34 medium).
+Otros cambios 2026-10-15: 7 correos corregidos (backslash / sin separador),
+URL partida unida, ubicación -> Fase 2 piso 3 of. 531, Q62 reescrito (era
+circular), Q2/Q68 reformulados (incoherencia pregunta<->respuesta), Q13
+reescrito (accidente fuera del campus -> póliza #533).
+Recalibrado `hops`/`chunks_needed` a 1/1 en las 32 que estaban infladas a 2/2:
+tras revisión, TODAS las preguntas de v5 se responden con un solo chunk. El
+análisis multi-hop real lo aporta v2 (preguntas de 2-3 chunks hechas a mano).
+PENDIENTE VALIDAR CON YENCY (buscar "VALIDAR con Yency" en este archivo): Q13, Q79, Q80.
+Las Q79/Q80 solo son evaluables tras re-ingestar Salud1_fuente.md.
 
 Principios de diseño (heredados de test_dataset_v2.py):
   - VOCABULARIO INDIRECTO: preguntas con lenguaje de estudiante real,
@@ -39,17 +52,21 @@ TEST_DATASET = [
     },
 
     # ── Q2: [MEDIUM] Inferencia/escenario — fuente: Salud1 ──
+    # REFORMULADO 2026-10-15: antes preguntaba "¿qué programa?" y respondía
+    # con el nombre interno del programa (inútil para un estudiante). Ahora
+    # es accionable. (Decisión de Juan; se asume solape con Q4/Q5.)
     {
         "question": (
-            "Si estoy en el campus y necesito ayuda para una emergencia, "
-            "¿qué programa puedo utilizar?"
+            "Si estoy en el campus y se presenta una emergencia médica, "
+            "¿qué debo hacer?"
         ),
         "ground_truth": (
-            "Puedes usar el programa de apoyo a la atención primaria y de "
-            "emergencias que se encarga de recibir personas con necesidad "
-            "de atención prioritaria."
+            "Debes notificar inmediatamente al personal de vigilancia, "
+            "quien activará la Brigada de Emergencias y al Área de Salud. "
+            "El servicio de Área Protegida se activa a través del número "
+            "320 524 11 08 y está disponible 24 horas, 7 días de la semana."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -89,7 +106,7 @@ TEST_DATASET = [
             "campus para que activen la Brigada de Emergencias y el Área "
             "de Salud."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -104,7 +121,7 @@ TEST_DATASET = [
             "llegue la ambulancia o un representante de la Brigada de "
             "Emergencias, incluso durante fines de semana o noche."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -133,7 +150,7 @@ TEST_DATASET = [
             "como visitantes internacionales en movilidad académica "
             "estudiantil."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -183,7 +200,7 @@ TEST_DATASET = [
             "identidad, y correo electrónico institucional de cada "
             "estudiante."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -208,10 +225,20 @@ TEST_DATASET = [
             "¿Qué pasa si tengo un accidente fuera del campus y necesito "
             "ayuda médica?"
         ),
+        # REESCRITO 2026-10-15: el ground_truth anterior hablaba de
+        # reclamaciones (texto del chunk de accidentes EN EL EXTERIOR),
+        # no resolvía "necesito ayuda médica" por un accidente fuera del
+        # campus en Colombia. Corregido a la póliza de accidentes (#533).
+        # VALIDAR con Yency: ¿es esta la guía oficial correcta? ¿se añade
+        # "acude a tu EPS/urgencias para la atención médica inmediata"?
         "ground_truth": (
-            "Debes informar a la Universidad sobre el accidente, ya que "
-            "ellos son los encargados de presentar las reclamaciones ante "
-            "la aseguradora."
+            "La póliza de seguro de accidentes estudiantiles cubre "
+            "accidentes dentro o fuera de la universidad en todo el "
+            "territorio nacional, 24 horas al día. Para activarla en caso "
+            "de accidente, llama desde tu celular al #533 Opción 5 (Tigo, "
+            "Movistar, ETB o Claro) o a la línea gratuita nacional "
+            "018000111170. Para más información puedes escribir al correo "
+            "salud_delapaz@unal.edu.co."
         ),
         "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "easy",
@@ -228,7 +255,7 @@ TEST_DATASET = [
             "solicitar portabilidad para garantizar acceso a los "
             "servicios básicos de salud en tu nuevo lugar."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -268,7 +295,7 @@ TEST_DATASET = [
             "Solicitarías la emigración temporal porque estás mudándote "
             "por más de 1 mes y menos de 12."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -314,7 +341,7 @@ TEST_DATASET = [
             "de perder tu empleo. Debes reportar esta novedad al día "
             "siguiente de terminar tu vinculación laboral."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -326,7 +353,7 @@ TEST_DATASET = [
         ),
         "ground_truth": (
             "Para cualquier inquietud relacionada con estos temas, puedes "
-            "escribir al correo salud\\delapaz@unal.edu.co. Es importante "
+            "escribir al correo salud_delapaz@unal.edu.co. Es importante "
             "que utilices este medio de comunicación oficial para obtener "
             "la ayuda necesaria."
         ),
@@ -355,7 +382,7 @@ TEST_DATASET = [
             "una institución de salud ni si algún miembro de tu núcleo "
             "familiar está internado."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -368,20 +395,6 @@ TEST_DATASET = [
         "ground_truth": (
             "Debes tener al menos un año completo (360 días) de "
             "cotización en tu EPS actual antes de solicitar el cambio."
-        ),
-        "type": "factual", "hops": 1, "chunks_needed": 1,
-        "source": "Salud1", "difficulty": "easy",
-    },
-
-    # ── Q25: [EASY] Directa — fuente: Salud1 ──
-    {
-        "question": (
-            "¿Cuántos días mínimo tengo que estar afiliado a una EPS para "
-            "poder cambiarla?"
-        ),
-        "ground_truth": (
-            "Debes tener al menos 360 días, es decir, un año completo de "
-            "afiliación en la misma EPS."
         ),
         "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "easy",
@@ -400,7 +413,7 @@ TEST_DATASET = [
             "'Traslado de EPS', eligiendo la nueva EPS e IPS y "
             "confirmando tus datos."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -413,20 +426,8 @@ TEST_DATASET = [
             "web, llamándoles al número gratuito 018000917000, o "
             "visitando una de sus oficinas físicas."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
-    },
-
-    # ── Q28: [EASY] Directa — fuente: Salud1 ──
-    {
-        "question": "¿Cómo puedo hacer una queja si mi EPS no me responde?",
-        "ground_truth": (
-            "Puedes llenar un formulario en la página web "
-            "www.supersalud.gov.co, llamar al número gratuito 018000 913 "
-            "700 o usar el chat en línea disponible las 24 horas."
-        ),
-        "type": "factual", "hops": 1, "chunks_needed": 1,
-        "source": "Salud1", "difficulty": "easy",
     },
 
     # ── Q29: [MEDIUM] Inferencia/escenario — fuente: Salud1 ──
@@ -441,7 +442,7 @@ TEST_DATASET = [
             "Área de Salud evalúa tus factores de riesgo para establecer "
             "tu perfil integral."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -455,20 +456,8 @@ TEST_DATASET = [
             "médicas y acceder a servicios como nutrición, psicología y "
             "odontología."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
-    },
-
-    # ── Q31: [EASY] Directa — fuente: Salud1 ──
-    {
-        "question": "¿Cómo puedo hacer una cita médica en la universidad?",
-        "ground_truth": (
-            "Para solicitar citas médicas, debes ingresar a la plataforma "
-            "SINSU con tu usuario y contraseña del correo institucional "
-            "de la universidad."
-        ),
-        "type": "factual", "hops": 1, "chunks_needed": 1,
-        "source": "Salud1", "difficulty": "easy",
     },
 
     # ── Q32: [MEDIUM] Inferencia/escenario — fuente: Salud1 ──
@@ -483,7 +472,7 @@ TEST_DATASET = [
             "proporcionar tus nombres completos, número de documento de "
             "identidad y sede de destino."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -505,7 +494,7 @@ TEST_DATASET = [
             "¿A quién debo enviar un correo si regreso a la Sede de La "
             "Paz después de una movilidad en otra sede?"
         ),
-        "ground_truth": "Debes enviar el correo al Área de Salud en saluddelapaz@unal.edu.co.",
+        "ground_truth": "Debes enviar el correo al Área de Salud en salud_delapaz@unal.edu.co.",
         "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "easy",
     },
@@ -521,7 +510,7 @@ TEST_DATASET = [
             "que hayas recibido, ya sea por tu EPS, urgencias o un médico "
             "particular."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -540,20 +529,6 @@ TEST_DATASET = [
         "source": "Salud1", "difficulty": "easy",
     },
 
-    # ── Q37: [EASY] Directa — fuente: Salud1 ──
-    {
-        "question": (
-            "¿Cuánto tiempo tengo para entregar una incapacidad médica "
-            "después de que me la dan?"
-        ),
-        "ground_truth": (
-            "Tienes 30 días calendario a partir de cuando te dan la "
-            "incapacidad para presentarla ante el Área de Salud."
-        ),
-        "type": "factual", "hops": 1, "chunks_needed": 1,
-        "source": "Salud1", "difficulty": "easy",
-    },
-
     # ── Q38: [MEDIUM] Inferencia/escenario — fuente: Salud1 ──
     {
         "question": (
@@ -565,7 +540,7 @@ TEST_DATASET = [
             "obtener un concepto médico y los documentos necesarios para "
             "tramitar la excusa médica."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -582,37 +557,7 @@ TEST_DATASET = [
             "y correo electrónico, además de la historia clínica "
             "correspondiente."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
-        "source": "Salud1", "difficulty": "medium",
-    },
-
-    # ── Q40: [EASY] Directa — fuente: Salud1 ──
-    {
-        "question": (
-            "¿Qué hace el Área de Salud cuando la información del "
-            "estudiante no coincide con la verificada?"
-        ),
-        "ground_truth": (
-            "Se reporta el caso al Consejo de Facultad o quien haga sus "
-            "veces en las Sedes de Presencia Nacional para que procedan "
-            "según lo establecido."
-        ),
-        "type": "factual", "hops": 1, "chunks_needed": 1,
-        "source": "Salud1", "difficulty": "easy",
-    },
-
-    # ── Q41: [MEDIUM] Inferencia/escenario — fuente: Salud1 ──
-    {
-        "question": (
-            "Si necesito que mi incapacidad médica se envíe a mis "
-            "docentes, ¿qué datos debo proporcionar?"
-        ),
-        "ground_truth": (
-            "Necesitas dar los nombres y apellidos completos, el nombre "
-            "de las asignaturas y los correos electrónicos "
-            "institucionales de tus docentes."
-        ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -634,7 +579,7 @@ TEST_DATASET = [
     # ── Q43: [EASY] Directa — fuente: Salud1 ──
     {
         "question": "¿A quién tengo que enviar un correo para validar una incapacidad médica?",
-        "ground_truth": "Debes enviar el correo a salud\\delapaz@unal.edu.co.",
+        "ground_truth": "Debes enviar el correo a salud_delapaz@unal.edu.co.",
         "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "easy",
     },
@@ -648,7 +593,7 @@ TEST_DATASET = [
         "ground_truth": (
             "Para obtener más información sobre un trámite de incapacidad "
             "médica, debes comunicarte con el área de salud a través del "
-            "correo salud\\delapaz@unal.edu.co."
+            "correo salud_delapaz@unal.edu.co."
         ),
         "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "easy",
@@ -666,7 +611,7 @@ TEST_DATASET = [
             "soporte médico emitido por tu EPS, urgencias o un médico "
             "particular."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -701,7 +646,7 @@ TEST_DATASET = [
             "documentos y relaciona las asignaturas y docentes afectados "
             "por tu ausencia."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -725,7 +670,7 @@ TEST_DATASET = [
         "question": "¿Dónde puedo enviar mi certificado de defunción si un familiar fallece?",
         "ground_truth": (
             "Debes enviar el certificado de defunción al correo "
-            "electrónico salud\\delapaz@unal.edu.co."
+            "electrónico salud_delapaz@unal.edu.co."
         ),
         "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "easy",
@@ -742,7 +687,7 @@ TEST_DATASET = [
             "reglas establecidas en el Artículo 5 del Acuerdo 019 de "
             "2010."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -758,7 +703,7 @@ TEST_DATASET = [
             "de las asignaturas, los nombres y apellidos completos de tus "
             "docentes, así como sus correos electrónicos institucionales."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -777,20 +722,6 @@ TEST_DATASET = [
         "source": "Salud1", "difficulty": "easy",
     },
 
-    # ── Q53: [EASY] Directa — fuente: Salud1 ──
-    {
-        "question": (
-            "¿A quién debo contactar si necesito más información sobre un "
-            "trámite de incapacidad médica?"
-        ),
-        "ground_truth": (
-            "Debes comunicarte con el área de salud a través del correo "
-            "electrónico salud\\delapaz@unal.edu.co."
-        ),
-        "type": "factual", "hops": 1, "chunks_needed": 1,
-        "source": "Salud1", "difficulty": "easy",
-    },
-
     # ── Q54: [MEDIUM] Inferencia/escenario — fuente: Salud1 ──
     {
         "question": (
@@ -802,22 +733,8 @@ TEST_DATASET = [
             "https://calendar.app.google/CLkdvTt7dRxULHN1A para programar "
             "tu cita."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
-    },
-
-    # ── Q55: [EASY] Directa — fuente: Salud1 ──
-    {
-        "question": (
-            "¿Dónde puedo encontrar información sobre la agenda para "
-            "asesorías en salud?"
-        ),
-        "ground_truth": (
-            "Puedes encontrar la agenda para las asesorías en salud en "
-            "este enlace: https://calendar.app.google/CLkdvTt7dRxULHN1A"
-        ),
-        "type": "factual", "hops": 1, "chunks_needed": 1,
-        "source": "Salud1", "difficulty": "easy",
     },
 
     # ── Q56: [MEDIUM] Inferencia/escenario — fuente: Salud1 ──
@@ -830,7 +747,7 @@ TEST_DATASET = [
             "para valoraciones más efectivas de lunes a viernes en "
             "horarios de oficina."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -840,11 +757,11 @@ TEST_DATASET = [
         "ground_truth": (
             "Desde el campus, puedes solicitar una orientación "
             "psicológica llenando este formulario: "
-            "https://docs.google.com/forms/d/1TFQqXsQ9LO- "
+            "https://docs.google.com/forms/d/1TFQqXsQ9LO-"
             "ZjlVthcbJ6O8HrFAYgnU6gqtkVfpbx5I/edit o enviando un correo "
             "institucional al Área de Acompañamiento Integral."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -852,7 +769,7 @@ TEST_DATASET = [
     {
         "question": "¿Dónde puedo ir si me siento mal en el campus?",
         "ground_truth": (
-            "Puedes ir a la oficina 201-202 del bloque 20 de lunes a "
+            "Puedes ir a Fase 2, piso 3, oficina 531 de lunes a "
             "jueves de 8 a 12 m. para consultar con un profesional de "
             "medicina general."
         ),
@@ -867,7 +784,7 @@ TEST_DATASET = [
             "Debes llamar al número 533 y seleccionar la opción 5 para "
             "continuar con el trámite de póliza estudiantil."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -879,11 +796,11 @@ TEST_DATASET = [
         ),
         "ground_truth": (
             "Puedes enviar un correo a "
-            "acompanamiento\\delapaz@unal.edu.co o acercarte "
+            "acompanamiento_delapaz@unal.edu.co o acercarte "
             "personalmente a las oficinas de Bienestar Universitario en "
-            "el bloque 20, salón 201-202."
+            "Fase 2, piso 3, oficina 531."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -903,22 +820,31 @@ TEST_DATASET = [
             "Aléjate del lugar, limpia la zona afectada y aplica frío para "
             "reducir la inflamación. Si presentas síntomas como dificultad "
             "para respirar o hinchazón excesiva, busca ayuda inmediata y "
-            "dirígete al bloque 20 para recibir atención."
+            "dirígete a Fase 2, piso 3, oficina 531 para recibir atención."
         ),
         "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "easy",
     },
 
     # ── Q62: [EASY] Directa — fuente: Salud1 ──
+    # REESCRITO 2026-10-15: el ground_truth anterior era circular ("sigue el
+    # procedimiento descrito en la guía de trámites"), no respondía nada
+    # verificable. Se reemplaza por los pasos reales, fundamentados en el
+    # chunk de convalidación del KB. REVISAR con Yency (Pista A).
     {
         "question": (
             "¿Cómo puedo obtener una excusa médica si no pude asistir a "
             "clase por ir al médico?"
         ),
         "ground_truth": (
-            "Para convalidar una excusa médica, debes seguir el "
-            "procedimiento descrito en la guía de trámites para excusas o "
-            "incapacidades médicas."
+            "El Área de Salud no expide excusas médicas: solo las convalida. "
+            "Primero debes haber asistido a tu EPS, urgencias o médico "
+            "particular y contar con el soporte médico de esa atención. Luego "
+            "envía ese soporte desde tu correo institucional al correo "
+            "salud_delapaz@unal.edu.co, dentro de los 30 días calendario "
+            "siguientes a la fecha de expedición del documento. El Área de "
+            "Salud verifica los criterios y realiza la convalidación en un "
+            "plazo máximo de 5 días hábiles."
         ),
         "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "easy",
@@ -931,12 +857,12 @@ TEST_DATASET = [
             "el campus, ¿qué puedo hacer?"
         ),
         "ground_truth": (
-            "Puedes acompañar a tu amigo al bloque 201 para que reciba "
+            "Puedes acompañar a tu amigo a Fase 2, piso 3, oficina 531 para que reciba "
             "apoyo de las psicólogas o profesionales del área de salud "
             "disponibles. También puedes activar la brigada de emergencia "
             "con la ayuda de personal de vigilancia."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -945,21 +871,8 @@ TEST_DATASET = [
         "question": "¿Qué debo hacer si un amigo se siente mal en el campus?",
         "ground_truth": (
             "Si tu amigo está consciente y puede caminar, dile que vaya "
-            "al bloque 20. Si no puede moverse, llama a la brigada de "
+            "a Fase 2, piso 3, oficina 531. Si no puede moverse, llama a la brigada de "
             "emergencia."
-        ),
-        "type": "factual", "hops": 1, "chunks_needed": 1,
-        "source": "Salud1", "difficulty": "easy",
-    },
-
-    # ── Q65: [EASY] Directa — fuente: Salud1 ──
-    {
-        "question": "¿Qué hago si me pica una abeja mientras estoy en el campus?",
-        "ground_truth": (
-            "Debes alejarte del lugar donde te picó la abeja, limpiar la "
-            "zona afectada y aplicar frío para reducir la inflamación. Si "
-            "tienes dificultad para respirar o mucha hinchazón, busca "
-            "ayuda inmediata en el bloque 20."
         ),
         "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "easy",
@@ -979,7 +892,7 @@ TEST_DATASET = [
             "médica que te dieron. Esperarás las decisiones del Comité "
             "Académico Asesor y del Consejo de Escuelas."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -1000,17 +913,19 @@ TEST_DATASET = [
 
     # ── Q68: [MEDIUM] Inferencia/escenario — fuente: Salud1 ──
     {
+        # REFORMULADO 2026-10-15: antes el disparador "me siento mal" no
+        # casaba con la respuesta (docente tutor). Reenfocado a asesoría
+        # académica cuando la salud afecta los estudios. (Decisión de Juan.)
         "question": (
-            "Si estoy en el campus y me siento mal, ¿a quién puedo "
-            "contactar para asesorarme sobre cómo hacerme cargo de mi "
-            "salud y mis estudios?"
+            "¿A quién puedo contactar para que me asesore con mis trámites "
+            "académicos cuando mi situación de salud afecta mis estudios?"
         ),
         "ground_truth": (
             "Puedes buscar a tu docente tutor en la sección 'Mis tutores' "
             "del portal académico. Allí encontrarás su nombre y correo "
             "electrónico para pedirle orientación."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -1027,7 +942,7 @@ TEST_DATASET = [
             "ya que los tiempos en los cuales estos comités pueden "
             "sesionar varían mes a mes."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -1073,7 +988,7 @@ TEST_DATASET = [
             "para el siguiente período académico. Mantendrás la calidad "
             "de estudiante durante ese tiempo."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 
@@ -1089,22 +1004,6 @@ TEST_DATASET = [
         ),
         "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "easy",
-    },
-
-    # ── Q74: [MEDIUM] Inferencia/escenario — fuente: Salud1 ──
-    {
-        "question": (
-            "¿Qué sucede si un estudiante necesita cancelar el período "
-            "académico por razones de salud?"
-        ),
-        "ground_truth": (
-            "Para cancelar el período académico debido a problemas de "
-            "salud, los estudiantes deben seguir las normativas "
-            "establecidas en acuerdos y resoluciones específicas del CSU "
-            "y la Rectoría."
-        ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
-        "source": "Salud1", "difficulty": "medium",
     },
 
     # ── Q75: [EASY] Directa — fuente: Salud1 ──
@@ -1163,7 +1062,47 @@ TEST_DATASET = [
             "igualdad de oportunidades para superar desventajas por "
             "razones de discapacidad."
         ),
-        "type": "scenario", "hops": 2, "chunks_needed": 2,
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
+        "source": "Salud1", "difficulty": "medium",
+    },
+
+    # ── Q79: [NUEVO 2026-10-15 · contenido de Yency] Póliza - opción salud mental ──
+    # VALIDAR con Yency: confirmar que #533 Opción 4 es la vía de salud mental
+    # de la póliza. Solo evaluable tras re-ingestar Salud1_fuente.md.
+    {
+        "question": (
+            "Tengo la póliza estudiantil y estoy pasando por un momento "
+            "difícil emocionalmente, ¿la póliza tiene alguna opción para "
+            "salud mental?"
+        ),
+        "ground_truth": (
+            "Sí. Además de la cobertura de accidentes, la póliza cuenta con "
+            "una opción de apoyo en salud mental: llama desde tu celular al "
+            "#533 y selecciona la Opción 4. Como alternativa gratuita en el "
+            "territorio también está la Línea Vital al 310 566 82 34."
+        ),
+        "type": "scenario", "hops": 1, "chunks_needed": 1,
+        "source": "Salud1", "difficulty": "medium",
+    },
+
+    # ── Q80: [NUEVO 2026-10-15 · contenido de Yency] Positivamente a tu Lado - pasos ──
+    # VALIDAR con Yency: pasos tomados de las capturas. Solo evaluable tras
+    # re-ingestar Salud1_fuente.md.
+    {
+        "question": (
+            "¿Cómo ingreso a Positivamente a tu Lado para recibir "
+            "orientación psicológica?"
+        ),
+        "ground_truth": (
+            "Ingresa a positivamente.positiva.gov.co y selecciona el tipo "
+            "de usuario 'Generación Positiva'. Escribe tu número de "
+            "documento de identidad y, como clave, los primeros 6 dígitos "
+            "de tu documento. Luego selecciona el módulo 'Orientación y "
+            "Acompañamiento Psicológico', activa los permisos de cámara, "
+            "micrófono y audio, haz clic en 'Ir a mi consulta', acepta el "
+            "consentimiento informado y espera tu turno en la fila virtual."
+        ),
+        "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
     },
 ]
