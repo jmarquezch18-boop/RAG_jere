@@ -1,6 +1,6 @@
 # Pendientes del TDG
 
-_Actualizado: 2026-10-14 (semana 8 de 16 del cronograma). Fuente de las actividades:
+_Actualizado: 2026-10-19 (semana 8–9 de 16 del cronograma). Fuente de las actividades:
 `docs/0_plan/plan_trabajo_grado.md`. Estado detallado: `docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`
 y `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md`.
 Al terminar algo, tachar aquí (`~~así~~`) o moverlo a "Hecho" y subirlo a git._
@@ -19,10 +19,18 @@ completo corre sin errores (baseline y agentic, ver abajo).
 - [ ] **1.2 — BLOQUEADO EN YENCY.** `docs/A_arquitecturas_rag/Validacion_Ground_Truth_Actividad_1.2.docx`
   (93 preguntas) ya se le envió; falta que lo devuelva corregido/firmado. Al llegar: pasar
   sus correcciones a `evaluation/datasets/test_dataset_v2.py` y `v5.py`, y re-correr si cambió algo.
-- [ ] **1.3 — BLOQUEADO EN YENCY, a propósito.** El piloto de satisfacción se diseñará y
-  correrá junto con la comparación de ambas arquitecturas (un solo piloto, no uno por
-  arquitectura) — decisión explícita, no un olvido. Falta: definir con ella cuántos
-  estudiantes, qué tareas fijas, y la encuesta corta (CSAT o UMUX-lite, ~5 ítems).
+- [ ] **1.3 — Piloto de satisfacción. PROTOCOLO + ENCUESTA YA REDACTADOS (2026-10-19):**
+  `docs/A_arquitecturas_rag/1.3_protocolo_piloto_satisfaccion.md` (diseño intra-sujeto ciego y
+  contrabalanceado, encuesta UMUX-Lite+CSAT+confianza, 6 tareas fijas, ética/Ley 1581, análisis).
+  Es un solo piloto que compara ambas arquitecturas (no uno por arquitectura). **Falta para
+  correrlo:**
+  - [ ] **Coordinar con Yency el reclutamiento** de 10–12 estudiantes y la(s) fecha(s) — es el
+    mayor riesgo de calendario (lead time humano). **Avisarle cuanto antes.**
+  - [ ] **Montar el arnés técnico A/B**: interfaz Streamlit que sirva baseline y agentic como
+    "Sistema A/B" ciego, con registro de respuestas por participante. (tarea de código corta;
+    Claude puede ayudar a montarlo)
+  - [ ] Redactar el **consentimiento informado** (documento aparte, fuera del repo público).
+  - [ ] Confirmar las decisiones abiertas del §10 del protocolo (N, fechas, presentación A/B).
 - [ ] Informe de seguimiento 1 (fecha plan: 2026-10-02) — **la fecha ya pasó.** Hay un
   `docs/informe_final/Informe_Avance_2026-10-06.docx` listo para entregar; falta que el
   usuario lo entregue/comunique formalmente al director (acción humana, no de este repo).
@@ -126,6 +134,9 @@ prototipo, no cambia título/objetivos/alcance).
   documentan los tres como opciones evaluadas (más fiel al plan original).
 
 **Para 3.1 (requisitos y normativa → `docs/B_mensajeria/requisitos_y_normativa.md`):**
+**BORRADOR YA REDACTADO (2026-10-19):** requisitos por canal (WhatsApp/Telegram/Google Chat),
+normativa (Ley 1581, dato de salud = sensible, transferencia internacional, habeas data) y
+recomendación que justifica el pivote a Google Chat. Falta verificar/cerrar los ítems de abajo.
 - [ ] Requisitos de la API de WhatsApp: cuenta/app de Meta for Developers, número de pruebas, verificación, plantillas, ventana de 24 h, límites. (Verificar contra la documentación oficial vigente.)
 - [ ] Normativa: Ley 1581 de 2012 y política de tratamiento de datos de la UNAL; datos de salud como dato sensible; consentimiento; qué se guarda y qué no; tratamiento por terceros (Meta). Consultar con Yency / Dirección de Bienestar.
 - [ ] Quién sería el titular del número y quién autoriza el canal institucionalmente.
