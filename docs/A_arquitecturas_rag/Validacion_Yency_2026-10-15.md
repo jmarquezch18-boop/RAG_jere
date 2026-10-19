@@ -107,4 +107,25 @@ para presentar; 5 días hábiles para convalidar; requisitos a–g) se conservó
 
 ---
 
+## Parte 4 — Respuestas aplicadas (registro interno, 2026-10-18)
+
+Resumen de lo que respondió Yency y lo que se hizo con cada punto.
+
+| Punto | Respuesta de Yency | Qué se aplicó |
+|---|---|---|
+| 1.1 Ubicación | Atención en salud en Fase 2, Bloque 3, piso 3. Primera Escucha es del Área de Acompañamiento Integral (no de Salud), en el salón de Bienestar; preguntar por la profesional a cargo. | Ubicación corregida a Fase 2, Bloque 3, piso 3 en el KB y 10 respuestas de evaluación. Primera Escucha reclasificada como Acompañamiento Integral. **El nombre de la profesional NO se incluyó** (repo público). |
+| 1.2 Póliza Opción 4 (salud mental) | OK | Sin cambios (ya estaba). |
+| 1.3 Positivamente a tu Lado | OK | Sin cambios. |
+| 1.4 Área Protegida | OK + "solo funciona dentro del campus" | Agregada la nota de que solo aplica dentro del campus. |
+| Línea Vital | No la marcó | Se dejó como estaba (ya coincidía con su feedback previo: servicio del territorio). |
+| 2.1 Q13 (accidente fuera) | Escribió "Opción 4"; y: si es vital, ir a urgencias primero y luego reportar a la póliza. | Agregado el condicional de urgencias. **Se mantuvo Opción 5** para accidentes: el "Opción 4" contradecía el afiche original y su propia confirmación de que Opción 4 = salud mental (tratado como lapsus). |
+| 2.2 Q79 (opción 4) | OK | Sin cambios. |
+| 2.3 Q80 (Positivamente) | OK | Sin cambios. |
+| 3.1 Unir Excusa+Incapacidad | No la marcó | Se mantuvo la unión (no objetó; no se perdió contenido). |
+
+**Pendiente real:** nada bloqueante. Si se quiere, re-confirmar con Yency solo dos cosas:
+el número de opción de la póliza de accidentes (5 vs 4) y la unión Excusa+Incapacidad.
+
+---
+
 _Al recibir tus respuestas, aplicamos las correcciones y actualizamos el chatbot._

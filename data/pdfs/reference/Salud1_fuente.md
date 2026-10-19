@@ -15,7 +15,9 @@ VALIDACIÓN DE YENCY 2026-10-18 (actividad 1.2) aplicada:
   - Primera Escucha es del Área de Acompañamiento Integral, no de Salud (corregido).
   - Área Protegida solo funciona dentro del campus (agregado).
   - Accidentes se mantienen en #533 Opción 5 (el "Opción 4" de Yency fue un lapsus).
-PENDIENTE: que Yency confirme la consolidación Excusa+Incapacidad (no la marcó).
+  - Consolidación Excusa+Incapacidad: Yency no la marcó; decisión de Juan 2026-10-18 = se
+    mantiene unida (no objetó y no se perdió contenido).
+  - Línea Vital: Yency no la marcó; se deja como está (ya coincidía con su feedback previo).
 Cada encabezado (##) abre una sección = un chunk base en la ingesta.
 -->
 
