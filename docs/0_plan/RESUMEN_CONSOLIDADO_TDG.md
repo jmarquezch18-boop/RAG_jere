@@ -1,6 +1,6 @@
 # Resumen consolidado del TDG
 
-_Generado el 2026-09-28 a partir de varias sesiones de Claude Code que trabajaron en distintas partes del proyecto (arquitectura, RAG, entorno/paquetes, accesos). Este archivo se puede seguir actualizando a medida que lleguen más resúmenes o avances._
+2026-09-28 
 
 ## Estado general
 

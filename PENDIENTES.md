@@ -16,9 +16,20 @@ completo corre sin errores (baseline y agentic, ver abajo).
 - [x] Métricas de referencia de la línea base (fidelidad, relevancia, precisión/recall de
   contexto, latencia total y por paso) — corridas 3x sobre v2 y v5, sin errores, con
   validación cruzada de un segundo juez independiente. Ver `docs/bitacoras/LIMPIEZA_DE_JUAN.md` §9.
-- [ ] **1.2 — BLOQUEADO EN YENCY.** `docs/A_arquitecturas_rag/Validacion_Ground_Truth_Actividad_1.2.docx`
-  (93 preguntas) ya se le envió; falta que lo devuelva corregido/firmado. Al llegar: pasar
-  sus correcciones a `evaluation/datasets/test_dataset_v2.py` y `v5.py`, y re-correr si cambió algo.
+- [x] **1.2 — Validación de Yency respondida y aplicada (2026-10-18/19).** Ver
+  `docs/A_arquitecturas_rag/Validacion_Yency_2026-10-15.md` y
+  `BRIEFING_actualizacion_contenido_y_modelos.md` para el detalle de qué cambió: ubicación
+  (Fase 2, Bloque 3, piso 3), Línea Vital aclarada como servicio del territorio (no de la
+  Sede), Primera Escucha = Área de Acompañamiento Integral, Área Protegida solo dentro del
+  campus, Positivamente a tu Lado, póliza #533 Opción 4 (salud mental) además de Opción 5
+  (accidentes). Aplicado a `data/pdfs/reference/Salud1_fuente.md` (reemplaza al PDF) y a
+  `evaluation/datasets/test_dataset_v2.py`/`v5.py`. **Re-ingestado y verificado (2026-10-19)**
+  — `src/config.py::PDF_PATH` ya apunta al `.md` nuevo, colección Chroma reconstruida (54
+  chunks), confirmado que las correcciones quedaron en el texto recuperable. Falta solo que
+  Yency confirme la consolidación Excusa+Incapacidad (no la marcó en su revisión).
+  **Pendiente real: re-correr baseline + agentic sobre el KB nuevo** — los números de la
+  Corrida 3 (`2.3_comparacion_resultados.md`) midieron contra el KB viejo, ya no son
+  comparables y hay que reemplazarlos, no compararlos.
 - [ ] **1.3 — Piloto de satisfacción. PROTOCOLO + ENCUESTA YA REDACTADOS (2026-10-19):**
   `docs/A_arquitecturas_rag/1.3_protocolo_piloto_satisfaccion.md` (diseño intra-sujeto ciego y
   contrabalanceado, encuesta UMUX-Lite+CSAT+confianza, 6 tareas fijas, ética/Ley 1581, análisis).
@@ -164,3 +175,12 @@ recomendación que justifica el pivote a Google Chat. Falta verificar/cerrar los
 
 - `config/.claude/settings.json` ya no se versiona (tenía rutas y una IP de otra máquina). Está en `.gitignore`.
 - El repo es público: no subir PDFs con cédula/teléfono/firmas ni datos reales de estudiantes (piloto, chats).
+- Ollama se reinstaló en esta máquina el 2026-10-15/16 (quedan archivos `unins000.*` en `D:\Ollama\`).
+  Tras eso, el servidor dejó de ver los modelos ya descargados (`{"models":[]}` aunque
+  `D:\Ollama\models` seguía con ~32 GB de datos) — se arregló reiniciando el proceso
+  (`ollama.exe serve`), no hizo falta re-descargar nada. Si vuelve a pasar tras una
+  reinstalación/actualización, probar eso primero antes de asumir que los modelos se perdieron.
+- ChromaDB no borra del disco las carpetas de colecciones viejas al reconstruir la colección
+  (`delete_collection()` + `create_collection()` en `ingest.py`) — quedan huérfanas (identificadas
+  por UUID del *segmento*, no de la colección — ver tabla `segments` en `chroma.sqlite3` para saber
+  cuál es la viva). Tras cada re-ingesta completa, vale la pena limpiar las que sobren.
