@@ -13,14 +13,17 @@ Curado 2026-10-15 (Juan): se podaron 10 duplicados casi exactos
 nuevas de contenido de Yency (Q79 póliza opción 4, Q80 Positivamente pasos)
 -> 70 preguntas (36 easy, 34 medium).
 Otros cambios 2026-10-15: 7 correos corregidos (backslash / sin separador),
-URL partida unida, ubicación -> Fase 2 piso 3 of. 531, Q62 reescrito (era
+URL partida unida, ubicación -> Fase 2, Bloque 3, piso 3, Q62 reescrito (era
 circular), Q2/Q68 reformulados (incoherencia pregunta<->respuesta), Q13
 reescrito (accidente fuera del campus -> póliza #533).
 Recalibrado `hops`/`chunks_needed` a 1/1 en las 32 que estaban infladas a 2/2:
 tras revisión, TODAS las preguntas de v5 se responden con un solo chunk. El
 análisis multi-hop real lo aporta v2 (preguntas de 2-3 chunks hechas a mano).
-PENDIENTE VALIDAR CON YENCY (buscar "VALIDAR con Yency" en este archivo): Q13, Q79, Q80.
-Las Q79/Q80 solo son evaluables tras re-ingestar Salud1_fuente.md.
+VALIDADO por Yency 2026-10-18: Q79 (Opción 4 salud mental) OK, Q80 (Positivamente) OK,
+Q13 OK con condicional de urgencias + se mantiene Opción 5 para accidentes.
+Correcciones de Yency aplicadas: ubicación de atención en salud = Fase 2, Bloque 3, piso 3;
+Primera Escucha es del Área de Acompañamiento Integral (no de Salud); Área Protegida solo
+dentro del campus. Las Q79/Q80 solo son evaluables tras re-ingestar Salud1_fuente.md.
 
 Principios de diseño (heredados de test_dataset_v2.py):
   - VOCABULARIO INDIRECTO: preguntas con lenguaje de estudiante real,
@@ -225,19 +228,22 @@ TEST_DATASET = [
             "¿Qué pasa si tengo un accidente fuera del campus y necesito "
             "ayuda médica?"
         ),
-        # REESCRITO 2026-10-15: el ground_truth anterior hablaba de
-        # reclamaciones (texto del chunk de accidentes EN EL EXTERIOR),
-        # no resolvía "necesito ayuda médica" por un accidente fuera del
-        # campus en Colombia. Corregido a la póliza de accidentes (#533).
-        # VALIDAR con Yency: ¿es esta la guía oficial correcta? ¿se añade
-        # "acude a tu EPS/urgencias para la atención médica inmediata"?
+        # REESCRITO 2026-10-15 + VALIDADO por Yency 2026-10-18: agregado el
+        # condicional de situación vital (urgencias primero, luego reportar a
+        # la póliza). Yency escribió "Opción 4" en la corrección, pero eso
+        # contradecía el afiche original (accidentes = #533 Opción 5) y su
+        # propia confirmación de que Opción 4 = salud mental; decisión de Juan:
+        # se MANTIENE Opción 5 para accidentes (el "Opción 4" fue un lapsus).
         "ground_truth": (
             "La póliza de seguro de accidentes estudiantiles cubre "
             "accidentes dentro o fuera de la universidad en todo el "
             "territorio nacional, 24 horas al día. Para activarla en caso "
             "de accidente, llama desde tu celular al #533 Opción 5 (Tigo, "
             "Movistar, ETB o Claro) o a la línea gratuita nacional "
-            "018000111170. Para más información puedes escribir al correo "
+            "018000111170. Si la situación es vital y hay riesgo para la "
+            "vida, acude inmediatamente al servicio de urgencias más cercano "
+            "y, tras la atención inicial, reporta el accidente a la póliza. "
+            "Para más información puedes escribir al correo "
             "salud_delapaz@unal.edu.co."
         ),
         "type": "factual", "hops": 1, "chunks_needed": 1,
@@ -769,7 +775,7 @@ TEST_DATASET = [
     {
         "question": "¿Dónde puedo ir si me siento mal en el campus?",
         "ground_truth": (
-            "Puedes ir a Fase 2, piso 3, oficina 531 de lunes a "
+            "Puedes ir a Fase 2, Bloque 3, piso 3 de lunes a "
             "jueves de 8 a 12 m. para consultar con un profesional de "
             "medicina general."
         ),
@@ -798,7 +804,7 @@ TEST_DATASET = [
             "Puedes enviar un correo a "
             "acompanamiento_delapaz@unal.edu.co o acercarte "
             "personalmente a las oficinas de Bienestar Universitario en "
-            "Fase 2, piso 3, oficina 531."
+            "Fase 2, Bloque 3, piso 3."
         ),
         "type": "scenario", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "medium",
@@ -820,7 +826,7 @@ TEST_DATASET = [
             "Aléjate del lugar, limpia la zona afectada y aplica frío para "
             "reducir la inflamación. Si presentas síntomas como dificultad "
             "para respirar o hinchazón excesiva, busca ayuda inmediata y "
-            "dirígete a Fase 2, piso 3, oficina 531 para recibir atención."
+            "dirígete a Fase 2, Bloque 3, piso 3 para recibir atención."
         ),
         "type": "factual", "hops": 1, "chunks_needed": 1,
         "source": "Salud1", "difficulty": "easy",
@@ -857,7 +863,7 @@ TEST_DATASET = [
             "el campus, ¿qué puedo hacer?"
         ),
         "ground_truth": (
-            "Puedes acompañar a tu amigo a Fase 2, piso 3, oficina 531 para que reciba "
+            "Puedes acompañar a tu amigo a Fase 2, Bloque 3, piso 3 para que reciba "
             "apoyo de las psicólogas o profesionales del área de salud "
             "disponibles. También puedes activar la brigada de emergencia "
             "con la ayuda de personal de vigilancia."
@@ -871,7 +877,7 @@ TEST_DATASET = [
         "question": "¿Qué debo hacer si un amigo se siente mal en el campus?",
         "ground_truth": (
             "Si tu amigo está consciente y puede caminar, dile que vaya "
-            "a Fase 2, piso 3, oficina 531. Si no puede moverse, llama a la brigada de "
+            "a Fase 2, Bloque 3, piso 3. Si no puede moverse, llama a la brigada de "
             "emergencia."
         ),
         "type": "factual", "hops": 1, "chunks_needed": 1,
@@ -1067,8 +1073,8 @@ TEST_DATASET = [
     },
 
     # ── Q79: [NUEVO 2026-10-15 · contenido de Yency] Póliza - opción salud mental ──
-    # VALIDAR con Yency: confirmar que #533 Opción 4 es la vía de salud mental
-    # de la póliza. Solo evaluable tras re-ingestar Salud1_fuente.md.
+    # VALIDADO por Yency 2026-10-18 (OK): #533 Opción 4 es la vía de salud mental.
+    # Solo evaluable tras re-ingestar Salud1_fuente.md.
     {
         "question": (
             "Tengo la póliza estudiantil y estoy pasando por un momento "
@@ -1086,8 +1092,7 @@ TEST_DATASET = [
     },
 
     # ── Q80: [NUEVO 2026-10-15 · contenido de Yency] Positivamente a tu Lado - pasos ──
-    # VALIDAR con Yency: pasos tomados de las capturas. Solo evaluable tras
-    # re-ingestar Salud1_fuente.md.
+    # VALIDADO por Yency 2026-10-18 (OK). Solo evaluable tras re-ingestar Salud1_fuente.md.
     {
         "question": (
             "¿Cómo ingreso a Positivamente a tu Lado para recibir "

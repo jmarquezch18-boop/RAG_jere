@@ -138,10 +138,18 @@ Re-correr AMBAS arquitecturas (si no, la comparación queda tramposa). Ver "Hall
 arriba para cuántas evaluaciones. Los GT de ubicación/opción4/Positivamente (Q79/Q80) SOLO dan
 bien con el KB nuevo ya re-ingestado.
 
-### Pendiente 4 — validación de Yency (Pista A)
-Enviarle `docs/A_arquitecturas_rag/Validacion_Yency_2026-10-15.md`. Cuando devuelva correcciones,
-aplicarlas a: Q13, Q79, Q80 (marcados con "VALIDAR con Yency" en v5), el `.md` (consolidación
-Excusa/Incapacidad), y confirmar si TODOS los servicios se movieron a la 531.
+### Pendiente 4 — validación de Yency (Pista A) — RESPONDIDA 2026-10-18, aplicada
+Yency devolvió `docs/A_arquitecturas_rag/Revisa_Validacion_Yency_2026-10-15-yscv.docx`. Aplicado:
+- Ubicación de atención en salud corregida a **Fase 2, Bloque 3, piso 3** (NO era "oficina 531").
+- Primera Escucha = **Área de Acompañamiento Integral** (no de Salud); se da en el salón de
+  Bienestar. (Yency dio el nombre de la profesional, pero NO se puso en el KB por ser repo público.)
+- Área Protegida: nota de que solo funciona **dentro del campus**.
+- Q13 (accidente fuera): agregado condicional de que si es **vital** se va a urgencias primero
+  y luego se reporta a la póliza. Se **mantiene Opción 5** para accidentes (Yency escribió
+  "Opción 4" pero contradecía el afiche y su propia confirmación de que Opción 4 = salud mental).
+- Q79 (Opción 4 salud mental), Q80 (Positivamente), póliza Opción 4, Positivamente, Área
+  Protegida: confirmados OK por Yency.
+- FALTA SOLO: que Yency confirme la consolidación Excusa+Incapacidad (no la marcó).
 
 ### Pendiente 5 — experimento de modelos v3 (aparte, opcional)
 Rama `agentic-v3-modelos-nuevos` (qwen3.5:4b + Qwen3-Reranker-0.6B, sin re-ingestar). Correrlo

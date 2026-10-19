@@ -8,10 +8,14 @@ Generado 2026-10-15 a partir del contenido ya ingestado (62 chunks), con:
   - referencias "descrito arriba" vueltas auto-contenidas (mejor para el reranker)
   - consolidación de secciones casi duplicadas (Excusa + Incapacidad médica)
   - contenido nuevo pedido por Yency (Positivamente a tu Lado paso a paso; póliza #533 Opción 4)
-UBICACIÓN TEMPORAL (actualizada 2026-10-15 por Juan): el Área de Bienestar/Salud está en
-  Fase 2, piso 3, oficina 531 (reemplaza las antiguas oficinas del Bloque 20, 201/202/203).
-PENDIENTE antes de re-ingestar:
-  - [ ] Validación de Yency (actividad 1.2)
+UBICACIÓN (validada por Yency 2026-10-18): la atención en salud está en Fase 2, Bloque 3,
+  piso 3 (reemplaza las antiguas oficinas del Bloque 20, 201/202/203).
+VALIDACIÓN DE YENCY 2026-10-18 (actividad 1.2) aplicada:
+  - Póliza Opción 4 (salud mental), Positivamente, Área Protegida: OK.
+  - Primera Escucha es del Área de Acompañamiento Integral, no de Salud (corregido).
+  - Área Protegida solo funciona dentro del campus (agregado).
+  - Accidentes se mantienen en #533 Opción 5 (el "Opción 4" de Yency fue un lapsus).
+PENDIENTE: que Yency confirme la consolidación Excusa+Incapacidad (no la marcó).
 Cada encabezado (##) abre una sección = un chunk base en la ingesta.
 -->
 
@@ -39,6 +43,8 @@ Este procedimiento inicia con recibir personas con necesidad de atención priori
 En la Sede de La Paz, el Servicio de Área Protegida se presta con el **Hospital El Socorro E.S.E. San Diego**. Presta atención integral de urgencias y emergencias médicas a toda la comunidad universitaria de la Sede de La Paz (estudiantado, cuerpo docente y administrativo, contratistas, proveedores y visitantes) que se encuentre dentro del Campus de la Sede.
 
 **Cómo activarlo:** El servicio de Área Protegida se activa a través del número **320 524 11 08**, activo **24 horas, 7 días de la semana**.
+
+**Importante:** el Área Protegida solo funciona para quienes se encuentren **dentro del campus** de la Sede.
 
 **Qué hacer si estás en el campus y se presenta una urgencia o emergencia:**
 - Notifica inmediatamente al servicio de vigilancia, quien activará la Brigada de Emergencias y al Área de Salud de la Sede. Estos profesionales valorarán la situación y activarán el servicio de Área Protegida.
@@ -237,7 +243,7 @@ Para remitir la convalidación a tus docentes, autorízalo por este medio y remi
 
 ## Activación de rutas por salud
 
-Asesoría en salud por medicina general: martes de 8 a 12 m., Consultorio de Salud, **Fase 2, piso 3, oficina 531** (ubicación temporal del Área de Bienestar/Salud).
+Asesoría en salud por medicina general: martes de 8 a 12 m., Consultorio de Salud, **Fase 2, Bloque 3, piso 3** (ubicación temporal del Área de Bienestar/Salud).
 
 Agenda tu cita para asesorías en salud con medicina general sobre derechos sexuales y reproductivos, hábitos y estilos de vida saludables, articulación con la red de atención del territorio y aseguramiento en salud, en el siguiente enlace: https://calendar.app.google/CLkdvTt7dRxULHN1A
 
@@ -272,13 +278,15 @@ Nota: este servicio es prestado por la Gobernación del Cesar.
 
 ## Primera Escucha
 
+**La Primera Escucha es un servicio del Área de Acompañamiento Integral, no del Área de Salud.** Actualmente se desarrolla de forma temporal en el salón donde funciona Bienestar Universitario; al llegar, pregunta por la profesional de Acompañamiento Integral a cargo.
+
 Es un espacio de orientación y acompañamiento psicosocial que incluye escucha activa, estrategias psicoeducativas y, cuando sea necesario, contención emocional. **No es psicoterapia**: no se realiza historia clínica, diagnóstico, tratamiento, incapacidades ni certificaciones médicas; la atención especializada corresponde a la EPS del estudiante. Se contemplan máximo **cuatro (4) encuentros** por motivo de orientación. Desde la primera escucha se define si se realiza orientación, se programan uno o más encuentros (sin exceder 4), o se remite a otro servicio si es necesario.
 
 **Medios para solicitar orientación psicológica:**
 1. A través del formulario de Google Forms: https://docs.google.com/forms/d/1TFQqXsQ9LO-ZjlVthcbJ6O8HrFAYgnU6gqtkVfpbx5I/edit — se responden las preguntas y se reserva el espacio de primera escucha.
 2. Por los correos institucionales del Área de Acompañamiento Integral (**acompanamiento_delapaz@unal.edu.co**) y del Área de Salud (**salud_delapaz@unal.edu.co**).
 3. Por solicitud directa del estudiante en crisis.
-4. Por remisión de docentes, tutores, administrativos, contratistas o terceras personas, a través de los correos del Área de Acompañamiento Integral y el Área de Salud, o acercándose a las oficinas de Bienestar Universitario (ubicación temporal: **Fase 2, piso 3, oficina 531**).
+4. Por remisión de docentes, tutores, administrativos, contratistas o terceras personas, a través de los correos del Área de Acompañamiento Integral y el Área de Salud, o acercándose a las oficinas de Bienestar Universitario (ubicación temporal: **Fase 2, Bloque 3, piso 3**).
 5. Por remisión de los grupos de estudio autónomo.
 6. Directamente por la persona que requiere la escucha.
 
@@ -286,11 +294,11 @@ Antes de iniciar el proceso se debe obtener el **consentimiento**: a través del
 
 ## Orientación individual — medicina general
 
-Si requieres asesoría en salud por medicina general, puedes acudir a **Fase 2, piso 3, oficina 531** (ubicación temporal del Área de Bienestar/Salud), de lunes a jueves de 8 a 12 m. También puedes programar tu cita para los días martes de 8 a 12 m. en el siguiente enlace: https://calendar.app.google/ZhPUxbjnG8vy6Rn47
+Si requieres asesoría en salud por medicina general, puedes acudir a **Fase 2, Bloque 3, piso 3** (ubicación temporal del Área de Bienestar/Salud), de lunes a jueves de 8 a 12 m. También puedes programar tu cita para los días martes de 8 a 12 m. en el siguiente enlace: https://calendar.app.google/ZhPUxbjnG8vy6Rn47
 
 ## ¿Si estoy en el campus, dónde acudir si me siento enfermo o enferma?
 
-De lunes a jueves de 8 a 12 m., puedes acudir a **Fase 2, piso 3, oficina 531** (ubicación temporal del Área de Bienestar/Salud) y consultar al profesional de medicina general de turno. Si no puedes desplazarte hasta allí, notifica al personal de vigilancia para que active a la Brigada de Emergencias y al Área de Salud.
+De lunes a jueves de 8 a 12 m., puedes acudir a **Fase 2, Bloque 3, piso 3** (ubicación temporal del Área de Bienestar/Salud) y consultar al profesional de medicina general de turno. Si no puedes desplazarte hasta allí, notifica al personal de vigilancia para que active a la Brigada de Emergencias y al Área de Salud.
 
 Si se trata de una urgencia o emergencia, se activa la ruta de **Área Protegida**: el servicio de vigilancia activará la Brigada de Emergencias y al Área de Salud; el servicio de Área Protegida se activa al **320 524 11 08**, disponible 24 horas, 7 días de la semana (ver sección «Área Protegida» para el detalle).
 
@@ -305,7 +313,7 @@ Primero identifica si es una **excusa** (asistir a una cita médica) o una **inc
 ## Crisis de salud mental
 
 Si estás en el campus o conoces a alguien que esté atravesando una crisis de salud mental:
-- **A.** Si estás en el campus, acércate a **Fase 2, piso 3, oficina 531** (ubicación temporal del Área de Bienestar/Salud) y solicita apoyo a las psicólogas de Acompañamiento Integral disponibles, o a la profesional del Área de Salud disponible en la misma oficina.
+- **A.** Si estás en el campus, acércate a **Fase 2, Bloque 3, piso 3** (ubicación temporal del Área de Bienestar/Salud) y solicita apoyo a las psicólogas de Acompañamiento Integral disponibles, o a la profesional del Área de Salud disponible en la misma oficina.
 - **B.** Puedes comunicarte a **Positivamente a tu Lado** (orientación psicológica 24/7; ver sección «Positivamente a tu Lado» para el acceso paso a paso), o a la **Línea Vital 310 566 82 34** (salud mental, 24 horas; ver sección «Línea Vital»).
 - **C.** Puedes activar, con el personal de vigilancia, la Brigada de Emergencias y al Área de Salud para que se dirijan hasta donde se encuentra la persona, realicen el acompañamiento y definan las acciones a seguir (área protegida o póliza estudiantil, según se requiera).
 
@@ -321,11 +329,11 @@ Como apoyo telefónico en salud mental disponible 24/7 también está la **Líne
 
 ## Si algún compañero mío se siente mal, ¿qué debo hacer?
 
-Si está consciente y puede caminar, que se dirija a **Fase 2, piso 3, oficina 531** (ubicación temporal del Área de Bienestar/Salud). Si no, llama a la Brigada de Emergencias y activa, con vigilancia, al Área de Salud.
+Si está consciente y puede caminar, que se dirija a **Fase 2, Bloque 3, piso 3** (ubicación temporal del Área de Bienestar/Salud). Si no, llama a la Brigada de Emergencias y activa, con vigilancia, al Área de Salud.
 
 ## ¿Qué hacer si te pica una avispa o abeja?
 
-Si te pica una abeja o una avispa en el campus, aléjate del lugar, limpia la zona afectada y aplica frío para reducir la inflamación. Si presentas síntomas como dificultad para respirar o hinchazón excesiva, busca ayuda inmediata. Dirígete a **Fase 2, piso 3, oficina 531** (ubicación temporal del Área de Bienestar/Salud) para recibir atención.
+Si te pica una abeja o una avispa en el campus, aléjate del lugar, limpia la zona afectada y aplica frío para reducir la inflamación. Si presentas síntomas como dificultad para respirar o hinchazón excesiva, busca ayuda inmediata. Dirígete a **Fase 2, Bloque 3, piso 3** (ubicación temporal del Área de Bienestar/Salud) para recibir atención.
 
 ## Cancelación de asignaturas/materias por temas de salud
 

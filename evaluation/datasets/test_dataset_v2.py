@@ -135,7 +135,7 @@ TEST_DATASET = [
         "ground_truth": (
             "Los viernes no hay atención de medicina general en el campus; "
             "esta se presta de lunes a jueves de 8 de la mañana a 12 del "
-            "mediodía, en Fase 2, piso 3, oficina 531. Para los viernes "
+            "mediodía, en Fase 2, Bloque 3, piso 3. Para los viernes "
             "debes acudir a los servicios de tu EPS. Si la situación es "
             "de urgencia y estás en el campus, notifica al personal de "
             "vigilancia para que active la Brigada de Emergencias y al "
@@ -169,7 +169,7 @@ TEST_DATASET = [
             "por el formulario de Google Forms, por correo a "
             "acompanamiento_delapaz@unal.edu.co o a salud_delapaz@unal.edu.co, "
             "o acercándote a las oficinas de Bienestar Universitario en el "
-            "Fase 2, piso 3, oficina 531. Antes de iniciar debes firmar un "
+            "Fase 2, Bloque 3, piso 3. Antes de iniciar debes firmar un "
             "consentimiento informado. Como alternativas complementarias, "
             "tienes el Ecosistema Digital Positivamente a tu Lado disponible "
             "24/7 y la Línea Vital al 310 566 82 34, servicio de la "
@@ -198,7 +198,7 @@ TEST_DATASET = [
             "de Área Protegida de la Sede La Paz al 320 524 11 08 y "
             "reportar la situación al Centro Regulador de Urgencias CRUE al "
             "320 565 31 59. Si estás dentro del campus puedes acercarte a "
-            "Fase 2, piso 3, oficina 531 donde están las psicólogas del "
+            "Fase 2, Bloque 3, piso 3 donde están las psicólogas del "
             "Área de Acompañamiento Integral y la profesional del Área de "
             "Salud. Si la persona no puede desplazarse, notifica al "
             "personal de vigilancia para que active la Brigada de "
@@ -277,7 +277,7 @@ TEST_DATASET = [
             "estilos de vida saludables, articulación con red de atención "
             "del territorio y aseguramiento en salud. La asesoría se "
             "presta los martes de 8 a 12 m en el Consultorio de Salud, "
-            "Fase 2, piso 3, oficina 531. Puedes agendar tu cita en el enlace de "
+            "Fase 2, Bloque 3, piso 3. Puedes agendar tu cita en el enlace de "
             "Google Calendar habilitado para esta asesoría."
         ),
         "type": "scenario", "hops": 1, "chunks_needed": 1,
