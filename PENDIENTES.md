@@ -38,6 +38,15 @@ completo corre sin errores (baseline y agentic, ver abajo).
   uso real, el Agentic robusto no (0/252).** No hay un ganador único: es un trade-off real
   entre velocidad+riesgo conocido vs. más lento+sin casos confirmados. Pendiente real:
   decidir con el director cómo presentar este trade-off de tres puntas en el informe final.
+- [x] **Validación cruzada del juez para la Corrida 4 (2026-10-21).** La Corrida 4 usó un
+  solo juez (`qwen3:14b`); se re-calificó una muestra (6 de las 18 corridas, sin re-correr
+  el RAG) con `llama3.1:8b` como segundo juez. Resultado: **sesgo sistemático y consistente
+  por métrica**, no ruido — Context Recall estable (±0.02-0.08, confirma el patrón ya visto
+  en el Objetivo 1), Answer Relevancy la menos confiable (el segundo juez siempre la
+  calificó +0.13 a +0.21 más alto, en las 6 muestras sin excepción), Faithfulness más
+  estricto con el segundo juez en 5/6. Ver `2.3_comparacion_resultados.md` §"Validación
+  cruzada del juez" para el detalle y la recomendación de cómo citar cada métrica en el
+  informe final.
 - [ ] **1.3 — Piloto de satisfacción. PROTOCOLO + ENCUESTA YA REDACTADOS (2026-10-19):**
   `docs/A_arquitecturas_rag/1.3_protocolo_piloto_satisfaccion.md` (diseño intra-sujeto ciego y
   contrabalanceado, encuesta UMUX-Lite+CSAT+confianza, 6 tareas fijas, ética/Ley 1581, análisis).
