@@ -27,9 +27,17 @@ completo corre sin errores (baseline y agentic, ver abajo).
   — `src/config.py::PDF_PATH` ya apunta al `.md` nuevo, colección Chroma reconstruida (54
   chunks), confirmado que las correcciones quedaron en el texto recuperable. Falta solo que
   Yency confirme la consolidación Excusa+Incapacidad (no la marcó en su revisión).
-  **Pendiente real: re-correr baseline + agentic sobre el KB nuevo** — los números de la
-  Corrida 3 (`2.3_comparacion_resultados.md`) midieron contra el KB viejo, ya no son
-  comparables y hay que reemplazarlos, no compararlos.
+  **Re-corrido completo (2026-10-19/20) — Corrida 4, ver `2.3_comparacion_resultados.md`.**
+  18 corridas (3 sistemas × 2 datasets × 3 c/u): línea base, Agentic robusto, y **Agentic
+  anterior** (la variante original A1-rápida, sin la robustez de esta semana, corrida de
+  nuevo sobre el KB ya corregido — rama `agentic-v1-anterior-kb-nuevo`). Dos hallazgos
+  grandes: (1) el Agentic anterior reproduce "casi 2x más rápido, misma calidad o mejor" —
+  la ventaja de velocidad no era un artefacto del KB viejo; (2) se revisó retroactivamente
+  si los tres alucinan datos no fundamentados (el chequeo que solo tiene el Agentic
+  robusto) — **confirmado que línea base (1/219) y Agentic anterior (2/219) sí lo hacen en
+  uso real, el Agentic robusto no (0/252).** No hay un ganador único: es un trade-off real
+  entre velocidad+riesgo conocido vs. más lento+sin casos confirmados. Pendiente real:
+  decidir con el director cómo presentar este trade-off de tres puntas en el informe final.
 - [ ] **1.3 — Piloto de satisfacción. PROTOCOLO + ENCUESTA YA REDACTADOS (2026-10-19):**
   `docs/A_arquitecturas_rag/1.3_protocolo_piloto_satisfaccion.md` (diseño intra-sujeto ciego y
   contrabalanceado, encuesta UMUX-Lite+CSAT+confianza, 6 tareas fijas, ética/Ley 1581, análisis).

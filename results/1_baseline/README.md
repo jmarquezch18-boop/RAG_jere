@@ -22,6 +22,23 @@ El LLM de la **línea base** es `gemma3:4b` (Campo B). El resto son corridas de 
 
 ## Corridas por LLM (promedios; F=faithfulness AR=answer_relevancy CP=context_precision CR=context_recall)
 
+### Corrida 4 — KB corregido por Yency (2026-10-19) — **la vigente**
+
+Ver `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md` §"Corrida 4" para la lectura
+completa (incluye la comparación contra las dos variantes del Agentic RAG y el chequeo de
+alucinación retroactivo). `gemma3:4b`, mismo KB ya reingestado con las correcciones de Yency.
+
+| corrida | n | F | AR | CP | CR | Latencia |
+|---|---|---|---|---|---|---|
+| official 20261019_164855 | 15 | 0.804 | 0.639 | 0.797 | 0.933 | 16.1s |
+| official 20261019_172957 | 15 | 0.777 | 0.628 | 0.854 | 0.920 | 16.3s |
+| official 20261019_180954 | 15 | 0.779 | 0.651 | 0.851 | 0.933 | 16.2s |
+| **v2 media** | 15 | **0.787** | **0.639** | **0.834** | **0.929** | **16.2s** |
+| official 20261019_184925 | 78 | 0.874 | 0.664 | 0.864 | 0.944 | 15.5s |
+| official 20261019_211034 | 78 | 0.901 | 0.674 | 0.884 | 0.961 | 15.7s |
+| official 20261019_233005 | 78 | 0.904 | 0.671 | 0.877 | 0.944 | 15.7s |
+| **v5 media** | 78 | **0.893** | **0.670** | **0.875** | **0.950** | **15.6s** |
+
 ### `gemma2-latest`
 
 | corrida | n | F | AR | CP | CR |

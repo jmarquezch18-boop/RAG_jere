@@ -1,0 +1,15 @@
+# Preguntas descartadas por el filtro dinámico (sin contexto recuperable)
+# test_version=v5  rag_embed=mxbai-embed-large:latest  timestamp=20261019_233005
+
+- ¿Qué es lo primero que se hace en la identificación de factores de riesgo?
+- ¿Cómo termina el procedimiento para disminuir factores de riesgo?
+- ¿Cómo puedo acceder a servicios médicos en otro municipio si cambio mi residencia por razones académicas?
+- ¿Quiénes pueden solicitar la residencia en otro municipio?
+- Si me mudo temporalmente a un nuevo municipio para estudiar durante 6 meses, ¿qué tipo de residencia solicito?
+- ¿Dónde puedo enviar mi certificado de defunción si un familiar fallece?
+- ¿A quién puedo contactar para que me asesore con mis trámites académicos cuando mi situación de salud afecta mis estudios?
+- ¿Qué debo hacer si necesito cancelar mi periodo académico por razones de salud?
+- ¿Cuál es el siguiente paso después de enviar mi solicitud para cancelar el periodo académico?
+- ¿Qué sucede si mi solicitud para cancelar un periodo académico es aceptada?
+- ¿Qué significa Capacidad según lo que se menciona?
+- ¿Qué son diseños inclusivos?
