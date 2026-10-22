@@ -47,6 +47,21 @@ completo corre sin errores (baseline y agentic, ver abajo).
   estricto con el segundo juez en 5/6. Ver `2.3_comparacion_resultados.md` §"Validación
   cruzada del juez" para el detalle y la recomendación de cómo citar cada métrica en el
   informe final.
+- [ ] **Fix de raíz para la fundamentación (2026-10-22), probado en caliente, falta
+  validar con una corrida formal.** Se encontró la causa más probable de por qué el
+  generador "copiaba" datos de los ejemplos de muestra: los 5 ejemplos usan
+  `context=_INSTRUCTIONS` (el mismo texto de instrucciones fijo en los 5) en vez de un
+  fragmento real del documento — el modelo nunca tuvo, en sus propios ejemplos, la señal
+  de "sacá el dato DE este contexto real". Se creó `src/rag/agentic/demos.py` con los
+  mismos 5 ejemplos pero con el contexto real de cada uno (texto copiado del KB ya
+  ingestado) — solo para el Agentic RAG, no se toca la línea base. **A diferencia de los
+  chequeos de seguridad de antes, este fix no agrega ninguna llamada ni verificación en
+  cada pregunta — no cuesta tiempo extra.** Probado a mano con 9 preguntas reales
+  (incluida la que antes fallaba 2 de 3 veces): 9/9 sin necesitar bloquear nada, y con
+  puntajes de confianza más altos y consistentes que antes (0.98-0.99 vs. variaciones
+  grandes). **Pendiente real: correr la comparación formal (como la Corrida 4) para medir
+  si de verdad baja la tasa de bloqueo/latencia a nivel agregado** — las pruebas de hoy
+  son una señal fuerte pero no un reemplazo de la corrida completa.
 - [ ] **1.3 — Piloto de satisfacción. PROTOCOLO + ENCUESTA YA REDACTADOS (2026-10-19):**
   `docs/A_arquitecturas_rag/1.3_protocolo_piloto_satisfaccion.md` (diseño intra-sujeto ciego y
   contrabalanceado, encuesta UMUX-Lite+CSAT+confianza, 6 tareas fijas, ética/Ley 1581, análisis).
