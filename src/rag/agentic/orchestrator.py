@@ -63,14 +63,24 @@ class AgenticRAG(dspy.Module):
         self.verificador = dspy.Predict(VerificadorSignature)
         self.verifier_lm = verifier_lm
 
-        # Pedir prestado el generador de la línea base (mismo system prompt +
-        # mismas 5 demos few-shot) en vez de duplicarlo — así no hay riesgo
-        # de que la comparación se desalinee si alguien edita las demos en
-        # un solo lado. El retriever que le pasamos no se usa para nada
-        # (SaludRAG.__init__ solo lo guarda en un atributo).
+        # Pedir prestado el generador de la línea base (mismo system prompt
+        # — las reglas 1-12) en vez de duplicarlo. El retriever que le
+        # pasamos no se usa para nada (SaludRAG.__init__ solo lo guarda en
+        # un atributo).
         _dummy_retriever = bl.ChromaRetriever(collection, k=k, embed_model=embed_model)
         _demo_source = bl.SaludRAG(_dummy_retriever, lm=lm)
         self.generate = _demo_source.generate
+
+        # PROBADO 2026-10-22 (mismo fix que en agentic-v2-robusto, ver
+        # master): los 5 demos de la línea base usan
+        # `context=_INSTRUCTIONS` (el mismo texto fijo en los 5) en vez de
+        # un fragmento real — el modelo nunca aprendió, de sus propios
+        # ejemplos, "sacá el dato DE este contexto". Se reemplazan por los
+        # mismos 5 ejemplos con el contexto real de cada uno (demos.py).
+        # Se prueba aquí, en la variante rápida, para ver si alcanza sola
+        # (sin los chequeos caros del robusto) para no alucinar.
+        from src.rag.agentic.demos import construir_demos
+        self.generate.demos = construir_demos()
 
     # ── Recuperación directa (sin HyDE) para preguntas simples ────────────
     def _retrieve_direct(self, query: str) -> list[str]:
