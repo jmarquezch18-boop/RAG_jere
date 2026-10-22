@@ -62,6 +62,13 @@ completo corre sin errores (baseline y agentic, ver abajo).
   grandes). **Pendiente real: correr la comparación formal (como la Corrida 4) para medir
   si de verdad baja la tasa de bloqueo/latencia a nivel agregado** — las pruebas de hoy
   son una señal fuerte pero no un reemplazo de la corrida completa.
+  **2026-10-22, extendido también a "agentic anterior":** mismo fix aplicado en la rama
+  `agentic-v1-anterior-kb-nuevo` (la variante SIN router semántico, SIN el retry extendido
+  de HyDE, SIN chequeo de fundamentación general) — 7/7 preguntas reales sin
+  `numeros_sin_fundamento`, incluida la antes-flaky repetida 3 veces de forma consistente.
+  Señal de que el fix de raíz por sí solo (sin ninguno de los chequeos caros del robusto)
+  ya resuelve la fuga de datos de los ejemplos. Sigue pendiente la corrida formal para
+  medir el impacto agregado en ambas variantes.
 - [ ] **1.3 — Piloto de satisfacción. PROTOCOLO + ENCUESTA YA REDACTADOS (2026-10-19):**
   `docs/A_arquitecturas_rag/1.3_protocolo_piloto_satisfaccion.md` (diseño intra-sujeto ciego y
   contrabalanceado, encuesta UMUX-Lite+CSAT+confianza, 6 tareas fijas, ética/Ley 1581, análisis).
