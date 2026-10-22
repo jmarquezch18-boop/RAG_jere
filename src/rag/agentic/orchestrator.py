@@ -31,6 +31,7 @@ import dspy
 from src import config as _cfg
 from src.rag.baseline import rag_pipeline as bl
 from src.rag.agentic.agents import FundamentacionSignature, VerificadorSignature
+from src.rag.agentic.demos import construir_demos
 from src.rag.agentic.hyde import AgenticHyDERetriever
 from src.rag.agentic.router import RouterSemantico
 
@@ -103,14 +104,24 @@ class AgenticRAG(dspy.Module):
         # agents.py) — mismo modelo liviano que el Verificador.
         self.fundamentador = dspy.Predict(FundamentacionSignature)
 
-        # Pedir prestado el generador de la línea base (mismo system prompt +
-        # mismas 5 demos few-shot) en vez de duplicarlo — así no hay riesgo
-        # de que la comparación se desalinee si alguien edita las demos en
-        # un solo lado. El retriever que le pasamos no se usa para nada
+        # Pedir prestado el generador de la línea base (mismo system prompt
+        # — las reglas 1-12, que no tienen el problema) en vez de
+        # duplicarlo. El retriever que le pasamos no se usa para nada
         # (SaludRAG.__init__ solo lo guarda en un atributo).
         _dummy_retriever = bl.ChromaRetriever(collection, k=k, embed_model=embed_model)
         _demo_source = bl.SaludRAG(_dummy_retriever, lm=lm)
         self.generate = _demo_source.generate
+
+        # NUEVO 2026-10-22 — los 5 demos de la línea base usan
+        # `context=_INSTRUCTIONS` (el mismo texto fijo en los 5, no un
+        # fragmento real) — el modelo nunca aprendió, de sus propios
+        # ejemplos, "sacá el dato DE este contexto"; aprendió "si la
+        # pregunta se parece a X, respondé Y" sin mirar el contexto. Es la
+        # raíz probable de por qué a veces "copiaba" el número de Área
+        # Protegida en preguntas cuyo contexto real no lo tenía. Acá se
+        # reemplazan por los mismos 5 ejemplos pero con el contexto real
+        # de cada uno (ver demos.py) — no se toca la línea base.
+        self.generate.demos = construir_demos()
 
     # ── Recuperación directa (sin HyDE) para preguntas simples ────────────
     def _retrieve_direct(self, query: str) -> list[str]:
