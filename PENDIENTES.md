@@ -69,6 +69,21 @@ completo corre sin errores (baseline y agentic, ver abajo).
   Señal de que el fix de raíz por sí solo (sin ninguno de los chequeos caros del robusto)
   ya resuelve la fuga de datos de los ejemplos. Sigue pendiente la corrida formal para
   medir el impacto agregado en ambas variantes.
+  **2026-10-23 — quitado el chequeo de fundamentación general del Agentic robusto.** Se
+  calibró la distribución real de decisiones CRAG sobre las 108 preguntas (v2+v5) ya con
+  el fix de demos puesto: la zona "ambiguo" se dispara en ~25% de las preguntas (21/84), y
+  el chequeo de fundamentación general (LLM chico, ver `agents.py::FundamentacionSignature`)
+  solo bloqueó 2 de esas 21 — ninguna era fuga de teléfono (el único tipo de caso confirmado
+  en producción). Pagaba una llamada LLM extra en 1 de cada 4 preguntas para atrapar, casi
+  siempre, nada. Se quitó la llamada (`src/rag/agentic/orchestrator.py`, `grounding_s` queda
+  siempre en 0.0); se deja la heurística barata de teléfonos (`_numeros_sin_fundamento`, sin
+  LLM) como red de seguridad. Validado: la pregunta real de la Corrida 4 que alucinaba el
+  teléfono de Área Protegida volvió a caer en "ambiguo" en la prueba de hoy y la heurística
+  barata la bloqueó sola, sin la llamada LLM quitada. CSV de la calibración guardado en
+  `results/2_agentic/calibracion_crag_scores_20261023_*.csv`. **No afecta a "agentic
+  anterior"** — esa variante nunca tuvo este chequeo (su `grounding_s` siempre fue 0.0 por
+  diseño, "variante A3, no implementada"). Pendiente real: la misma corrida formal de
+  arriba, ahora también mide el efecto de esto.
 - [ ] **1.3 — Piloto de satisfacción. PROTOCOLO + ENCUESTA YA REDACTADOS (2026-10-19):**
   `docs/A_arquitecturas_rag/1.3_protocolo_piloto_satisfaccion.md` (diseño intra-sujeto ciego y
   contrabalanceado, encuesta UMUX-Lite+CSAT+confianza, 6 tareas fijas, ética/Ley 1581, análisis).
