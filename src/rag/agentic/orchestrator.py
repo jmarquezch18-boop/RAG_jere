@@ -30,7 +30,7 @@ import dspy
 
 from src import config as _cfg
 from src.rag.baseline import rag_pipeline as bl
-from src.rag.agentic.agents import FundamentacionSignature, VerificadorSignature
+from src.rag.agentic.agents import VerificadorSignature
 from src.rag.agentic.demos import construir_demos
 from src.rag.agentic.hyde import AgenticHyDERetriever
 from src.rag.agentic.router import RouterSemantico
@@ -100,9 +100,9 @@ class AgenticRAG(dspy.Module):
         self.verificador = dspy.Predict(VerificadorSignature)
         self.verifier_lm = verifier_lm
 
-        # Chequeo de fundamentación general (variante A3, ver nota en
-        # agents.py) — mismo modelo liviano que el Verificador.
-        self.fundamentador = dspy.Predict(FundamentacionSignature)
+        # QUITADO 2026-10-23 — ver nota larga junto a `grounding_s` en
+        # forward(). Se dejó `FundamentacionSignature` en agents.py por
+        # trazabilidad, pero ya no se instancia ni se llama.
 
         # Pedir prestado el generador de la línea base (mismo system prompt
         # — las reglas 1-12, que no tienen el problema) en vez de
@@ -376,41 +376,21 @@ class AgenticRAG(dspy.Module):
                 "salud_delapaz@unal.edu.co para una respuesta precisa."
             )
 
-        # NUEVO 2026-10-12 — chequeo de fundamentación general (variante A3
-        # del diseño original, antes sin implementar). La heurística de
-        # arriba solo revisa números de teléfono; esta revisa CUALQUIER
-        # afirmación concreta (plazos, requisitos, lugares...), con el
-        # mismo patrón del Verificador: un modelo chico, una pregunta
-        # puntual. Gateado a la zona "ambiguo" (ahí es donde ya sabemos
-        # que la confianza del CRAG fue dudosa) y solo si el chequeo de
-        # arriba no bloqueó ya la respuesta — no tiene sentido pagar dos
-        # chequeos si el primero ya la reemplazó.
+        # QUITADO 2026-10-23 — chequeo de fundamentación general (variante A3,
+        # LLM chico, gateado a la zona "ambiguo"). Medido con las 108
+        # preguntas reales (v2+v5) tras el fix de raíz de demos.py (ver
+        # commit "Fix de raiz: demos con contexto real..."): la zona
+        # "ambiguo" se dispara en ~25% de las preguntas (21/84), y este
+        # chequeo solo bloqueó 2 de esas 21 — ninguna de las 2 era una fuga
+        # de teléfono (el único tipo de caso confirmado en producción, ver
+        # 2.3_comparacion_resultados.md). O sea: pagaba una llamada LLM
+        # extra en 1 de cada 4 preguntas para atrapar, casi siempre, nada —
+        # y lo poco que atrapaba ya no es el problema que existía, porque
+        # el fix de demos.py lo resuelve en el origen (no en el síntoma).
+        # Se deja la heurística barata de arriba (_numeros_sin_fundamento,
+        # sin LLM) como red de seguridad — es la que de verdad importa.
+        # Pendiente: confirmar con la corrida formal que no hay regresión.
         grounding_s = 0.0
-        if decision == "ambiguo" and not numeros_flagged:
-            _t_fund = time.perf_counter()
-            try:
-                with dspy.context(lm=self.verifier_lm):
-                    fund = self.fundamentador(respuesta=pred.answer, contexto=context)
-                n_llm_calls += 1
-                if (fund.veredicto or "").strip().lower() == "no_fundamentada":
-                    print(
-                        f"[agentic] BLOQUEADO por fundamentación (chequeo "
-                        f"general): {fund.afirmacion_sin_respaldo!r} no "
-                        f"aparece en el contexto recuperado. Se reemplaza "
-                        f"por la derivación segura."
-                    )
-                    pred.answer = (
-                        "No tengo información suficiente para responder "
-                        "esto con seguridad. Te recomiendo escribir a "
-                        "salud_delapaz@unal.edu.co para una respuesta "
-                        "precisa."
-                    )
-            except Exception:
-                # Chequeo no interpretable → no bloquear por un fallo del
-                # propio chequeo, sería peor que no revisar nada (mismo
-                # criterio que el Verificador, ver diseño §4).
-                pass
-            grounding_s = time.perf_counter() - _t_fund
 
         # Los contextos reportados son los que de verdad llegaron al
         # sintetizador (los verificados/filtrados), no todo lo recuperado
@@ -427,7 +407,7 @@ class AgenticRAG(dspy.Module):
             "crag_max_score": max_score,
             "verify_s": verify_s,
             "reretrieve_s": reretrieve_s,
-            "grounding_s": grounding_s,  # chequeo general (A3), gateado a la zona "ambiguo"
+            "grounding_s": grounding_s,  # siempre 0.0 — chequeo general (A3) quitado 2026-10-23, ver nota arriba
             "numeros_sin_fundamento": numeros_flagged,  # heurística ligera adicional, ver nota junto a _numeros_sin_fundamento
             "generation_s": generation_s,
             "total_s": time.perf_counter() - _t_start,
