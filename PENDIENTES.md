@@ -84,6 +84,30 @@ completo corre sin errores (baseline y agentic, ver abajo).
   anterior"** — esa variante nunca tuvo este chequeo (su `grounding_s` siempre fue 0.0 por
   diseño, "variante A3, no implementada"). Pendiente real: la misma corrida formal de
   arriba, ahora también mide el efecto de esto.
+  **2026-10-26 — Corrida 5 (muestra: 1 corrida por sistema y dataset, no las 3 completas).**
+  Primera medición real de los dos cambios juntos (fix de demos + retiro del chequeo
+  general), en las dos variantes del Agentic:
+
+  | | v2 (n=15) F/AR/CP/CR, latencia | v5 F/AR/CP/CR, latencia | Datos no fundamentados |
+  |---|---|---|---|
+  | Agentic robusto | 0.830/0.560/0.830/0.933, 25.5s | 0.919/0.637/0.822/0.959 (n=69), 18.0s | 0/84 |
+  | Agentic anterior | 0.819/0.622/0.815/0.933, 11.0s | 0.948/0.661/0.834/0.927 (n=58 de 70), 7.6s | 0/73 |
+
+  **Lo más importante: 0/157 respuestas con dato no fundamentado en total** (ambas
+  variantes, ambos datasets) — el fix de raíz sostiene la ausencia de fuga de datos incluso
+  sin el chequeo general que se quitó, confirmando la decisión del 2026-10-23.
+  **Dato honesto, no lo que se esperaba:** la latencia de "robusto" en esta muestra
+  (25.5s/18.0s) es prácticamente igual a la Corrida 4 (24.9s/18.3s) — el ahorro esperado por
+  quitar una llamada LLM en ~25% de las preguntas no se nota claro con una sola corrida
+  (ruido normal entre corridas, ver Objetivo 1). Hace falta la corrida formal de 3
+  repeticiones para saber si el ahorro es real o se pierde en la varianza.
+  **Hallazgo nuevo en "agentic anterior":** en v5 el filtro dinámico descartó 12/70
+  preguntas (vs. solo 1/70 en robusto) — sin el `cos_threshold` más bajo de HyDE ni el
+  router semántico, más preguntas quedan sin contexto recuperable antes de generar. Esto
+  hace que la comparación de "anterior" en v5 sea sobre una muestra más chica y
+  potencialmente más fácil (72% de las preguntas en vez de 99%) — hay que mencionarlo si se
+  cita la latencia/calidad de "anterior" en el informe final, no es enteramente
+  comparable 1 a 1 con robusto en este dataset.
 - [ ] **1.3 — Piloto de satisfacción. PROTOCOLO + ENCUESTA YA REDACTADOS (2026-10-19):**
   `docs/A_arquitecturas_rag/1.3_protocolo_piloto_satisfaccion.md` (diseño intra-sujeto ciego y
   contrabalanceado, encuesta UMUX-Lite+CSAT+confianza, 6 tareas fijas, ética/Ley 1581, análisis).
