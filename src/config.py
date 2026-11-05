@@ -43,10 +43,21 @@ ROOT = Path(__file__).resolve().parents[1]
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Modelos ────────────────────────────────────────────────────────────────────
-LLM_MODEL: str = "gemma3:4b"                 # generación de la respuesta final
+# RAMA agentic-v1-anterior-modelos-nuevos (2026-11-05): mismo tamaño que antes,
+# generaciones más nuevas. Gemma3:4b -> SparkLLM/Spark-X2.6-4B (21-oct-2026,
+# Apache 2.0, benchmarks por encima de Qwen3.5:4b/Gemma 4 E4B en su categoría)
+# y BAAI/bge-reranker-v2-m3 -> Qwen/Qwen3-Reranker-0.6B (mismo contrato
+# CrossEncoder de sentence-transformers, ya validado en la rama
+# agentic-v3-modelos-nuevos del 2026-10-14 — no necesita cambios de código
+# más allá del activation_fn de CrossEncoderReranker, ver rag_pipeline.py).
+# Afecta a baseline Y agentic por igual (son la misma constante) — a
+# propósito: esta rama no busca mantener la comparación justa con baseline,
+# busca medir qué tan bueno puede llegar a ser el Agentic rápido con mejores
+# piezas. No correr --arch baseline sobre esta rama para el informe final.
+LLM_MODEL: str = "SparkLLM/Spark-X2.6-4B:latest"  # generación de la respuesta final
 HYDE_MODEL: str = "llama3.2:latest"          # hipótesis HyDE (3B, solo velocidad)
 EMBED_MODEL: str = "mxbai-embed-large:latest"  # embeddings de ingesta y retrieval
-RERANK_MODEL: str = "BAAI/bge-reranker-v2-m3"  # cross-encoder local (568M)
+RERANK_MODEL: str = "Qwen/Qwen3-Reranker-0.6B"  # cross-encoder local (0.6B)
 
 # Juez RAGAS (evaluación) ────────────────────────────────────────────────────
 # Cambiado de qwen2.5:14b a qwen3:14b el 2026-09-24 (decisión de Juan) — ver
