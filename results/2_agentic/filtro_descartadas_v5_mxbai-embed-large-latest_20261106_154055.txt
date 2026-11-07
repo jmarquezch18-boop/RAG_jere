@@ -1,0 +1,4 @@
+# Preguntas descartadas por el filtro dinámico (sin contexto recuperable)
+# test_version=v5  rag_embed=mxbai-embed-large:latest  timestamp=20261106_154055
+
+- ¿Qué significa Capacidad según lo que se menciona?
