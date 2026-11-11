@@ -22,12 +22,36 @@ aditivo, CrossEncoderReranker.score() — no se tocó ningún método
 existente ni su comportamiento).
 """
 
+import re
 import time
 
 import chromadb
 import dspy
 
 from src import config as _cfg
+
+# Heurística barata (sin LLM) de teléfonos citados en la respuesta que no
+# aparecen en el contexto recuperado — portada desde la rama "robusto"
+# (src/rag/agentic/orchestrator.py ahí) el 2026-11-11, tras confirmar con
+# una corrida real que el fix de raíz de demos.py (contexto real en los
+# few-shot) reduce pero no elimina la fuga: 1/292 en la corrida formal con
+# qwen3.5:4b, mismo tipo de pregunta ("emergencia y no puedo asistir a mi
+# EPS...") que ya había fallado en la Corrida 4. "Anterior" nunca tuvo
+# ninguna protección en tiempo real — con esto deja de estar sin ninguna.
+_PHONE_PATTERN = re.compile(r"\b\d{2,3}[ .-]\d{3}[ .-]\d{2}[ .-]\d{2}\b|\b\d{10}\b")
+
+
+def _numeros_sin_fundamento(answer: str, context: str) -> list[str]:
+    """Números con forma de teléfono citados en `answer` que no aparecen
+    (ni siquiera sin espacios/separadores) en `context`."""
+    encontrados = _PHONE_PATTERN.findall(answer or "")
+    if not encontrados:
+        return []
+    context_compacto = re.sub(r"\D", "", context or "")
+    return [
+        num for num in encontrados
+        if re.sub(r"\D", "", num) not in context_compacto
+    ]
 from src.rag.baseline import rag_pipeline as bl
 from src.rag.agentic.agents import VerificadorSignature
 
@@ -246,6 +270,24 @@ class AgenticRAG(dspy.Module):
         n_llm_calls += 1
         generation_s = time.perf_counter() - _t_gen
 
+        numeros_flagged = _numeros_sin_fundamento(pred.answer, context)
+        if numeros_flagged:
+            # Mismo criterio que "robusto": mejor una derivación de más que
+            # un número de emergencia equivocado (ver nota junto a
+            # _numeros_sin_fundamento sobre cuándo se agregó esto aquí).
+            print(
+                f"[agentic-anterior] BLOQUEADO por fundamentación: la "
+                f"respuesta citaba {numeros_flagged}, que no aparece en el "
+                f"contexto recuperado para esta pregunta — posible dato "
+                f"tomado de un ejemplo de muestra (few-shot demo) en vez "
+                f"del contexto real. Se reemplaza por la derivación segura."
+            )
+            pred.answer = (
+                "No tengo información suficiente para responder esto con "
+                "seguridad. Te recomiendo escribir a "
+                "salud_delapaz@unal.edu.co para una respuesta precisa."
+            )
+
         # Los contextos reportados son los que de verdad llegaron al
         # sintetizador (los verificados/filtrados), no todo lo recuperado
         # — así RAGAS mide precision/recall sobre lo que realmente se usó.
@@ -261,7 +303,8 @@ class AgenticRAG(dspy.Module):
             "crag_max_score": max_score,
             "verify_s": verify_s,
             "reretrieve_s": reretrieve_s,
-            "grounding_s": 0.0,  # chequeo de fundamentación: solo variante A3, no implementada
+            "grounding_s": 0.0,  # chequeo general (variante A3, LLM): no implementado, igual que robusto desde 2026-10-23
+            "numeros_sin_fundamento": numeros_flagged,  # heurística barata (sin LLM), portada 2026-11-11 — ver nota junto a _numeros_sin_fundamento
             "generation_s": generation_s,
             "total_s": time.perf_counter() - _t_start,
             "n_retrievals": n_retrievals,
