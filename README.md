@@ -22,12 +22,13 @@ Plan resumido: [`docs/0_plan/plan_trabajo_grado.md`](docs/0_plan/plan_trabajo_gr
 
 | Frente | Qué se hace | Objetivo | Documentación | Estado |
 |---|---|---|---|---|
-| **A. Arquitecturas RAG** | Medir la línea base (RAG clásico) y compararla con un Agentic RAG multi-agente usando RAGAS | 1 y 2 | [`docs/A_arquitecturas_rag/`](docs/A_arquitecturas_rag/) | Línea base medida; Agentic RAG sin iniciar |
-| **B. Mensajería** | Requisitos, normativa y prototipo de conexión con WhatsApp; hoja de ruta a producción | 3 | [`docs/B_mensajeria/`](docs/B_mensajeria/) | Sin iniciar |
+| **A. Arquitecturas RAG** | Medir la línea base (RAG clásico) y compararla con un Agentic RAG multi-agente usando RAGAS | 1 y 2 | [`docs/A_arquitecturas_rag/`](docs/A_arquitecturas_rag/) | Línea base y Agentic RAG medidos y comparados (6 corridas formales + experimento de modelos nuevos); historial completo en [`2.4_historial_experimentos.md`](docs/A_arquitecturas_rag/2.4_historial_experimentos.md) |
+| **B. Mensajería** | Requisitos, normativa y prototipo de conexión (Google Chat, ver nota de cambio de canal) | 3 | [`docs/B_mensajeria/`](docs/B_mensajeria/) | Prototipo end-to-end probado con Google Chat; requisitos/normativa redactados, falta cerrar verificación |
 | Transversal | Informe final de pasantía | 4 | [`docs/informe_final/`](docs/informe_final/) | En curso |
 
-El código y los resultados que hay hoy (abajo) corresponden a la **línea base del
-Frente A**. Estado detallado: [`docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`](docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md).
+El código y resultados de este repo cubren **ambas arquitecturas del Frente A**
+(línea base y Agentic RAG) más un prototipo de mensajería del Frente B. Qué falta:
+[`PENDIENTES.md`](PENDIENTES.md). Estado detallado: [`docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`](docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md).
 
 ---
 

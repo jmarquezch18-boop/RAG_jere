@@ -2,6 +2,12 @@
 
 Estado tras la limpieza del 2026-09-07 (ver `../../docs/bitacoras/LIMPIEZA_DE_JUAN.md`).
 
+**Esta tabla es solo un mapa CSV → corrida.** La interpretación, el trade-off y el
+historial completo (bueno y malo) viven en
+[`docs/A_arquitecturas_rag/2.3_comparacion_resultados.md`](../../docs/A_arquitecturas_rag/2.3_comparacion_resultados.md)
+y [`2.4_historial_experimentos.md`](../../docs/A_arquitecturas_rag/2.4_historial_experimentos.md) —
+edita ahí, no copies números nuevos acá sin actualizar también esos dos.
+
 Todos los CSV de aqui usan el embedding **`mxbai-embed-large:latest`** 
 (colección `salud_mxbai_embed_large_latest`, la única en disco).
 

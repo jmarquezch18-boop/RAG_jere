@@ -5,7 +5,10 @@ Actividad 2.2), mismas métricas y datasets (v2, v5) que `../1_baseline/`.
 
 **Para el análisis completo y la lectura honesta de estos números, ver
 [`docs/A_arquitecturas_rag/2.3_comparacion_resultados.md`](../../docs/A_arquitecturas_rag/2.3_comparacion_resultados.md)
-— esta tabla es solo para ubicar rápido qué CSV corresponde a qué corrida.**
+y el historial cronológico completo (bueno y malo, desde el día 1) en
+[`2.4_historial_experimentos.md`](../../docs/A_arquitecturas_rag/2.4_historial_experimentos.md)
+— esta tabla es solo para ubicar rápido qué CSV corresponde a qué corrida, no copies
+números nuevos acá sin actualizar también esos dos.**
 
 ## Cómo regenerar
 

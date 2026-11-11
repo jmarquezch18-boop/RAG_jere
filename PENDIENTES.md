@@ -1,8 +1,10 @@
 # Pendientes del TDG
 
-_Actualizado: 2026-10-19 (semana 8–9 de 16 del cronograma). Fuente de las actividades:
-`docs/0_plan/plan_trabajo_grado.md`. Estado detallado: `docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`
-y `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md`.
+_Actualizado: 2026-11-10 (semana 10-11 de 16 del cronograma). Fuente de las actividades:
+`docs/0_plan/plan_trabajo_grado.md`. Estado detallado: `docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`.
+Análisis e interpretación de resultados: `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md`.
+Historial cronológico completo de todo lo probado, bueno y malo, desde el día 1:
+`docs/A_arquitecturas_rag/2.4_historial_experimentos.md`.
 Al terminar algo, tachar aquí (`~~así~~`) o moverlo a "Hecho" y subirlo a git._
 
 ## 0. Verificación de la reorganización — HECHO (2026-10-06/07)
@@ -108,6 +110,29 @@ completo corre sin errores (baseline y agentic, ver abajo).
   potencialmente más fácil (72% de las preguntas en vez de 99%) — hay que mencionarlo si se
   cita la latencia/calidad de "anterior" en el informe final, no es enteramente
   comparable 1 a 1 con robusto en este dataset.
+  **2026-11-05/06 — Corrida 6 (formal, 3 reps): cierra el pendiente de arriba para
+  "agentic anterior".** Resultados estables, reemplaza a la Corrida 5 como referencia
+  citable. **Gap que queda abierto:** "robusto" nunca tuvo una corrida formal de 3 reps
+  *sin* el chequeo general (la Corrida 4 todavía lo tenía; se quitó después, el
+  2026-10-23) — la única corrida formal de "robusto sin chequeo general" que existe hoy
+  es con los modelos nuevos (ver abajo), confundida con ese otro cambio. No urgente, pero
+  si se va a citar "robusto" en el informe final con los modelos viejos, falta esa
+  corrida. Detalle completo (E01-E20) en
+  `docs/A_arquitecturas_rag/2.4_historial_experimentos.md`.
+  **2026-11-09/10 — Experimento de modelos nuevos (qwen3.5:4b + Qwen3-Reranker-0.6B),
+  muestra + corrida formal, ambas variantes.** Se probó primero `SparkLLM/Spark-X2.6-4B`
+  (ya validado en una rama de octubre), pero se descartó por depender de un proveedor
+  nuevo sin necesidad real — se usó `qwen3.5:4b` en su lugar (ya conocido en el proyecto
+  desde esa misma rama de octubre). Sin fallas en las 16 corridas. Calidad dentro del
+  mismo rango que los modelos viejos en ambas variantes; la señal más clara es que
+  "anterior" bajó de ~11.2s a ~8.7s en v2 sin perder calidad — no hay todavía una razón de
+  peso para migrar "robusto" (cifras equivalentes, no mejores). Ramas:
+  `agentic-v1-anterior-modelos-nuevos`, `agentic-v2-robusto-modelos-nuevos`. Detalle
+  completo y tabla comparativa (E21-E23) en
+  `docs/A_arquitecturas_rag/2.4_historial_experimentos.md`. **Pendiente real: decidir con
+  el director si se fusiona el cambio de modelos a `master`/`agentic-v1-anterior-kb-nuevo`
+  (el caso más fuerte es solo "anterior" en v2) o se deja documentado como alternativa
+  evaluada sin adoptar.**
 - [ ] **1.3 — Piloto de satisfacción. PROTOCOLO + ENCUESTA YA REDACTADOS (2026-10-19):**
   `docs/A_arquitecturas_rag/1.3_protocolo_piloto_satisfaccion.md` (diseño intra-sujeto ciego y
   contrabalanceado, encuesta UMUX-Lite+CSAT+confianza, 6 tareas fijas, ética/Ley 1581, análisis).
