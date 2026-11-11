@@ -2,6 +2,12 @@
 
 Estado tras la limpieza del 2026-09-07 (ver `../../docs/bitacoras/LIMPIEZA_DE_JUAN.md`).
 
+**Esta tabla es solo un mapa CSV → corrida.** La interpretación, el trade-off y el
+historial completo (bueno y malo) viven en
+[`docs/A_arquitecturas_rag/2.3_comparacion_resultados.md`](../../docs/A_arquitecturas_rag/2.3_comparacion_resultados.md)
+y [`2.4_historial_experimentos.md`](../../docs/A_arquitecturas_rag/2.4_historial_experimentos.md) —
+edita ahí, no copies números nuevos acá sin actualizar también esos dos.
+
 Todos los CSV de aqui usan el embedding **`mxbai-embed-large:latest`** 
 (colección `salud_mxbai_embed_large_latest`, la única en disco).
 
@@ -22,11 +28,10 @@ El LLM de la **línea base** es `gemma3:4b` (Campo B). El resto son corridas de 
 
 ## Corridas por LLM (promedios; F=faithfulness AR=answer_relevancy CP=context_precision CR=context_recall)
 
-### Corrida 4 — KB corregido por Yency (2026-10-19) — **la vigente**
+### Corrida 4 — KB corregido por Yency (2026-10-19) — **la vigente** (E14)
 
-Ver `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md` §"Corrida 4" para la lectura
-completa (incluye la comparación contra las dos variantes del Agentic RAG y el chequeo de
-alucinación retroactivo). `gemma3:4b`, mismo KB ya reingestado con las correcciones de Yency.
+`gemma3:4b`, mismo KB ya reingestado con las correcciones de Yency. Interpretación
+completa en `2.3_comparacion_resultados.md` §"Corrida 4" y `2.4_historial_experimentos.md`.
 
 | corrida | n | F | AR | CP | CR | Latencia |
 |---|---|---|---|---|---|---|
