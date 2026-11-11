@@ -123,15 +123,17 @@ completo corre sin errores (baseline y agentic, ver abajo).
   muestra + corrida formal, ambas variantes.** Se probó primero `SparkLLM/Spark-X2.6-4B`
   (ya validado en una rama de octubre), pero se descartó por depender de un proveedor
   nuevo sin necesidad real — se usó `qwen3.5:4b` en su lugar (ya conocido en el proyecto
-  desde esa misma rama de octubre). Sin fallas en las 16 corridas. Calidad dentro del
-  mismo rango que los modelos viejos en ambas variantes; la señal más clara es que
-  "anterior" bajó de ~11.2s a ~8.7s en v2 sin perder calidad — no hay todavía una razón de
-  peso para migrar "robusto" (cifras equivalentes, no mejores). Ramas:
-  `agentic-v1-anterior-modelos-nuevos`, `agentic-v2-robusto-modelos-nuevos`. Detalle
-  completo y tabla comparativa (E21-E23) en
-  `docs/A_arquitecturas_rag/2.4_historial_experimentos.md`. **Pendiente real: decidir con
-  el director si se fusiona el cambio de modelos a `master`/`agentic-v1-anterior-kb-nuevo`
-  (el caso más fuerte es solo "anterior" en v2) o se deja documentado como alternativa
+  desde esa misma rama de octubre). Sin fallas en las 16 corridas. **Las 4 comparaciones
+  (anterior/robusto × v2/v5) bajan en latencia** (−4% a −23%) — no es solo "anterior", la
+  mejora de velocidad aparece en ambas variantes. `context_precision` baja de forma
+  consistente en las 4 (−0.011 a −0.067); el resto de métricas se mueve dentro del ruido
+  normal entre corridas (ver E01/E04). No hay una variante donde los modelos nuevos sean
+  estrictamente mejores o peores en todo. Ramas: `agentic-v1-anterior-modelos-nuevos`,
+  `agentic-v2-robusto-modelos-nuevos`. Detalle completo y tabla con las 4 comparaciones
+  exactas (E21-E23) en `docs/A_arquitecturas_rag/2.4_historial_experimentos.md`.
+  **Pendiente real: decidir con el director si la ganancia de latencia justifica la
+  caída de `context_precision` lo suficiente para fusionar a
+  `master`/`agentic-v1-anterior-kb-nuevo`, o se deja documentado como alternativa
   evaluada sin adoptar.**
 - [ ] **1.3 — Piloto de satisfacción. PROTOCOLO + ENCUESTA YA REDACTADOS (2026-10-19):**
   `docs/A_arquitecturas_rag/1.3_protocolo_piloto_satisfaccion.md` (diseño intra-sujeto ciego y
