@@ -41,6 +41,15 @@ Esta sección solo lista lo que de verdad sigue abierto:
   — no urgente, pero falta si se va a citar "robusto" con los modelos viejos en el informe.
 - [ ] Sin bloqueo: decidir si vale la pena implementar la variante "A1" llana (verificador
   siempre activo, sin atajo CRAG) como contraste adicional.
+- [ ] **2026-11-11 — "Agentic anterior" nunca había usado el router semántico (E06)**,
+  seguía con el heurístico de palabras clave de la línea base — probado con preguntas
+  adversariales reales, caía en `offscope` (rebote total) ante crisis emocional/síntomas
+  coloquiales. Ya conectado + 13 ejemplos nuevos al router compartido + mensaje de
+  `offscope` menos tajante (E26-E28). **Esto cambia el comportamiento de "anterior" frente
+  a la Corrida 6** — falta correr la formal de nuevo si se va a citar "anterior" en el
+  informe final después de este fix (solo se validó con preguntas adversariales, no con
+  el arnés RAGAS completo). También afecta a "robusto" (mismo `router.py` compartido) —
+  son solo ejemplos nuevos, no debería empeorar nada, pero no se re-corrió para confirmar.
 - [ ] Decidir con el director si la ganancia de latencia de los modelos nuevos
   (`qwen3.5:4b` + `Qwen3-Reranker-0.6B`, −4% a −23% en las 4 comparaciones) justifica la
   caída consistente de `context_precision` (−0.011 a −0.067) para fusionar a
