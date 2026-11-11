@@ -90,13 +90,42 @@ def _get_rag():
     return _rag
 
 
-# ── Memoria de conversación en proceso (simple, por espacio) ────────────────
+# ── Memoria de conversación en proceso (simple, por espacio, con expiración) ─
 # Se pierde si el servidor se reinicia. Suficiente para un prototipo de
 # demostración — NO para producción (ahí habría que persistirla, y sobre
 # todo decidir con Yency/Bienestar qué se guarda de las conversaciones de
 # salud de los estudiantes, ver docs/B_mensajeria/requisitos_y_normativa.md).
+#
+# AGREGADO 2026-11-11 — expiración por inactividad: antes esto crecía sin
+# límite durante toda la vida del proceso (un espacio que escribe una vez
+# se queda en el diccionario para siempre). Dos problemas reales probando
+# con preguntas adversariales: (1) memoria sin cota en un servidor de larga
+# duración con muchos espacios distintos; (2) un mensaje corto y ambiguo
+# ("ayuda") después de un rato largo de silencio se contestaba como
+# continuación del tema anterior, en vez de tratarse como una conversación
+# nueva — confuso para el estudiante. Con `_HISTORY_IDLE_TTL_S`, si pasó
+# más tiempo que eso desde el último mensaje de ese espacio, se descarta
+# el historial antes de usarlo (y de paso se purgan oportunistamente otros
+# espacios vencidos, sin necesitar un hilo de limpieza aparte).
 _history: dict[str, list[dict]] = {}
+_history_last_seen: dict[str, float] = {}
 _HISTORY_MAX_TURNS = 4
+_HISTORY_IDLE_TTL_S = 30 * 60  # 30 min sin escribir = conversación nueva
+
+
+def _historial_vigente(space_name: str) -> list[dict]:
+    """Devuelve el historial de `space_name` si no expiró, purgando de
+    paso cualquier otro espacio vencido (limpieza perezosa, sin hilo
+    aparte)."""
+    now = time.time()
+    vencidos = [
+        s for s, last in _history_last_seen.items()
+        if now - last > _HISTORY_IDLE_TTL_S
+    ]
+    for s in vencidos:
+        _history.pop(s, None)
+        _history_last_seen.pop(s, None)
+    return _history.get(space_name, [])
 
 # El acuse de recibo síncrono ("Escribiendo...") se demora ~2s a propósito
 # (ver chat_webhook). Si la pregunta es de la ruta rápida (sin HyDE) el
@@ -220,7 +249,7 @@ def _process_and_reply(space_name: str, question: str) -> None:
     t0 = time.perf_counter()
     try:
         rag = _get_rag()
-        history = _history.get(space_name, [])
+        history = _historial_vigente(space_name)
         pred = rag(question=question, chat_history=history or None)
         elapsed = time.perf_counter() - t0
 
@@ -229,6 +258,7 @@ def _process_and_reply(space_name: str, question: str) -> None:
         history.append({"role": "user", "content": question})
         history.append({"role": "assistant", "content": answer})
         _history[space_name] = history[-(_HISTORY_MAX_TURNS * 2):]
+        _history_last_seen[space_name] = time.time()
 
         print(f"[google_chat] Respondido en {elapsed:.1f}s para {space_name}")
         _log_step_timings(pred)

@@ -165,11 +165,23 @@ class AgenticRAG(dspy.Module):
         routing_s = time.perf_counter() - _t_routing
 
         if complexity == "offscope":
+            # AGREGADO 2026-11-11 — probando con preguntas adversariales
+            # tipo estudiante real encontramos que el router (ni el
+            # heurístico ni el semántico, ver calibración en router.py)
+            # nunca va a cubrir cada forma posible de pedir ayuda; en vez
+            # de perseguir un umbral de confianza (calibrado y no dio una
+            # separación limpia entre correcto/incorrecto, ver nota en
+            # 2.4_historial_experimentos.md E27) se invita a reformular en
+            # el único bucket donde el error sale caro — no cuesta nada
+            # cuando el offscope sí era real (capital de Francia, etc.).
             pred = dspy.Prediction(
                 answer=(
-                    "No tengo esa información disponible. "
-                    "Te recomiendo escribir a salud_delapaz@unal.edu.co "
-                    "para una respuesta precisa."
+                    "No logré identificar tu pregunta como un tema de salud "
+                    "o bienestar en la universidad. Si sí lo es, intenta "
+                    "contarme con otras palabras qué te pasa o qué "
+                    "necesitas — a veces ayuda ser más específico. Si no es "
+                    "un tema de salud, escribe a salud_delapaz@unal.edu.co "
+                    "para que te orienten."
                 ),
                 retrieved_contexts=[],
             )

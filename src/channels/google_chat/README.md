@@ -60,10 +60,14 @@ opción equivalente.
   POST con la forma correcta — sirve para probar rápido, pero no dejar así
   si el túnel queda expuesto por más de una sesión de prueba.
 - La memoria de conversación es en memoria del proceso (un diccionario por
-  espacio) — se pierde si el servidor se reinicia. Suficiente para un
-  prototipo; una versión de producción necesitaría decidir qué se guarda de
-  verdad de las conversaciones de salud de los estudiantes (ver
-  `docs/B_mensajeria/requisitos_y_normativa.md`).
+  espacio, máximo 4 turnos), con **expiración por inactividad** (30 min sin
+  escribir ese espacio = se trata como conversación nueva) — acota cuánta
+  memoria usa el servidor con muchos espacios distintos y evita que un
+  mensaje corto y ambiguo ("ayuda") después de un rato largo se conteste
+  como continuación de un tema viejo. Se pierde todo si el servidor se
+  reinicia. Suficiente para un prototipo; una versión de producción
+  necesitaría decidir qué se guarda de verdad de las conversaciones de
+  salud de los estudiantes (ver `docs/B_mensajeria/requisitos_y_normativa.md`).
 
 ## Pendiente
 
