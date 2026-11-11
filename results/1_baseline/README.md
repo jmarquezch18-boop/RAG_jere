@@ -28,11 +28,10 @@ El LLM de la **línea base** es `gemma3:4b` (Campo B). El resto son corridas de 
 
 ## Corridas por LLM (promedios; F=faithfulness AR=answer_relevancy CP=context_precision CR=context_recall)
 
-### Corrida 4 — KB corregido por Yency (2026-10-19) — **la vigente**
+### Corrida 4 — KB corregido por Yency (2026-10-19) — **la vigente** (E14)
 
-Ver `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md` §"Corrida 4" para la lectura
-completa (incluye la comparación contra las dos variantes del Agentic RAG y el chequeo de
-alucinación retroactivo). `gemma3:4b`, mismo KB ya reingestado con las correcciones de Yency.
+`gemma3:4b`, mismo KB ya reingestado con las correcciones de Yency. Interpretación
+completa en `2.3_comparacion_resultados.md` §"Corrida 4" y `2.4_historial_experimentos.md`.
 
 | corrida | n | F | AR | CP | CR | Latencia |
 |---|---|---|---|---|---|---|

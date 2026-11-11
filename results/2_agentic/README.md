@@ -20,14 +20,13 @@ python evaluation/evaluate_ragas.py --arch agentic --test-version v5
 
 ## Corridas (F=faithfulness AR=answer_relevancy CP=context_precision CR=context_recall)
 
-### Corrida 4 — KB corregido por Yency, 3 sistemas (2026-10-19/20) — **la vigente**
+**Índice de CSV por corrida — para la interpretación de cada una (qué significa, qué
+costó, qué se bloqueó), ver `2.3_comparacion_resultados.md` y `2.4_historial_experimentos.md`.
+No se repite esa lectura aquí para no desincronizar.**
 
-Ver `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md` §"Corrida 4" para la lectura
-completa — incluye el chequeo retroactivo de alucinación (0/252 en robusto, 2/219 en
-anterior, 1/219 en línea base) y el desglose de respuestas bloqueadas (19/252, 8%, en
-robusto — mismo % que la Corrida 3, consistente).
+### Corrida 4 — KB corregido por Yency, 3 sistemas (2026-10-19/20) — **la vigente** (E14)
 
-**Agentic robusto** (todo lo de esta semana — router semántico, fundamentación, fix de HyDE):
+**Agentic robusto** (nomenclatura ver `2.4_historial_experimentos.md`):
 
 | Dataset | Corrida | n | F | AR | CP | CR | Latencia |
 |---|---|---|---|---|---|---|---|
@@ -40,8 +39,7 @@ robusto — mismo % que la Corrida 3, consistente).
 | v5 | `20261020_092754` | 78 | 0.894 | 0.637 | 0.829 | 0.953 | 18.2s |
 | v5 | **media** | 78 | **0.891** | **0.632** | **0.834** | **0.950** | **18.3s** |
 
-**Agentic anterior** (variante A1-rápida original, sin la robustez de esta semana — rama
-`agentic-v1-anterior-kb-nuevo`, código de antes del 2026-10-12 sobre el KB ya corregido):
+**Agentic anterior**:
 
 | Dataset | Corrida | n | F | AR | CP | CR | Latencia |
 |---|---|---|---|---|---|---|---|
@@ -54,12 +52,7 @@ robusto — mismo % que la Corrida 3, consistente).
 | v5 | `20261020_175411` | 78 | 0.895 | 0.655 | 0.826 | 0.928 | 8.1s |
 | v5 | **media** | 78 | **0.896** | **0.663** | **0.834** | **0.921** | **8.0s** |
 
-### Corrida 3 — tras robustecer el Agentic RAG (2026-10-13/14) — histórico, KB viejo, ya no comparable
-
-Ver `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md` §"Corrida 3"
-para la lectura completa — incluye el desglose entre respuestas
-bloqueadas por el nuevo chequeo de seguridad (31% en v2, 8% en v5) y el
-resto, porque el promedio agregado solo no cuenta toda la historia.
+### Corrida 3 — tras robustecer el Agentic RAG (2026-10-13/14) — histórico, KB viejo, ya no comparable (E11)
 
 | Dataset | Corrida | n | F | AR | CP | CR | Latencia |
 |---|---|---|---|---|---|---|---|
@@ -72,7 +65,7 @@ resto, porque el promedio agregado solo no cuenta toda la historia.
 | v5 | `20261013_235946` | 78 | 0.832 | 0.594 | 0.820 | 0.887 | 18.4s |
 | v5 | **media** | 78 | **0.859** | **0.602** | **0.816** | **0.904** | **18.2s** |
 
-### Corrida 2 — umbrales CRAG calibrados (2026-10-07) — histórico, superado por la Corrida 3
+### Corrida 2 — umbrales CRAG calibrados (2026-10-07) — histórico, superado por la Corrida 3 (E04)
 
 | Dataset | Corrida | n | F | AR | CP | CR | Latencia |
 |---|---|---|---|---|---|---|---|
@@ -85,13 +78,7 @@ resto, porque el promedio agregado solo no cuenta toda la historia.
 | v5 | `20261007_170329` | 78 | 0.866 | 0.648 | 0.796 | 0.866 | 8.3s |
 | v5 | **media** | 78 | **0.857** | **0.660** | **0.803** | **0.878** | **8.2s** |
 
-### Corrida 1 — umbrales con bug de escala (2026-10-06/07) — histórico, no usar
-
-Tenía `AGENTIC_SCORE_HIGH=2.0` / `AGENTIC_SCORE_LOW=-3.0`, un rango
-imposible de alcanzar dado que el score real va de 0 a 1 — ver
-`docs/A_arquitecturas_rag/2.3_comparacion_resultados.md` para el detalle
-completo del bug y por qué se dejan estos CSV como referencia histórica
-en vez de borrarlos.
+### Corrida 1 — umbrales con bug de escala (2026-10-06/07) — histórico, no usar (E03)
 
 | Dataset | Corrida | n | F | AR | CP | CR | Latencia |
 |---|---|---|---|---|---|---|---|
