@@ -29,6 +29,13 @@ Esta sección solo lista lo que de verdad sigue abierto:
   - [ ] Confirmar las decisiones abiertas del §10 del protocolo (N, fechas, presentación A/B).
 - [ ] Decidir con el director cómo presentar el trade-off de 3 puntas (línea base / Agentic
   anterior / Agentic robusto) en el informe final — ver E14 en el historial.
+- [ ] **2026-11-11 — "Agentic anterior" nunca tuvo protección de fundamentación en tiempo
+  real** (el fix de raíz E16/E17 reduce la fuga pero no la elimina: 1/292 confirmado con
+  los modelos nuevos, mismo caso que E14). Se portó la heurística barata a
+  `agentic-v1-anterior-modelos-nuevos` (E24-E25). **Falta decidir si se porta también a
+  `agentic-v1-anterior-kb-nuevo`** (modelos viejos — Corrida 6, la referencia vigente), que
+  tiene el mismo hueco y no se tocó todavía. Y falta re-correr la formal de modelos nuevos
+  para confirmar que el fix deja el conteo en 0/292.
 - [ ] Gap de medición: "Agentic robusto sin chequeo general" + modelos **viejos** nunca tuvo
   una corrida formal de 3 reps (solo existe mezclada con el cambio de modelos, ver E20-E23)
   — no urgente, pero falta si se va a citar "robusto" con los modelos viejos en el informe.
