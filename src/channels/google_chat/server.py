@@ -18,15 +18,20 @@ institucional (ver docs/B_mensajeria/ para la hoja de ruta a producción).
 Variables de entorno requeridas (ver README.md de esta carpeta para cómo
 conseguirlas):
     OLLAMA_URL                        — igual que el resto del proyecto.
-    GOOGLE_CHAT_SERVICE_ACCOUNT_FILE  — ruta al JSON de la cuenta de servicio
-                                         del Chat app (para publicar la
-                                         respuesta real de forma asíncrona).
-    GOOGLE_CHAT_PROJECT_NUMBER        — número del proyecto de Cloud, para
-                                         verificar que el evento viene de
-                                         Google de verdad. Opcional pero muy
-                                         recomendado — sin esto, CUALQUIERA
-                                         que encuentre la URL puede mandarle
-                                         eventos falsos al bot.
+    GOOGLE_CHAT_SERVICE_ACCOUNT_EMAIL — email de la cuenta de servicio del
+                                         Chat app, para publicar la
+                                         respuesta real por *impersonation*
+                                         (no hay archivo de clave — ver la
+                                         nota junto a SERVICE_ACCOUNT_EMAIL
+                                         más abajo sobre por qué).
+    GOOGLE_CHAT_WEBHOOK_URL           — URL pública de este webhook (la del
+                                         túnel, o el dominio real en
+                                         producción), para verificar que el
+                                         evento viene de Google de verdad.
+                                         Opcional pero muy recomendado — sin
+                                         esto, CUALQUIERA que encuentre la
+                                         URL puede mandarle eventos falsos
+                                         al bot.
 
 Uso local (con un túnel público apuntando a este puerto, ver README.md):
     uvicorn src.channels.google_chat.server:app --host 0.0.0.0 --port 8080

@@ -25,22 +25,23 @@ opción equivalente.
    - Nombre de la app: ej. "Chatbot Salud UNAL (prototipo)".
    - Tipo de conexión: **HTTP endpoint URL** → acá va la URL pública que apunte a este servidor (ver paso 5, el túnel).
    - Guardar.
-4. **Crear una cuenta de servicio** para que el bot pueda publicar mensajes: IAM y administración → Cuentas de servicio → Crear. Después, en esa cuenta → Claves → Agregar clave → JSON. Se descarga un archivo `.json` — **ese es el valor de `GOOGLE_CHAT_SERVICE_ACCOUNT_FILE`**. No subir ese archivo a git (ya hay reglas en `.gitignore` para `*.json` de credenciales si hiciera falta agregarlas).
-5. **Correr el servidor y exponerlo con un túnel** (para pruebas; en producción iría en un servidor con IP/dominio propio):
+4. **Crear una cuenta de servicio** para que el bot pueda publicar mensajes: IAM y administración → Cuentas de servicio → Crear. **No se descarga ninguna clave JSON** — muchas organizaciones de Google (cada vez más por defecto) bloquean esa opción con la política `iam.disableServiceAccountKeyCreation`. En vez de eso, el servidor usa *impersonation*: tus propias credenciales (`gcloud auth application-default login`) piden prestado, por un rato corto, el permiso de esa cuenta de servicio.
+   - Dale a tu propia cuenta el rol **"Service Account Token Creator"** sobre esa cuenta de servicio (IAM y administración → IAM → Conceder acceso, principal = tu cuenta, recurso = la cuenta de servicio).
+   - El **email** de esa cuenta de servicio (algo como `nombre@proyecto.iam.gserviceaccount.com`) es el valor de `GOOGLE_CHAT_SERVICE_ACCOUNT_EMAIL`.
+5. **Levantar primero el túnel, después el servidor** (para pruebas; en producción iría en un servidor con IP/dominio propio — el orden importa porque la verificación de origen usa la URL del túnel como "audience"):
+   ```powershell
+   ngrok http 8080
+   ```
+   Copiar la URL pública que da el túnel (ej. `https://abcd1234.ngrok.io`) — se usa en dos lugares: como "HTTP endpoint URL" en el paso 3, y como `GOOGLE_CHAT_WEBHOOK_URL` abajo.
    ```powershell
    $env:OLLAMA_URL = "http://localhost:11434"
-   $env:GOOGLE_CHAT_SERVICE_ACCOUNT_FILE = "C:\ruta\a\credenciales.json"
-   $env:GOOGLE_CHAT_PROJECT_NUMBER = "123456789"   # número del proyecto, no el ID de texto
+   $env:GOOGLE_CHAT_SERVICE_ACCOUNT_EMAIL = "nombre@proyecto.iam.gserviceaccount.com"
+   $env:GOOGLE_CHAT_WEBHOOK_URL = "https://abcd1234.ngrok.io"   # la URL del túnel, sin barra final
    $env:PYTHONUNBUFFERED = "1"   # sin esto, los logs de una corrida larga pueden
                                   # tardar mucho en aparecer en el archivo/consola
                                   # y parecer que el servidor se colgó sin estarlo.
    .venv\Scripts\python.exe -m uvicorn src.channels.google_chat.server:app --host 0.0.0.0 --port 8080
    ```
-   En otra terminal, con cualquier herramienta de túnel (ngrok, Cloudflare Tunnel, etc.):
-   ```powershell
-   ngrok http 8080
-   ```
-   Copiar la URL pública que da el túnel (ej. `https://abcd1234.ngrok.io`) y pegarla como "HTTP endpoint URL" en el paso 3.
 6. **Agregar el bot a un espacio de Chat** (una conversación directa o un room) y escribirle.
 
 ## Cómo funciona (para quien lea el código)
@@ -53,10 +54,11 @@ opción equivalente.
   inmediato con un acuse de recibo, procesa la pregunta en un hilo aparte, y
   publica la respuesta real después usando la cuenta de servicio.
 - Hay una verificación opcional (pero recomendada) de que los eventos vengan
-  de verdad de Google, usando `GOOGLE_CHAT_PROJECT_NUMBER`. Sin esa variable
-  configurada, el servidor responde a cualquiera que le mande un POST con la
-  forma correcta — sirve para probar rápido, pero no dejar así si el túnel
-  queda expuesto por más de una sesión de prueba.
+  de verdad de Google, usando `GOOGLE_CHAT_WEBHOOK_URL` (la URL pública del
+  propio webhook, como "audience" del token que manda Google). Sin esa
+  variable configurada, el servidor responde a cualquiera que le mande un
+  POST con la forma correcta — sirve para probar rápido, pero no dejar así
+  si el túnel queda expuesto por más de una sesión de prueba.
 - La memoria de conversación es en memoria del proceso (un diccionario por
   espacio) — se pierde si el servidor se reinicia. Suficiente para un
   prototipo; una versión de producción necesitaría decidir qué se guarda de
