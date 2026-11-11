@@ -3,8 +3,11 @@
 Ver docs/A_arquitecturas_rag/2.1_diseno_agentic_rag.md (§4, §12) para el
 diseño completo. Resumen de la variante A1-rápida:
 
-  1. Enrutador (idéntico a la línea base: conversacional / offscope /
-     simple / compleja — sin LLM, reutilizado tal cual).
+  1. Enrutador semántico (igual al de "robusto", ver router.py; portado
+     el 2026-11-11 — antes de eso usaba el heurístico de palabras clave
+     de la línea base, igual que ésta sigue haciendo). Clasifica en
+     conversacional / offscope / simple / compleja, sin LLM (solo
+     embeddings).
   2. Recuperación ADAPTATIVA: en preguntas simples se salta la hipótesis
      HyDE (el paso más caro del pipeline, ~7s de ~16s totales medidos en
      la línea base) y se busca directo; en preguntas complejas se usa
@@ -52,8 +55,11 @@ def _numeros_sin_fundamento(answer: str, context: str) -> list[str]:
         num for num in encontrados
         if re.sub(r"\D", "", num) not in context_compacto
     ]
+
+
 from src.rag.baseline import rag_pipeline as bl
 from src.rag.agentic.agents import VerificadorSignature
+from src.rag.agentic.router import RouterSemantico
 
 
 class AgenticRAG(dspy.Module):
@@ -81,6 +87,15 @@ class AgenticRAG(dspy.Module):
         self.embed_model = embed_model
         self.pool_k = pool_k
         self.k = k
+
+        # Enrutador semántico (ver src/rag/agentic/router.py) — portado
+        # desde "robusto" el 2026-11-11, tras confirmar con preguntas
+        # adversariales reales que el enrutador heurístico de la línea
+        # base (que esta variante usaba hasta ahora) rebota mensajes
+        # genuinos de crisis emocional y síntomas coloquiales como
+        # `offscope` (el peor de los tres errores posibles — cero intento
+        # de ayudar). Ver E26 en 2.4_historial_experimentos.md.
+        self.router = RouterSemantico(embed_model)
 
         # Verificador: un único dspy.Predict con el modelo liviano (llama3.2,
         # el mismo que ya usa HyDE, para no cargar VRAM extra).
@@ -140,17 +155,26 @@ class AgenticRAG(dspy.Module):
             }
             return direct
 
-        # 3. Enrutador — idéntico a la línea base (heurístico, sin LLM).
+        # 3. Enrutador semántico (ver router.py) — reemplaza al heurístico
+        # de palabras clave de la línea base, portado desde "robusto" el
+        # 2026-11-11 (ver nota junto a self.router en __init__).
         _t_routing = time.perf_counter()
-        complexity = bl.classify_question(question)
+        complexity = self.router.classify(question)
         routing_s = time.perf_counter() - _t_routing
 
         if complexity == "offscope":
+            # Invita a reformular en vez de cerrar la puerta — ver nota en
+            # master/src/rag/agentic/orchestrator.py sobre por qué (no se
+            # encontró un umbral de confianza confiable para distinguir
+            # offscope real de una clasificación dudosa, ver E27).
             pred = dspy.Prediction(
                 answer=(
-                    "No tengo esa información disponible. "
-                    "Te recomiendo escribir a salud_delapaz@unal.edu.co "
-                    "para una respuesta precisa."
+                    "No logré identificar tu pregunta como un tema de salud "
+                    "o bienestar en la universidad. Si sí lo es, intenta "
+                    "contarme con otras palabras qué te pasa o qué "
+                    "necesitas — a veces ayuda ser más específico. Si no es "
+                    "un tema de salud, escribe a salud_delapaz@unal.edu.co "
+                    "para que te orienten."
                 ),
                 retrieved_contexts=[],
             )
