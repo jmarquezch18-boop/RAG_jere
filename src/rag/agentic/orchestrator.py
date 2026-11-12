@@ -121,6 +121,15 @@ class AgenticRAG(dspy.Module):
         from src.rag.agentic.demos import construir_demos
         self.generate.demos = construir_demos()
 
+        # AGREGADO 2026-11-11 (mismo fix que en master, ver
+        # instructions.py para el porqué completo): sin esto, ante
+        # preguntas ambiguas sobre si ir o no al médico, el generador
+        # hacía una especie de triage ("no es necesario ir, solo si
+        # aparece X síntoma") — una decisión clínica que el Área de Salud
+        # no hace. No se toca la línea base (firma nueva, no mutación).
+        from src.rag.agentic.instructions import SaludSignatureAgentic
+        self.generate.signature = SaludSignatureAgentic
+
     # ── Recuperación directa (sin HyDE) para preguntas simples ────────────
     def _retrieve_direct(self, query: str) -> list[str]:
         """Búsqueda vectorial directa + reranker, sin generar hipótesis
