@@ -101,6 +101,24 @@ _EJEMPLOS_COMPLEX = [
     "Una compañera me dijo que está pensando en hacerse daño, ¿a quién aviso?",
 ]
 
+# — AGREGADO 2026-11-11: saludos planos, sin nada más. Probando con "hola"
+# sola encontramos que cae en `offscope` (margen de confianza ~0.016,
+# básicamente al azar) porque ningún ejemplo de ninguna categoría se
+# parece a un saludo — ni siquiera los de síntomas. El generador ya
+# responde bien a un saludo cuando SÍ llega hasta ahí (confirmado: "Hola,
+# ¿en qué puedo ayudarte?"), el problema era nada más llegar —
+_EJEMPLOS_SALUDO = [
+    "Hola",
+    "Hola, ¿cómo estás?",
+    "Buenos días",
+    "Buenas tardes",
+    "Buenas noches",
+    "Qué tal, buenas",
+    "Hey, ¿hay alguien ahí?",
+    "Saludos, necesito ayuda con algo",
+]
+_EJEMPLOS_SIMPLE.extend(_EJEMPLOS_SALUDO)
+
 # Genuinamente fuera del dominio — sin relación con salud ni con la UNAL.
 _EJEMPLOS_OFFSCOPE = [
     "¿Cuál es la capital de Francia?",
