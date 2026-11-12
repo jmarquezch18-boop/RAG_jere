@@ -68,6 +68,13 @@ opción equivalente.
   reinicia. Suficiente para un prototipo; una versión de producción
   necesitaría decidir qué se guarda de verdad de las conversaciones de
   salud de los estudiantes (ver `docs/B_mensajeria/requisitos_y_normativa.md`).
+- **Reportar una respuesta rara (AGREGADO 2026-11-12):** escribiendo
+  `reportar` (o `feedback`) justo después de una respuesta que pareció
+  mala/ambigua, se guarda esa pregunta+respuesta en `logs/chat_feedback.md`
+  (fuera del repo público — ver `.gitignore` — puede tener preguntas reales
+  de salud). Pensado para revisar después los casos reales de prueba sin
+  tener que inventar preguntas adversariales a mano cada vez. No pasa por
+  el pipeline RAG — se corta en `chat_webhook` antes de llegar ahí.
 
 ## Pendiente
 
