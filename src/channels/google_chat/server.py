@@ -231,17 +231,33 @@ def _impersonation_token() -> str | None:
 
     import google.auth
     from google.auth import impersonated_credentials
+    import google.auth.exceptions as gaexc
     import google.auth.transport.requests as gatr
 
-    source_creds, _ = google.auth.default()
-    creds = impersonated_credentials.Credentials(
-        source_credentials=source_creds,
-        target_principal=SERVICE_ACCOUNT_EMAIL,
-        target_scopes=[CHAT_API_SCOPE],
-        lifetime=300,
-    )
-    creds.refresh(gatr.Request())
-    return creds.token
+    try:
+        source_creds, _ = google.auth.default()
+        creds = impersonated_credentials.Credentials(
+            source_credentials=source_creds,
+            target_principal=SERVICE_ACCOUNT_EMAIL,
+            target_scopes=[CHAT_API_SCOPE],
+            lifetime=300,
+        )
+        creds.refresh(gatr.Request())
+        return creds.token
+    except gaexc.RefreshError as e:
+        # AGREGADO 2026-11-12 — las credenciales ADC de una cuenta personal
+        # (via `gcloud auth application-default login`) vencen cada tanto
+        # (no son una clave de servicio permanente). Sin este try/except,
+        # esta excepción se escapaba hasta threading.Thread, que la imprime
+        # en el log del servidor y mata ese hilo EN SILENCIO — nadie en
+        # Chat se enteraba de nada, se veía igual que un servidor colgado.
+        # Ahora al menos se loguea claro y el llamador trata esto como
+        # "no se pudo publicar" (ver _create_message/_update_message).
+        print(
+            f"[google_chat] ERROR: credenciales ADC vencidas, hace falta "
+            f"volver a correr 'gcloud auth application-default login': {e}"
+        )
+        return None
 
 
 def _create_message(space_name: str, text: str, message_id: str | None = None) -> str | None:
@@ -324,10 +340,17 @@ def _process_and_reply(space_name: str, question: str, student_name: str | None)
     (displayName o, si falta, el correo institucional) — ver
     `_nombre_desde_sender`."""
     t0 = time.perf_counter()
-    placeholder_name = _create_message(
-        space_name, "Escribiendo...", message_id=f"client-{uuid.uuid4().hex}"
-    )
+    placeholder_name = None
     try:
+        # AGREGADO 2026-11-12 — esta llamada vivía fuera del try: una
+        # excepción acá (ej. credenciales ADC vencidas) mataba el hilo
+        # ANTES de llegar al except de abajo, en silencio — nadie en
+        # Chat veía ni el placeholder ni ningún aviso de error. Ahora
+        # _impersonation_token() ya atrapa el caso conocido (ver ahí),
+        # pero esto queda de red de seguridad para cualquier otro.
+        placeholder_name = _create_message(
+            space_name, "Escribiendo...", message_id=f"client-{uuid.uuid4().hex}"
+        )
         rag = _get_rag()
         history = _historial_vigente(space_name)
         if not history and student_name:
