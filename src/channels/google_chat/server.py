@@ -6,10 +6,19 @@ el Agentic RAG, más si los modelos de Ollama están "fríos" — ver
 docs/A_arquitecturas_rag/2.3_comparacion_resultados.md), no alcanza a
 responder sincrónicamente dentro de lo que Chat espera. Por eso:
 
-  1. Se responde DE INMEDIATO con un acuse de recibo ("Buscando...").
-  2. La pregunta se procesa en segundo plano.
-  3. La respuesta real se publica después, en el mismo espacio, llamando a
-     la API de Chat con credenciales de cuenta de servicio.
+  1. Se acusa recibo de inmediato (respuesta vacía al webhook — Chat no
+     necesita mostrar nada todavía).
+  2. En un hilo aparte, se CREA un mensaje placeholder ("Escribiendo...")
+     con un ID propio (`client-...`), usando la cuenta de servicio.
+  3. La pregunta se procesa en ese mismo hilo.
+  4. Ese MISMO mensaje se EDITA (no se crea uno nuevo) para que su texto
+     pase a ser la respuesta real — un solo mensaje que se transforma, no
+     dos mensajes sueltos. AGREGADO 2026-11-11: antes se creaba un mensaje
+     nuevo para la respuesta real, dejando "Escribiendo..." como mensaje
+     aparte y permanente — Google Chat no tiene indicador nativo de
+     "escribiendo" (los tres puntos animados) para apps, así que esto es
+     lo más cercano que permite la API (ver spaces.messages.create con
+     messageId personalizado + spaces.messages.patch).
 
 Es el patrón asíncrono que ya preveía PENDIENTES.md (Frente B, 3.2) y el
 diseño original. Prototipo en entorno controlado — NO es un despliegue
@@ -18,25 +27,30 @@ institucional (ver docs/B_mensajeria/ para la hoja de ruta a producción).
 Variables de entorno requeridas (ver README.md de esta carpeta para cómo
 conseguirlas):
     OLLAMA_URL                        — igual que el resto del proyecto.
-    GOOGLE_CHAT_SERVICE_ACCOUNT_FILE  — ruta al JSON de la cuenta de servicio
-                                         del Chat app (para publicar la
-                                         respuesta real de forma asíncrona).
-    GOOGLE_CHAT_PROJECT_NUMBER        — número del proyecto de Cloud, para
-                                         verificar que el evento viene de
-                                         Google de verdad. Opcional pero muy
-                                         recomendado — sin esto, CUALQUIERA
-                                         que encuentre la URL puede mandarle
-                                         eventos falsos al bot.
+    GOOGLE_CHAT_SERVICE_ACCOUNT_EMAIL — email de la cuenta de servicio del
+                                         Chat app, para publicar la
+                                         respuesta real por *impersonation*
+                                         (no hay archivo de clave — ver la
+                                         nota junto a SERVICE_ACCOUNT_EMAIL
+                                         más abajo sobre por qué).
+    GOOGLE_CHAT_WEBHOOK_URL           — URL pública de este webhook (la del
+                                         túnel, o el dominio real en
+                                         producción), para verificar que el
+                                         evento viene de Google de verdad.
+                                         Opcional pero muy recomendado — sin
+                                         esto, CUALQUIERA que encuentre la
+                                         URL puede mandarle eventos falsos
+                                         al bot.
 
 Uso local (con un túnel público apuntando a este puerto, ver README.md):
     uvicorn src.channels.google_chat.server:app --host 0.0.0.0 --port 8080
 """
 
-import asyncio
 import os
 import sys
 import threading
 import time
+import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
@@ -85,20 +99,42 @@ def _get_rag():
     return _rag
 
 
-# ── Memoria de conversación en proceso (simple, por espacio) ────────────────
+# ── Memoria de conversación en proceso (simple, por espacio, con expiración) ─
 # Se pierde si el servidor se reinicia. Suficiente para un prototipo de
 # demostración — NO para producción (ahí habría que persistirla, y sobre
 # todo decidir con Yency/Bienestar qué se guarda de las conversaciones de
 # salud de los estudiantes, ver docs/B_mensajeria/requisitos_y_normativa.md).
+#
+# AGREGADO 2026-11-11 — expiración por inactividad: antes esto crecía sin
+# límite durante toda la vida del proceso (un espacio que escribe una vez
+# se queda en el diccionario para siempre). Dos problemas reales probando
+# con preguntas adversariales: (1) memoria sin cota en un servidor de larga
+# duración con muchos espacios distintos; (2) un mensaje corto y ambiguo
+# ("ayuda") después de un rato largo de silencio se contestaba como
+# continuación del tema anterior, en vez de tratarse como una conversación
+# nueva — confuso para el estudiante. Con `_HISTORY_IDLE_TTL_S`, si pasó
+# más tiempo que eso desde el último mensaje de ese espacio, se descarta
+# el historial antes de usarlo (y de paso se purgan oportunistamente otros
+# espacios vencidos, sin necesitar un hilo de limpieza aparte).
 _history: dict[str, list[dict]] = {}
+_history_last_seen: dict[str, float] = {}
 _HISTORY_MAX_TURNS = 4
+_HISTORY_IDLE_TTL_S = 30 * 60  # 30 min sin escribir = conversación nueva
 
-# El acuse de recibo síncrono ("Escribiendo...") se demora ~2s a propósito
-# (ver chat_webhook). Si la pregunta es de la ruta rápida (sin HyDE) el
-# pipeline puede responder en menos de eso, y la respuesta real llegaría
-# publicada ANTES que el "Escribiendo..." — se ve al revés. Por eso la
-# publicación real siempre espera, como mínimo, un poco más que esa pausa.
-_MIN_DELAY_ANTES_DE_PUBLICAR_S = 2.5
+
+def _historial_vigente(space_name: str) -> list[dict]:
+    """Devuelve el historial de `space_name` si no expiró, purgando de
+    paso cualquier otro espacio vencido (limpieza perezosa, sin hilo
+    aparte)."""
+    now = time.time()
+    vencidos = [
+        s for s, last in _history_last_seen.items()
+        if now - last > _HISTORY_IDLE_TTL_S
+    ]
+    for s in vencidos:
+        _history.pop(s, None)
+        _history_last_seen.pop(s, None)
+    return _history.get(space_name, [])
 
 
 def _verify_request(request: Request, body: dict) -> bool:
@@ -141,16 +177,15 @@ def _verify_request(request: Request, body: dict) -> bool:
         return False
 
 
-def _post_message_async(space_name: str, text: str) -> None:
-    """Publica un mensaje en el espacio pidiendo prestado, por un rato corto,
-    el permiso de la cuenta de servicio del Chat app (impersonation) — ver
-    la nota en SERVICE_ACCOUNT_EMAIL sobre por qué no es un archivo de clave.
-    Se llama desde el hilo de background, después de que el pipeline RAG ya
-    generó la respuesta real."""
+def _impersonation_token() -> str | None:
+    """Token de la cuenta de servicio del Chat app, pidiéndolo prestado por
+    un rato corto a las credenciales ADC del usuario (impersonation) — ver
+    la nota junto a SERVICE_ACCOUNT_EMAIL sobre por qué no es un archivo de
+    clave. None si falta configurar GOOGLE_CHAT_SERVICE_ACCOUNT_EMAIL."""
     if not SERVICE_ACCOUNT_EMAIL:
         print("[google_chat] ERROR: no hay GOOGLE_CHAT_SERVICE_ACCOUNT_EMAIL, "
-              "no se puede publicar la respuesta real.")
-        return
+              "no se puede hablar con la API de Chat.")
+        return None
 
     import google.auth
     from google.auth import impersonated_credentials
@@ -164,26 +199,56 @@ def _post_message_async(space_name: str, text: str) -> None:
         lifetime=300,
     )
     creds.refresh(gatr.Request())
+    return creds.token
 
+
+def _create_message(space_name: str, text: str, message_id: str | None = None) -> str | None:
+    """Crea un mensaje nuevo en el espacio. Si se pasa `message_id` (debe
+    empezar con "client-"), ese mensaje se puede editar después con
+    `_update_message` usando el "name" que esta función devuelve — ver
+    nota en el docstring del módulo sobre el patrón "placeholder + edit".
+    Devuelve None si falla (sin credenciales o error de red)."""
+    token = _impersonation_token()
+    if token is None:
+        return None
     resp = requests.post(
         f"https://chat.googleapis.com/v1/{space_name}/messages",
-        headers={
-            "Authorization": f"Bearer {creds.token}",
-            "Content-Type": "application/json",
-        },
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        params={"messageId": message_id} if message_id else {},
         json={"text": text},
         timeout=30,
     )
     if resp.status_code >= 300:
-        print(f"[google_chat] Error publicando respuesta: {resp.status_code} {resp.text}")
+        print(f"[google_chat] Error creando mensaje: {resp.status_code} {resp.text}")
+        return None
+    return resp.json().get("name")
 
 
-def _esperar_antes_de_publicar(t0: float) -> None:
-    """Duerme lo que falte para llegar a `_MIN_DELAY_ANTES_DE_PUBLICAR_S`
-    desde que se recibió el mensaje — ver la nota junto a esa constante."""
-    falta = _MIN_DELAY_ANTES_DE_PUBLICAR_S - (time.perf_counter() - t0)
-    if falta > 0:
-        time.sleep(falta)
+def _update_message(message_name: str, text: str) -> bool:
+    """Edita un mensaje ya creado (por su `name`, ver `_create_message`)
+    para que su texto pase a ser `text`. Devuelve False si falla."""
+    token = _impersonation_token()
+    if token is None:
+        return False
+    resp = requests.patch(
+        f"https://chat.googleapis.com/v1/{message_name}",
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        params={"updateMask": "text"},
+        json={"text": text},
+        timeout=30,
+    )
+    if resp.status_code >= 300:
+        print(f"[google_chat] Error editando mensaje: {resp.status_code} {resp.text}")
+        return False
+    return True
+
+
+def _publicar_resultado(space_name: str, placeholder_name: str | None, text: str) -> None:
+    """Muestra el texto final: edita el placeholder si se pudo crear antes,
+    o crea un mensaje nuevo si no (ej. credenciales fallaron al arrancar)."""
+    if placeholder_name and _update_message(placeholder_name, text):
+        return
+    _create_message(space_name, text)
 
 
 def _log_step_timings(pred) -> None:
@@ -210,12 +275,30 @@ def _log_step_timings(pred) -> None:
         )
 
 
-def _process_and_reply(space_name: str, question: str) -> None:
-    """Corre en un hilo aparte: genera la respuesta real y la publica."""
+def _process_and_reply(space_name: str, question: str, student_name: str | None) -> None:
+    """Corre en un hilo aparte: crea el placeholder, genera la respuesta
+    real, y edita ese mismo mensaje con el resultado (ver docstring del
+    módulo). `student_name` viene del remitente real del evento de Chat
+    (displayName o, si falta, el correo institucional) — ver
+    `_nombre_desde_sender`."""
     t0 = time.perf_counter()
+    placeholder_name = _create_message(
+        space_name, "Escribiendo...", message_id=f"client-{uuid.uuid4().hex}"
+    )
     try:
         rag = _get_rag()
-        history = _history.get(space_name, [])
+        history = _historial_vigente(space_name)
+        if not history and student_name:
+            # Primera vez que escribe en este espacio (o el historial ya
+            # expiró, ver _historial_vigente): no hay forma de que el
+            # pipeline sepa el nombre a menos que el estudiante lo diga
+            # él mismo (ver _extract_name en rag_pipeline.py) — se
+            # "presenta" con el nombre real que ya nos dio Chat, para que
+            # las respuestas puedan personalizarse desde el primer mensaje.
+            history = [
+                {"role": "user", "content": f"Me llamo {student_name}."},
+                {"role": "assistant", "content": f"Mucho gusto, {student_name}."},
+            ]
         pred = rag(question=question, chat_history=history or None)
         elapsed = time.perf_counter() - t0
 
@@ -224,19 +307,40 @@ def _process_and_reply(space_name: str, question: str) -> None:
         history.append({"role": "user", "content": question})
         history.append({"role": "assistant", "content": answer})
         _history[space_name] = history[-(_HISTORY_MAX_TURNS * 2):]
+        _history_last_seen[space_name] = time.time()
 
         print(f"[google_chat] Respondido en {elapsed:.1f}s para {space_name}")
         _log_step_timings(pred)
-        _esperar_antes_de_publicar(t0)
-        _post_message_async(space_name, answer)
+        _publicar_resultado(space_name, placeholder_name, answer)
     except Exception as e:
         print(f"[google_chat] ERROR procesando pregunta: {type(e).__name__}: {e}")
-        _esperar_antes_de_publicar(t0)
-        _post_message_async(
+        _publicar_resultado(
             space_name,
+            placeholder_name,
             "Tuve un problema generando la respuesta. Intenta de nuevo o "
             "escribe a salud_delapaz@unal.edu.co.",
         )
+
+
+def _nombre_desde_sender(sender: dict) -> str | None:
+    """Primer nombre del remitente real del mensaje (no confundir con el
+    nombre que el estudiante *dice* tener en la conversación, eso lo
+    maneja `_extract_name` en rag_pipeline.py). Se prefiere `displayName`
+    (lo da Google directo desde el perfil de Workspace, confiable); si
+    falta, se deriva del correo institucional — "juan.perez@unal.edu.co"
+    -> "Juan"."""
+    display_name = (sender.get("displayName") or "").strip()
+    if display_name:
+        primero = display_name.split()[0]
+        if primero.isalpha():
+            return primero.title()
+    email = (sender.get("email") or "").strip()
+    if "@" in email:
+        local = email.split("@", 1)[0]
+        primero = local.split(".")[0].split("_")[0]
+        if primero.isalpha():
+            return primero.title()
+    return None
 
 
 def _sync_reply(text: str) -> dict:
@@ -274,20 +378,21 @@ async def chat_webhook(request: Request):
     message = message_payload.get("message", {})
     question = (message.get("text") or "").strip()
     space_name = message_payload.get("space", {}).get("name")
+    student_name = _nombre_desde_sender(message.get("sender") or {})
 
     if not question or not space_name:
         return _sync_reply("No recibí tu pregunta, ¿puedes escribirla de nuevo?")
 
-    # Se lanza el procesamiento real en un hilo aparte, y la respuesta
-    # síncrona se demora un par de segundos a propósito — un acuse de
-    # recibo instantáneo se siente robótico; una pequeña pausa antes de
-    # mostrar "Escribiendo..." se parece más a como responde una persona.
+    # El hilo aparte crea el placeholder "Escribiendo..." y lo edita con la
+    # respuesta real (ver _process_and_reply) — el webhook solo acusa
+    # recibo vacío, ya no hace falta demorar una respuesta síncrona.
     threading.Thread(
-        target=_process_and_reply, args=(space_name, question), daemon=True
+        target=_process_and_reply,
+        args=(space_name, question, student_name),
+        daemon=True,
     ).start()
 
-    await asyncio.sleep(2)
-    return _sync_reply("Escribiendo...")
+    return {}
 
 
 @app.get("/health")
