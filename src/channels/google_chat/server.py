@@ -46,6 +46,7 @@ Uso local (con un túnel público apuntando a este puerto, ver README.md):
     uvicorn src.channels.google_chat.server:app --host 0.0.0.0 --port 8080
 """
 
+import json
 import os
 import sys
 import threading
@@ -333,6 +334,50 @@ def _log_step_timings(pred) -> None:
         )
 
 
+# ── Log completo de todos los intercambios (AGREGADO 2026-11-12) ────────────
+# A diferencia de `_registrar_feedback` (solo lo marcado "reportar"), esto
+# guarda TODA pregunta+respuesta real, sin que nadie tenga que marcarla —
+# pedido para una prueba piloto donde se quiere la mayor cantidad de datos
+# posible. Prueba informal, sin la restricción de anonimato del protocolo
+# 1.3 (docs/A_arquitecturas_rag/1.3_protocolo_piloto_satisfaccion.md) — ese
+# protocolo, si se usa, necesitaría anonimizar esto (código de participante
+# en vez de nombre real, sin escenarios de salud reales). Un registro por
+# línea (JSON Lines) en vez de Markdown porque esto es para analizar
+# después con código, no para leer a simple vista como `chat_feedback.md`.
+#
+# Mismo lugar fuera del repo público que el otro log (ver .gitignore:
+# "logs/chat_full_log.jsonl") — por la misma razón: puede tener preguntas
+# reales de salud de quien esté probando.
+_FULL_LOG_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "logs", "chat_full_log.jsonl"
+)
+
+
+def _registrar_completo(space_name: str, student_name: str | None, question: str, pred, elapsed: float) -> None:
+    """Agrega una línea JSON con la pregunta, la respuesta y las
+    decisiones internas (mismos datos que `_log_step_timings` imprime en
+    consola, pero persistidos)."""
+    st = getattr(pred, "step_timings", None) or {}
+    registro = {
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "space": space_name,
+        "estudiante": student_name,
+        "pregunta": question,
+        "respuesta": pred.answer,
+        "complejidad": getattr(pred, "complexity", None),
+        "elapsed_s": round(elapsed, 1),
+        "used_hyde": st.get("used_hyde"),
+        "crag_decision": st.get("crag_decision"),
+        "crag_max_score": st.get("crag_max_score"),
+        "n_llm_calls": st.get("n_llm_calls"),
+        "n_retrievals": st.get("n_retrievals"),
+        "numeros_sin_fundamento": st.get("numeros_sin_fundamento"),
+    }
+    os.makedirs(os.path.dirname(_FULL_LOG_PATH), exist_ok=True)
+    with open(_FULL_LOG_PATH, "a", encoding="utf-8") as f:
+        f.write(json.dumps(registro, ensure_ascii=False) + "\n")
+
+
 def _process_and_reply(space_name: str, question: str, student_name: str | None) -> None:
     """Corre en un hilo aparte: crea el placeholder, genera la respuesta
     real, y edita ese mismo mensaje con el resultado (ver docstring del
@@ -376,6 +421,7 @@ def _process_and_reply(space_name: str, question: str, student_name: str | None)
 
         print(f"[google_chat] Respondido en {elapsed:.1f}s para {space_name}")
         _log_step_timings(pred)
+        _registrar_completo(space_name, student_name, question, pred, elapsed)
         _publicar_resultado(space_name, placeholder_name, answer)
     except Exception as e:
         print(f"[google_chat] ERROR procesando pregunta: {type(e).__name__}: {e}")
