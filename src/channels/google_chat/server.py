@@ -137,6 +137,48 @@ def _historial_vigente(space_name: str) -> list[dict]:
     return _history.get(space_name, [])
 
 
+# ── Reportar una respuesta ambigua/mala (AGREGADO 2026-11-12) ────────────────
+# El estudiante (o quien esté probando) escribe uno de los códigos de abajo
+# justo después de una respuesta que le pareció rara, y se guarda la última
+# pregunta+respuesta de ese espacio en un .md local — para revisar después
+# los casos reales en vez de tener que inventar preguntas adversariales a
+# mano cada vez. NUNCA se procesa como pregunta real (se corta antes de
+# llegar al pipeline, ver chat_webhook).
+#
+# El .md vive fuera del repo público a propósito (ver .gitignore:
+# "logs/chat_feedback.md") — puede contener preguntas reales de salud de
+# quien esté probando, y eso nunca debe subir a un repo público (ver
+# CLAUDE.md). Si se necesita compartir un caso puntual, se copia a mano
+# a donde corresponda, ya revisado.
+_CODIGOS_REPORTAR = {"reportar", "/reportar", "#reportar", "feedback", "/feedback"}
+_FEEDBACK_LOG_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "logs", "chat_feedback.md"
+)
+
+
+def _registrar_feedback(space_name: str, student_name: str | None) -> bool:
+    """Guarda la última pregunta+respuesta de `space_name` en el log.
+    Devuelve False si no había nada que reportar (recién empezó la
+    conversación, o ya expiró el historial)."""
+    history = _historial_vigente(space_name)
+    if len(history) < 2:
+        return False
+    pregunta = history[-2]["content"]
+    respuesta = history[-1]["content"]
+
+    os.makedirs(os.path.dirname(_FEEDBACK_LOG_PATH), exist_ok=True)
+    quien = student_name or space_name
+    with open(_FEEDBACK_LOG_PATH, "a", encoding="utf-8") as f:
+        f.write(
+            f"## {time.strftime('%Y-%m-%d %H:%M')} — {quien}\n"
+            f"**Pregunta:** {pregunta}\n\n"
+            f"**Respuesta:** {respuesta}\n\n"
+            f"---\n\n"
+        )
+    print(f"[google_chat] Feedback registrado para {space_name} en {_FEEDBACK_LOG_PATH}")
+    return True
+
+
 def _verify_request(request: Request, body: dict) -> bool:
     """Verifica que el evento venga de verdad de Google Chat.
 
@@ -382,6 +424,13 @@ async def chat_webhook(request: Request):
 
     if not question or not space_name:
         return _sync_reply("No recibí tu pregunta, ¿puedes escribirla de nuevo?")
+
+    # "reportar" (ver _registrar_feedback) corta aquí — nunca llega al
+    # pipeline, no es una pregunta real.
+    if question.strip().lower() in _CODIGOS_REPORTAR:
+        if _registrar_feedback(space_name, student_name):
+            return _sync_reply("Gracias, quedó registrado para revisión.")
+        return _sync_reply("Todavía no hay una pregunta/respuesta reciente para reportar.")
 
     # El hilo aparte crea el placeholder "Escribiendo..." y lo edita con la
     # respuesta real (ver _process_and_reply) — el webhook solo acusa
