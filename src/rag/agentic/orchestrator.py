@@ -33,6 +33,7 @@ from src.rag.baseline import rag_pipeline as bl
 from src.rag.agentic.agents import VerificadorSignature
 from src.rag.agentic.demos import construir_demos
 from src.rag.agentic.hyde import AgenticHyDERetriever
+from src.rag.agentic.instructions import SaludSignatureAgentic
 from src.rag.agentic.router import RouterSemantico
 
 # Hallazgo 2026-10-13 (ver docs/A_arquitecturas_rag/2.3_comparacion_resultados.md):
@@ -105,9 +106,9 @@ class AgenticRAG(dspy.Module):
         # trazabilidad, pero ya no se instancia ni se llama.
 
         # Pedir prestado el generador de la línea base (mismo system prompt
-        # — las reglas 1-12, que no tienen el problema) en vez de
-        # duplicarlo. El retriever que le pasamos no se usa para nada
-        # (SaludRAG.__init__ solo lo guarda en un atributo).
+        # — las reglas 1-11) en vez de duplicarlo. El retriever que le
+        # pasamos no se usa para nada (SaludRAG.__init__ solo lo guarda en
+        # un atributo).
         _dummy_retriever = bl.ChromaRetriever(collection, k=k, embed_model=embed_model)
         _demo_source = bl.SaludRAG(_dummy_retriever, lm=lm)
         self.generate = _demo_source.generate
@@ -122,6 +123,14 @@ class AgenticRAG(dspy.Module):
         # reemplazan por los mismos 5 ejemplos pero con el contexto real
         # de cada uno (ver demos.py) — no se toca la línea base.
         self.generate.demos = construir_demos()
+
+        # AGREGADO 2026-11-11 — regla 12 solo para el Agentic RAG (ver
+        # instructions.py para el porqué completo): sin esto, ante
+        # preguntas ambiguas sobre si ir o no al médico, el generador
+        # hacía una especie de triage ("no es necesario ir, solo si
+        # aparece X síntoma") — una decisión clínica que el Área de Salud
+        # no hace. No se toca la línea base (firma nueva, no mutación).
+        self.generate.signature = SaludSignatureAgentic
 
     # ── Recuperación directa (sin HyDE) para preguntas simples ────────────
     def _retrieve_direct(self, query: str) -> list[str]:
