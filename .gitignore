@@ -37,6 +37,14 @@ data/vector_store/chroma_db_backup_*/
 # nombres sueltos para no tener que agregar uno nuevo cada vez.
 _*_log.txt
 
+# Logs del prototipo de Google Chat (src/channels/google_chat/server.py):
+# "chat_feedback.md" = solo lo marcado "reportar"; "chat_full_log.jsonl" =
+# TODO intercambio real, sin marcar nada (agregado 2026-11-12 para una
+# prueba piloto informal). Ambos pueden contener preguntas reales de
+# salud de quien esté probando. NUNCA suben al repo público.
+logs/chat_feedback.md
+logs/chat_full_log.jsonl
+
 # Guía personal de Juan para entender su propio proyecto (notas de estudio,
 # NO es documentación oficial del repo). Se mantiene local, fuera del repo público.
 GUIA_PERSONAL_juan.md

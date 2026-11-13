@@ -60,10 +60,21 @@ opción equivalente.
   POST con la forma correcta — sirve para probar rápido, pero no dejar así
   si el túnel queda expuesto por más de una sesión de prueba.
 - La memoria de conversación es en memoria del proceso (un diccionario por
-  espacio) — se pierde si el servidor se reinicia. Suficiente para un
-  prototipo; una versión de producción necesitaría decidir qué se guarda de
-  verdad de las conversaciones de salud de los estudiantes (ver
-  `docs/B_mensajeria/requisitos_y_normativa.md`).
+  espacio, máximo 4 turnos), con **expiración por inactividad** (30 min sin
+  escribir ese espacio = se trata como conversación nueva) — acota cuánta
+  memoria usa el servidor con muchos espacios distintos y evita que un
+  mensaje corto y ambiguo ("ayuda") después de un rato largo se conteste
+  como continuación de un tema viejo. Se pierde todo si el servidor se
+  reinicia. Suficiente para un prototipo; una versión de producción
+  necesitaría decidir qué se guarda de verdad de las conversaciones de
+  salud de los estudiantes (ver `docs/B_mensajeria/requisitos_y_normativa.md`).
+- **Reportar una respuesta rara (AGREGADO 2026-11-12):** escribiendo
+  `reportar` (o `feedback`) justo después de una respuesta que pareció
+  mala/ambigua, se guarda esa pregunta+respuesta en `logs/chat_feedback.md`
+  (fuera del repo público — ver `.gitignore` — puede tener preguntas reales
+  de salud). Pensado para revisar después los casos reales de prueba sin
+  tener que inventar preguntas adversariales a mano cada vez. No pasa por
+  el pipeline RAG — se corta en `chat_webhook` antes de llegar ahí.
 
 ## Pendiente
 
