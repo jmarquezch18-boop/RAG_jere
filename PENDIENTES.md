@@ -107,11 +107,36 @@ recomendación que justifica el pivote a Google Chat. Falta verificar/cerrar los
   necesitarían el entorno levantado o mocks más grandes).
 - [ ] **4.1** Informe final (`docs/informe_final/`), se va escribiendo todo el periodo. Fin del periodo: 2026-12-12.
 - [ ] Cualquier cambio de título, objetivos o alcance debe justificarse ante el Comité Académico Asesor (nota del plan firmado).
+- [ ] **2026-11-16 — Limpieza del repo antes de hacerlo público.** El repo está en **privado**
+  en GitHub (`CLAUDE.md`, el resumen consolidado y estas notas decían "público"). Mientras
+  siga privado no es urgente; si se va a abrir, antes hay que:
+  - [ ] `docs/A_arquitecturas_rag/Validacion_Ground_Truth_Actividad_1.2.docx`: tiene el correo
+    personal del autor en el encabezado — regenerarlo sin el correo o sacarlo.
+  - [ ] `BRIEFING_actualizacion_contenido_y_modelos.md` (raíz): es una nota de trabajo que dice
+    no estar pensada para commitear. Sacarla o moverla a `docs/bitacoras/`, y actualizar quien
+    la cita (`src/config.py`, `data/pdfs/reference/README.md`,
+    `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md`).
+  - [ ] IP interna de la GPU escrita a mano en `tools/build_external_dataset.py` (`UNIV_URL`,
+    rompe la regla de `OLLAMA_URL`) y citada en el docstring de `evaluation/evaluate_ragas.py`.
+  - [ ] `_archive/history_logs/*.txt`: salidas crudas de consola con IPs internas (el
+    `.gitignore` ya excluye este tipo de log para lo nuevo).
+  - [ ] Cambiar "público" por "privado" en `CLAUDE.md` y en el resumen consolidado (o al
+    revés, si se decide abrirlo).
+  - Opcional: IPs y usuario de Windows en las bitácoras y en los informes de Herrera (son
+    históricos, ver `CLAUDE.md`); `results/1_baseline/Salud1.pdf` (copia del PDF viejo, ya
+    reemplazado por `Salud1_fuente.md`; ningún código lo usa).
+  - Ojo: borrar en un commit nuevo no lo saca del historial ni de las otras ramas (p. ej.
+    `config/.claude/settings.json` sigue en el historial). Sacarlo del todo exige reescribir
+    el historial y forzar el push en todas las ramas — irreversible, decidirlo antes de abrirlo.
+  - Sin problema: teléfonos y correos institucionales del Área (Área Protegida, Línea Vital,
+    CRUE, `@unal.edu.co`) son públicos.
 
 ## Notas
 
 - `config/.claude/settings.json` ya no se versiona (tenía rutas y una IP de otra máquina). Está en `.gitignore`.
-- El repo es público: no subir PDFs con cédula/teléfono/firmas ni datos reales de estudiantes (piloto, chats).
+- El repo está en **privado** en GitHub (verificado 2026-11-16), pero se trabaja como si fuera
+  público: no subir PDFs con cédula/teléfono/firmas ni datos reales de estudiantes (piloto,
+  chats). Ver la limpieza pendiente en §C.
 - Ollama se reinstaló en esta máquina el 2026-10-15/16 (quedan archivos `unins000.*` en `D:\Ollama\`).
   Tras eso, el servidor dejó de ver los modelos ya descargados (`{"models":[]}` aunque
   `D:\Ollama\models` seguía con ~32 GB de datos) — se arregló reiniciando el proceso
