@@ -45,6 +45,14 @@ Esta sección solo lista lo que de verdad sigue abierto:
   (`qwen3.5:4b` + `Qwen3-Reranker-0.6B`, −4% a −23% en las 4 comparaciones) justifica la
   caída consistente de `context_precision` (−0.011 a −0.067) para fusionar a
   `master`/`agentic-v1-anterior-kb-nuevo` — ver E21-E23, tabla completa en el historial.
+- [x] **2026-11-25 — Prueba estadística (bootstrap pareado)** de todas las comparaciones de
+  2.3 y E23: `tools/prueba_estadistica_bootstrap.py`, resultado y lectura en
+  `results/2_comparacion/README.md`. Falta llevar los IC 95% al informe final y corregir la
+  lectura de E23 en 2.4 (el costo real de los modelos nuevos en "anterior" es
+  answer_relevancy, no context_precision).
+- [ ] **Prueba sin RAG (control):** script listo (`tools/prueba_sin_rag.py`), falta correrlo
+  en el PC con GPU (empezar por v2, 1 repetición) y calificar answer_correctness también en
+  un CSV de cada sistema para compararlos con la misma vara.
 - [ ] Guardar la comparación también en `results/2_comparacion/` (`config.RESULTS_COMPARISON_DIR`)
   — hoy solo vive como markdown en `docs/`, la carpeta de resultados sigue vacía.
 - [ ] Compartir el diseño y los resultados con el director (confirmar formalmente las
