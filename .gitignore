@@ -48,3 +48,7 @@ logs/chat_full_log.jsonl
 # Guía personal de Juan para entender su propio proyecto (notas de estudio,
 # NO es documentación oficial del repo). Se mantiene local, fuera del repo público.
 GUIA_PERSONAL_juan.md
+
+# Lanzadores locales del chatbot (tienen el email de la cuenta de servicio
+# y el dominio de ngrok). Se quedan en cada maquina, nunca en el repo.
+lanzar_*.bat
