@@ -52,3 +52,7 @@ GUIA_PERSONAL_juan.md
 # Lanzadores locales del chatbot (tienen el email de la cuenta de servicio
 # y el dominio de ngrok). Se quedan en cada maquina, nunca en el repo.
 lanzar_*.bat
+
+# Prueba con usuarios (2026-12-01): encuesta enviada, respuestas y el Excel
+# de resultados tienen nombres reales. Toda la carpeta logs/ se queda local.
+logs/

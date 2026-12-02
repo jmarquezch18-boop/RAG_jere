@@ -48,6 +48,7 @@ Uso local (con un túnel público apuntando a este puerto, ver README.md):
 
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -177,6 +178,62 @@ def _registrar_feedback(space_name: str, student_name: str | None) -> bool:
             f"---\n\n"
         )
     print(f"[google_chat] Feedback registrado para {space_name} en {_FEEDBACK_LOG_PATH}")
+    return True
+
+
+# ── Encuesta de cierre de la prueba con usuarios (AGREGADO 2026-12-01) ──────
+# tools/enviar_encuesta.py manda a cada espacio que le escribió al bot un
+# mensaje con 2 preguntas (escala 1 a 5) + comentario opcional, y anota esos
+# espacios en logs/encuesta_enviada.json. Si un espacio de esa lista
+# responde empezando con dos números ("4 5", "4,5 le falta...", "4 y 5"),
+# se guarda como calificación en logs/encuesta_respuestas.jsonl y NO pasa
+# por el RAG. Cualquier otro mensaje de ese espacio sigue siendo una
+# pregunta normal. Se responde con números en texto y no con botones
+# porque los eventos de clic de botón de este modo (complemento de
+# Workspace Add-ons) no se han probado con un payload real — ver la nota
+# de 2026-10-12 en chat_webhook. Todo esto vive en logs/, fuera del repo
+# (puede tener nombres reales).
+_LOGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "logs")
+_ENCUESTA_ENVIADA_PATH = os.path.join(_LOGS_DIR, "encuesta_enviada.json")
+_ENCUESTA_RESPUESTAS_PATH = os.path.join(_LOGS_DIR, "encuesta_respuestas.jsonl")
+_RE_ENCUESTA = re.compile(
+    r"^\s*([1-5])\s*(?:[,;/\-]|\by\b)?\s*([1-5])(?!\d)[\s,;.:\-]*(.*)$",
+    re.DOTALL | re.IGNORECASE,
+)
+
+
+def _espacios_con_encuesta() -> set:
+    """Espacios a los que tools/enviar_encuesta.py ya mandó la encuesta.
+    Se lee el archivo en cada mensaje (es chico) para no tener que
+    reiniciar el servidor después de enviarla."""
+    try:
+        with open(_ENCUESTA_ENVIADA_PATH, encoding="utf-8") as f:
+            return set(json.load(f).get("espacios", []))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return set()
+
+
+def _registrar_encuesta(space_name: str, student_name: str | None, texto: str) -> bool:
+    """True si `texto` es la respuesta a la encuesta (y quedó guardada);
+    False si no lo es y hay que tratarlo como pregunta normal."""
+    if space_name not in _espacios_con_encuesta():
+        return False
+    m = _RE_ENCUESTA.match(texto)
+    if not m:
+        return False
+    registro = {
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "space": space_name,
+        "estudiante": student_name,
+        "utilidad": int(m.group(1)),
+        "confianza": int(m.group(2)),
+        "comentario": m.group(3).strip(),
+        "texto_original": texto,
+    }
+    os.makedirs(_LOGS_DIR, exist_ok=True)
+    with open(_ENCUESTA_RESPUESTAS_PATH, "a", encoding="utf-8") as f:
+        f.write(json.dumps(registro, ensure_ascii=False) + "\n")
+    print(f"[google_chat] Encuesta registrada para {space_name}: {registro['utilidad']}/{registro['confianza']}")
     return True
 
 
@@ -480,7 +537,15 @@ async def chat_webhook(request: Request):
     chat_event = body.get("chat", {})
 
     if "addedToSpacePayload" in chat_event:
-        return _sync_reply("¡Hola! Soy el asistente del Área de Salud. Escríbeme tu pregunta.")
+        # Aviso agregado 2026-12-01 para la prueba con usuarios: se guardan
+        # las conversaciones (logs/chat_full_log.jsonl), así que se avisa
+        # desde el primer momento y se pide no poner datos personales.
+        return _sync_reply(
+            "¡Hola! Soy el asistente del Área de Salud de Bienestar (prototipo de un "
+            "trabajo de grado). Las conversaciones se guardan solo para evaluar el "
+            "chatbot: no escribas datos personales reales. Cada respuesta tarda 1 a 2 "
+            "minutos. Escríbeme tu pregunta."
+        )
 
     message_payload = chat_event.get("messagePayload")
     if not message_payload:
@@ -493,6 +558,11 @@ async def chat_webhook(request: Request):
 
     if not question or not space_name:
         return _sync_reply("No recibí tu pregunta, ¿puedes escribirla de nuevo?")
+
+    # Respuesta a la encuesta de cierre (ver _registrar_encuesta) — tampoco
+    # es una pregunta real, no pasa por el pipeline.
+    if _registrar_encuesta(space_name, student_name, question):
+        return _sync_reply("¡Gracias! Quedó registrada tu calificación.")
 
     # "reportar" (ver _registrar_feedback) corta aquí — nunca llega al
     # pipeline, no es una pregunta real.
