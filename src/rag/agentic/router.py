@@ -51,6 +51,15 @@ _EJEMPLOS_SIMPLE = [
     "¿Dónde puedo enviar mi certificado de defunción si un familiar fallece?",
     "¿Qué es lo primero que se hace en la identificación de factores de riesgo?",
     "¿Quiénes pueden solicitar la residencia en otro municipio?",
+    # — AGREGADO 2026-11-11, probando con preguntas adversariales tipo
+    # estudiante real (no el dataset fijo): síntomas agudos en lenguaje
+    # coloquial que caían en `offscope` (el rebote total, el peor de los
+    # tres errores posibles) por no mencionar campus/universidad ni
+    # parecerse a los anclajes de arriba —
+    "Me salió un salpullido raro en la piel, ¿qué hago?",
+    "Siento que me va a dar algo en cualquier momento",
+    "Tengo un dolor horrible en el pecho",
+    "No puedo respirar bien desde hace rato",
 ]
 
 _EJEMPLOS_COMPLEX = [
@@ -66,7 +75,49 @@ _EJEMPLOS_COMPLEX = [
     "¿Qué debo hacer si necesito cancelar mi periodo académico por razones de salud?",
     "¿Cuál es el siguiente paso después de enviar mi solicitud para cancelar el periodo académico?",
     "¿Cómo puedo acceder a servicios médicos en otro municipio si cambio mi residencia por razones académicas?",
+    # — AGREGADO 2026-11-11, mismo motivo que arriba: angustia emocional en
+    # registro coloquial, SIN palabras clínicas ("psicológico", "ansiedad",
+    # "depresión") — el único anclaje de salud mental que había
+    # ("orientación psicológica de emergencia") es formal y no generaliza
+    # a cómo un estudiante describe realmente cómo se siente. Confirmado
+    # con pruebas: sin esto, frases como "siento que ya no valgo nada"
+    # caían en `offscope` — el rebote total, sin ningún intento de ayudar,
+    # justo en el tipo de mensaje donde eso es más grave —
+    "Siento que todo se me vino encima y no sé qué hacer",
+    "No tengo ganas de nada últimamente, ni de salir de la cama",
+    "Estoy muy agobiado y no encuentro cómo manejarlo",
+    "Me siento muy mal emocionalmente desde hace varias semanas",
+    "Todo me está pesando demasiado últimamente",
+    "Siento que ya no valgo nada",
+    "No aguanto más la presión de la universidad y de mi casa",
+    # — AGREGADO 2026-11-11, mismo motivo: reportar una crisis de OTRA
+    # persona (no la propia) tiene una forma semántica distinta a "estoy
+    # mal yo" — sin un ejemplo propio, cae en offscope igual que las de
+    # arriba. Encontrado probando "una compañera me contó que su pareja
+    # la golpeó, ¿qué debo hacer yo?" — regresión real: antes el
+    # enrutador de palabras clave sí la agarraba (por "golpeó"), el
+    # semántico no, hasta agregar esto —
+    "Un amigo me contó que su pareja lo golpeó, ¿qué debo hacer yo para ayudarlo?",
+    "Una compañera me dijo que está pensando en hacerse daño, ¿a quién aviso?",
 ]
+
+# — AGREGADO 2026-11-11: saludos planos, sin nada más. Probando con "hola"
+# sola encontramos que cae en `offscope` (margen de confianza ~0.016,
+# básicamente al azar) porque ningún ejemplo de ninguna categoría se
+# parece a un saludo — ni siquiera los de síntomas. El generador ya
+# responde bien a un saludo cuando SÍ llega hasta ahí (confirmado: "Hola,
+# ¿en qué puedo ayudarte?"), el problema era nada más llegar —
+_EJEMPLOS_SALUDO = [
+    "Hola",
+    "Hola, ¿cómo estás?",
+    "Buenos días",
+    "Buenas tardes",
+    "Buenas noches",
+    "Qué tal, buenas",
+    "Hey, ¿hay alguien ahí?",
+    "Saludos, necesito ayuda con algo",
+]
+_EJEMPLOS_SIMPLE.extend(_EJEMPLOS_SALUDO)
 
 # Genuinamente fuera del dominio — sin relación con salud ni con la UNAL.
 _EJEMPLOS_OFFSCOPE = [
@@ -110,12 +161,24 @@ class RouterSemantico:
         }
 
     def classify(self, question: str) -> str:
+        cat, _sim, _margen = self.classify_con_confianza(question)
+        return cat
+
+    def classify_con_confianza(self, question: str) -> tuple[str, float, float]:
+        """Igual que `classify()`, pero además devuelve la similitud del
+        mejor ejemplo (`mejor_sim`, 0-1) y el margen frente a la mejor
+        categoría distinta (`margen`) — para que el orquestador pueda
+        decidir si la clasificación es lo bastante confiable como para
+        actuar, o si hace falta pedirle aclaración al estudiante en vez de
+        adivinar. AGREGADO 2026-11-11, ver nota en orchestrator.py sobre
+        el umbral usado."""
         self._ensure_loaded()
         q_vec = bl._embed(question, self.embed_model)
-        mejor_cat, mejor_sim = "offscope", -1.0
+        mejor_por_cat: dict[str, float] = {}
         for cat, vecs in self._ejemplos_vec.items():
-            for v in vecs:
-                sim = _cosine(q_vec, v)
-                if sim > mejor_sim:
-                    mejor_sim, mejor_cat = sim, cat
-        return mejor_cat
+            mejor_por_cat[cat] = max(_cosine(q_vec, v) for v in vecs)
+        mejor_cat = max(mejor_por_cat, key=mejor_por_cat.get)
+        mejor_sim = mejor_por_cat[mejor_cat]
+        otras = [s for c, s in mejor_por_cat.items() if c != mejor_cat]
+        margen = mejor_sim - max(otras) if otras else mejor_sim
+        return mejor_cat, mejor_sim, margen

@@ -35,3 +35,4 @@ sentence-transformers>=3.0.0
 pandas>=2.0.0
 requests>=2.31.0
 
+google-cloud-pubsub>=2.20  # Google Chat por Pub/Sub (src/channels/google_chat/pubsub_worker.py)
