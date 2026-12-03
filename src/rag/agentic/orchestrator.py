@@ -57,6 +57,115 @@ def _numeros_sin_fundamento(answer: str, context: str) -> list[str]:
     ]
 
 
+# ── Corte duro sin contexto relevante (AGREGADO 2026-12-01) ─────────────────
+# Encontrado en la prueba por Google Chat (logs/chat_full_log.jsonl): cuando
+# el reranker no encuentra NADA relevante (score ~0.005, muy por debajo de
+# AGENTIC_SCORE_LOW), el pipeline igual le pasaba esos fragmentos al
+# generador y confiaba en la regla 10 del prompt ("no especular"). El modelo
+# de 4B a veces la cumple y a veces no, con la MISMA pregunta: "Alo" ->
+# instrucciones de accidentes (#533 opción 5); "me duele la esplada" ->
+# respuesta sobre dolor de estómago; "Repórtalo" -> un trámite en SINSU.
+# Ahora, si después de la re-recuperación con HyDE el mejor score sigue bajo
+# el umbral, se responde con un texto fijo SIN llamar al generador.
+# Excepciones: (1) saludos puros, que se contestan antes de recuperar nada;
+# (2) mensajes con señales de riesgo (crisis emocional, violencia, urgencia):
+# esos siguen yendo al generador como antes — "Me quiero morir" también
+# sale con score bajo (0.023) y la respuesta del generador fue la correcta.
+_PALABRAS_SALUDO = {
+    "hola", "holi", "holis", "hello", "hi", "alo", "ola", "buenas", "buenos",
+    "buena", "buen", "dia", "dias", "tarde", "tardes", "noche", "noches", "que",
+    "tal", "mas", "hey", "ey", "oye", "saludos", "bro", "parce", "amigo", "amiga",
+    "como", "estas", "esta", "va", "hay", "alguien", "ahi", "por", "favor",
+    "necesito", "quiero", "tengo", "hacer", "una", "un", "consulta", "pregunta",
+    "preguntar", "ayuda", "algo", "me", "puedes", "ayudar", "ayudarme", "y", "tu",
+}
+_PATRON_RIESGO = re.compile(
+    r"morir|muerte|muerto|suicid|matar|quitarme la vida|vida no|no quiero vivir|"
+    r"hacerme da|hacerse da|cortarme|cortarse|autoles|no aguanto|no puedo m[aá]s|"
+    r"desesper|crisis|p[aá]nico|ansiedad|ansios|depres|deprimid|mal emocional|muy mal|"
+    r"triste|tristeza|miedo|angusti|llor|agobi|estr[eé]s|estresad|preocupad|soledad|me siento sol|"
+    r"agotad|agotamiento|emocional|burnout|no puedo con|"
+    r"golpe|violen|viol[oó]|abus|acoso|amenaz|"
+    r"emergencia|urgencia|urgente|accidente|desmay|convuls|inconscien|no respira|"
+    r"sangr|infarto|ataque|envenen|intoxic|sobredosis"
+)
+_PATRON_SINTOMA = re.compile(
+    r"duele|dolor|fiebre|mare[oa]|v[oó]mit|tos\b|gripa|enfermo|enferma|enfermedad|herid|quemad|"
+    r"disloq|disloc|fractur|torc[ií]|esguince|lesi[oó]n|me ca[ií]|"
+    r"alergi|infecci|me siento mal|malestar|n[aá]usea|diarrea"
+)
+
+
+# AJUSTADO 2026-12-01 (misma noche, con las primeras preguntas reales de
+# compañeros): con el corte en AGENTIC_SCORE_LOW (0.30) también caían
+# preguntas válidas con score 0.10-0.25 ("activar la ruta SAE para
+# psicóloga", "¿qué es el área de salud?"). Las invenciones vistas estaban
+# todas en 0.06 o menos, así que el corte duro usa un umbral propio, más bajo.
+_UMBRAL_CORTE_DURO = 0.10
+
+# Cortesías sin pregunta ("gracias", "okey", un emoji solo): antes caían al
+# pipeline completo y salía "no encontré información" — se contestan fijo.
+_PALABRAS_CORTESIA = {
+    "gracias", "muchas", "mil", "ok", "okey", "oki", "okay", "vale", "listo",
+    "dale", "perfecto", "bueno", "bien", "entendido", "genial", "super", "chao",
+    "adios", "hasta", "luego", "pronto", "hmm", "hmmm", "mmm", "si", "claro",
+    "por", "tu", "ayuda", "muy", "amable", "de", "nada", "jaja", "jajaja",
+}
+
+
+def _normalizar(texto: str) -> str:
+    texto = (texto or "").lower()
+    for a, b in zip("áéíóúüñ", "aeiouun"):
+        texto = texto.replace(a, b)
+    return re.sub(r"[^a-z0-9 ]+", " ", texto)
+
+
+def _es_saludo(pregunta: str) -> bool:
+    """True solo si el mensaje es un saludo sin pregunta real: todas sus
+    palabras están en _PALABRAS_SALUDO y hay al menos un saludo de verdad."""
+    palabras = _normalizar(pregunta).split()
+    if not palabras or len(palabras) > 8:
+        return False
+    saludos = {"hola", "holi", "holis", "hello", "hi", "alo", "ola", "buenas",
+               "buenos", "buen", "hey", "ey", "oye", "saludos"}
+    return set(palabras) <= _PALABRAS_SALUDO and bool(set(palabras) & saludos)
+
+
+def _es_cortesia(pregunta: str) -> bool:
+    palabras = _normalizar(pregunta).split()
+    if not palabras:
+        return True  # solo emojis o signos
+    return len(palabras) <= 8 and set(palabras) <= _PALABRAS_CORTESIA
+
+
+def _respuesta_cortesia(nombre: str | None) -> str:
+    quien = f", {nombre}" if nombre else ""
+    return f"¡Con gusto{quien}! Si tienes otra pregunta sobre salud en la sede, aquí estoy."
+
+
+def _respuesta_saludo(nombre: str | None) -> str:
+    return f"Hola, {nombre}. ¿En qué puedo ayudarte hoy?" if nombre else "Hola. ¿En qué puedo ayudarte hoy?"
+
+
+def _respuesta_sin_contexto(pregunta: str, nombre: str | None) -> str:
+    inicio = f"{nombre}, " if nombre else ""
+    if _PATRON_SINTOMA.search((pregunta or "").lower()):
+        texto = (
+            "no tengo información específica sobre eso y no puedo darte una "
+            "indicación médica. Si es una urgencia y estás en el campus, activa "
+            "Área Protegida al 320 524 11 08 (24 horas, 7 días). Si no es "
+            "urgente, consulta con tu EPS o escribe a salud_delapaz@unal.edu.co "
+            "para que te orienten."
+        )
+    else:
+        texto = (
+            "no encontré información sobre eso en lo que conozco del Área de "
+            "Salud. ¿Puedes contarme con otras palabras qué necesitas? También "
+            "puedes escribir a salud_delapaz@unal.edu.co para que te orienten."
+        )
+    return inicio + (texto if inicio else texto[0].upper() + texto[1:])
+
+
 from src.rag.baseline import rag_pipeline as bl
 from src.rag.agentic.agents import VerificadorSignature
 from src.rag.agentic.router import RouterSemantico
@@ -196,6 +305,20 @@ class AgenticRAG(dspy.Module):
             }
             return pred
 
+        # 3b. Saludo puro (ver _es_saludo): respuesta fija, sin recuperar
+        # ni llamar al generador — AGREGADO 2026-12-01.
+        if _es_saludo(question) or _es_cortesia(question):
+            texto = _respuesta_saludo(student_name) if _es_saludo(question) else _respuesta_cortesia(student_name)
+            pred = dspy.Prediction(answer=texto, retrieved_contexts=[])
+            pred.complexity = "conversational"
+            pred.step_timings = {
+                "routing_s": routing_s,
+                "total_s": time.perf_counter() - _t_start,
+                "n_llm_calls": 0,
+                "n_retrievals": 0,
+            }
+            return pred
+
         query = question
 
         # 4. Recuperación ADAPTATIVA: sin HyDE en preguntas simples.
@@ -221,6 +344,7 @@ class AgenticRAG(dspy.Module):
 
         verify_s = 0.0
         reretrieve_s = 0.0
+        max_score_rr = None
         can_reretrieve = n_retrievals <= _cfg.AGENTIC_MAX_RERETRIEVALS
 
         if max_score >= _cfg.AGENTIC_SCORE_HIGH:
@@ -234,6 +358,10 @@ class AgenticRAG(dspy.Module):
                 n_llm_calls += 1
                 used_hyde = True
                 reretrieve_s = time.perf_counter() - _t_rr
+                # AGREGADO 2026-12-01: re-evaluar lo que trajo HyDE (antes no
+                # se miraba) para decidir el corte duro de abajo.
+                scores_rr = self.reranker.score(query, passages) if passages else []
+                max_score_rr = max(scores_rr) if scores_rr else -999.0
             # si ya se usó HyDE y sigue bajo: seguir con lo que hay — la
             # regla 10 del system prompt ("no especular") deriva al correo.
         else:
@@ -270,6 +398,33 @@ class AgenticRAG(dspy.Module):
                 # suficiente, tal como define el diseño (§4), y seguir.
                 pass
             verify_s = time.perf_counter() - _t_verify
+
+        # 5b. Corte duro sin contexto relevante (ver nota junto a
+        # _respuesta_sin_contexto) — AGREGADO 2026-12-01.
+        if decision == "incorrecto":
+            mejor = max_score if max_score_rr is None else max(max_score, max_score_rr)
+            if mejor < _UMBRAL_CORTE_DURO and not _PATRON_RIESGO.search(question.lower()):
+                pred = dspy.Prediction(
+                    answer=_respuesta_sin_contexto(question, student_name),
+                    retrieved_contexts=[],
+                )
+                pred.complexity = complexity
+                pred.step_timings = {
+                    "routing_s": routing_s,
+                    "retrieval_total_s": retrieval_s,
+                    "crag_eval_s": crag_eval_s,
+                    "crag_decision": "sin_contexto",
+                    "crag_max_score": max_score,
+                    "crag_max_score_reretrieval": max_score_rr,
+                    "reretrieve_s": reretrieve_s,
+                    "numeros_sin_fundamento": [],
+                    "generation_s": 0.0,
+                    "total_s": time.perf_counter() - _t_start,
+                    "n_retrievals": n_retrievals,
+                    "n_llm_calls": n_llm_calls,
+                    "used_hyde": used_hyde,
+                }
+                return pred
 
         # 6. Re-ranking léxico + límite por complejidad — idéntico a la línea base.
         passages_reranked = bl._rerank_by_keywords(passages, query)
@@ -334,6 +489,7 @@ class AgenticRAG(dspy.Module):
             "crag_eval_s": crag_eval_s,
             "crag_decision": decision,
             "crag_max_score": max_score,
+            "crag_max_score_reretrieval": max_score_rr,
             "verify_s": verify_s,
             "reretrieve_s": reretrieve_s,
             "grounding_s": 0.0,  # chequeo general (variante A3, LLM): no implementado, igual que robusto desde 2026-10-23

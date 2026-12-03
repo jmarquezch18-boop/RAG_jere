@@ -470,6 +470,10 @@ def _process_and_reply(space_name: str, question: str, student_name: str | None)
         elapsed = time.perf_counter() - t0
 
         answer = pred.answer or "No pude generar una respuesta — intenta de nuevo."
+        # AGREGADO 2026-12-01: el generador escribe en Markdown (**negrita**),
+        # pero Google Chat usa *un asterisco* para negrita y mostraba los
+        # ** literales. Se convierte solo para Chat (el log guarda el original).
+        answer_chat = re.sub(r"\*\*(.+?)\*\*", r"*\1*", answer, flags=re.DOTALL)
 
         history.append({"role": "user", "content": question})
         history.append({"role": "assistant", "content": answer})
@@ -479,7 +483,7 @@ def _process_and_reply(space_name: str, question: str, student_name: str | None)
         print(f"[google_chat] Respondido en {elapsed:.1f}s para {space_name}")
         _log_step_timings(pred)
         _registrar_completo(space_name, student_name, question, pred, elapsed)
-        _publicar_resultado(space_name, placeholder_name, answer)
+        _publicar_resultado(space_name, placeholder_name, answer_chat)
     except Exception as e:
         print(f"[google_chat] ERROR procesando pregunta: {type(e).__name__}: {e}")
         _publicar_resultado(
