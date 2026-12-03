@@ -296,11 +296,18 @@ Antes de iniciar el proceso se debe obtener el **consentimiento**: a través del
 
 ## Orientación individual — medicina general
 
-Si requieres asesoría en salud por medicina general, puedes acudir a **Fase 2, Bloque 3, piso 3** (ubicación temporal del Área de Bienestar/Salud), de lunes a jueves de 8 a 12 m. También puedes programar tu cita para los días martes de 8 a 12 m. en el siguiente enlace: https://calendar.app.google/ZhPUxbjnG8vy6Rn47
+<!-- PENDIENTE VALIDACIÓN YENCY (2026-11-11): el horario de este servicio
+aparece distinto en 3 lugares del documento — esta sección y la
+siguiente dicen "lunes a jueves de 8 a 12 m.", pero la sección
+«Activación de rutas por salud» (arriba) dice "martes de 8 a 12 m." para
+el mismo servicio. No se puede saber cuál es el horario real sin
+confirmar con la fuente — mientras tanto se da la ubicación sin afirmar
+un horario específico, para no citar una hora que podría estar mal. -->
+Si requieres asesoría en salud por medicina general, puedes acudir a **Fase 2, Bloque 3, piso 3** (ubicación temporal del Área de Bienestar/Salud) si estás en el campus. También puedes programar tu cita en el siguiente enlace: https://calendar.app.google/ZhPUxbjnG8vy6Rn47
 
 ## ¿Si estoy en el campus, dónde acudir si me siento enfermo o enferma?
 
-De lunes a jueves de 8 a 12 m., puedes acudir a **Fase 2, Bloque 3, piso 3** (ubicación temporal del Área de Bienestar/Salud) y consultar al profesional de medicina general de turno. Si no puedes desplazarte hasta allí, notifica al personal de vigilancia para que active a la Brigada de Emergencias y al Área de Salud.
+Si estás en el campus, puedes acudir a **Fase 2, Bloque 3, piso 3** (ubicación temporal del Área de Bienestar/Salud) y consultar al profesional de medicina general de turno. Si no puedes desplazarte hasta allí, notifica al personal de vigilancia para que active a la Brigada de Emergencias y al Área de Salud.
 
 Si se trata de una urgencia o emergencia, se activa la ruta de **Área Protegida**: el servicio de vigilancia activará la Brigada de Emergencias y al Área de Salud; el servicio de Área Protegida se activa al **320 524 11 08**, disponible 24 horas, 7 días de la semana (ver sección «Área Protegida» para el detalle).
 
