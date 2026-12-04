@@ -1,9 +1,0 @@
-pregunta,context_recall,answer_recall,hallucination_rate,chunks_k,respuesta
-¿Qué documentos necesito para convalidar una incapacidad médica?,0.947,0.974,0.194,14,"Para convalidar una incapacidad médica en la Universidad Nacional de Colombia, necesitas presentar los siguientes docume"
-¿Qué es la portabilidad en salud y cuándo aplica?,0.915,0.532,0.414,18,La portabilidad en salud es un proceso que permite a los afiliados de una EPS (Entidad Promotora de Salud) tener acceso 
-¿Qué es Primera Escucha y cuántas sesiones incluye?,1.0,0.385,0.391,15,La Primera Escucha es un espacio de atención que ofrece apoyo psicológico inicial para estudiantes. Incluye hasta 3 sesi
-¿Qué debo hacer ante un caso de riesgo suicida en el campus?,0.972,0.417,0.38,16,"En caso de identificar o estar presente cuando alguien muestra signos de riesgo suicida en el campus, debes seguir estos"
-¿Qué es la Línea Vital y para qué sirve?,1.0,0.405,0.348,18,La Línea Vital es un servicio de apoyo que se ofrece a los estudiantes en situaciones de crisis o emergencias relacionad
-¿Cuántos días hábiles tiene el Área de Salud para enviarme el formato ,1.0,0.419,0.364,18,El Área de Salud tiene 5 días hábiles para enviarte el formato de convalidación una vez que recibe toda la información r
-¿Necesito haber ido al médico antes de que el Área de Salud me convali,0.9,0.333,0.294,18,"Sí, necesitas haber ido al médico antes de que el Área de Salud te convalide la excusa. El Área de Salud no emite excusa"
-¿Primera Escucha me da un diagnóstico médico o un tratamiento?,1.0,0.4,0.368,18,"No, la Primera Escucha no te da un diagnóstico médico ni un tratamiento. Es una consulta que ofrece apoyo psicosocial y "

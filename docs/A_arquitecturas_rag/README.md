@@ -11,5 +11,4 @@ Cubre los **Objetivos 1 y 2** del plan (`../0_plan/plan_trabajo_grado.md`).
 | 2.2 | Implementación y evaluación equivalente | Hecho — `src/rag/agentic/`, probado con el arnés real y con mensajes reales en Google Chat |
 | 2.3 | Comparación y selección | Hecho — 6 corridas formales + experimento de modelos nuevos. Análisis completo en [`2.3_comparacion_resultados.md`](2.3_comparacion_resultados.md); historial cronológico de todo lo probado (bueno y malo) en [`2.4_historial_experimentos.md`](2.4_historial_experimentos.md) |
 
-Estado detallado y fechas: `../0_plan/RESUMEN_CONSOLIDADO_TDG.md`. Pendientes reales
-(no solo estado): `../../PENDIENTES.md`.
+Pendientes reales: `../../PENDIENTES.md`.

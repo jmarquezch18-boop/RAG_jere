@@ -37,7 +37,7 @@ metadatos de ChromaDB, ahorrando ~200-400 ms por consulta.
 | Reranker (cross-encoder) | `BAAI/bge-reranker-v2-m3` (568M) |
 | Juez RAGAS (LLM) | `qwen2.5:14b` |
 | Juez RAGAS (embedding) | `nomic-embed-text:latest` |
-| Servidor Ollama | `http://10.125.154.115:11434` (GPU universidad A2000 12 GB) |
+| Servidor Ollama | `http://<IP-GPU-universidad>:11434` (GPU universidad A2000 12 GB) |
 | Vector store | ChromaDB local (`./chroma_db`) |
 | Parser PDF | **Docling 2.x** (reemplaza pdfplumber) |
 | TOP_K retriever | 6 (después del rerank) |
@@ -249,7 +249,7 @@ Para reproducir la corrida exacta:
 python ingest.py --ollama-url http://localhost:11434
 
 # en la red de la U (RAGAS contra GPU universidad)
-python run_all.py --skip-ingest --ollama-url http://10.125.154.115:11434
+python run_all.py --skip-ingest --ollama-url http://<IP-GPU-universidad>:11434
 ```
 
 ---

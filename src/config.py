@@ -86,7 +86,7 @@ if not OLLAMA_URL:
 
 # Rutas (absolutas, ancladas a la raíz del repo — funcionan desde cualquier CWD)
 PDF_PATH: str = str(ROOT / "data" / "pdfs" / "reference" / "Salud1_fuente.md")
-# CAMBIADO 2026-10-19: fuente editable .md (ver BRIEFING_actualizacion_contenido_y_modelos.md)
+# CAMBIADO 2026-10-19: fuente editable .md (ver docs/A_arquitecturas_rag/Validacion_Yency_2026-10-15.md)
 # reemplaza al Salud1.pdf original — contenido corregido y validado por Yency (Actividad 1.2).
 # El .pdf viejo se deja en el repo como referencia histórica, ya no se ingesta por defecto.
 CHROMA_PATH: str = str(ROOT / "data" / "vector_store" / "chroma_db")

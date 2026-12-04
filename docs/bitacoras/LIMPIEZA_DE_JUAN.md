@@ -252,7 +252,7 @@ Paso 6 (aún sin correr, requiere la máquina con Ollama):
 - **`MANUAL_USUARIO.md`**: árbol de directorios actualizado (añade `src/config.py`,
   `tools/`, `docs/referencia/`, `LIMPIEZA_DE_JUAN.md`; quita `integration/webhook.py`,
   `eval_quick.py`, `evaluate.py`, `config/prompts/`). Añadido paso obligatorio
-  `export OLLAMA_URL=...` y `python src/config.py`. URLs `10.4.191.115` de los
+  `export OLLAMA_URL=...` y `python src/config.py`. URLs internas de la GPU de los
   ejemplos → `$OLLAMA_URL`. Ruta del PDF corregida a `data/pdfs/reference/`.
   Quitada la mención "WebHook".
 - **`docs/DOCUMENTACION_PROYECTO.md`**: banner al inicio marcándolo como

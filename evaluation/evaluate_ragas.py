@@ -10,7 +10,7 @@ Métricas:
 Dataset: test_dataset_v2 — 10 preguntas reescritas para medir retriever real
 (vocabulario indirecto, escenarios, multi-hop, ground_truths densos).
 
-Config por defecto: todo corre contra la GPU universitaria (10.4.191.115).
+Config por defecto: todo corre contra la GPU universitaria (URL en OLLAMA_URL).
 Juez: qwen2.5:14b (estable con JSON, buena correlación con jueces mayores).
 RAG LLM: qwen3:8b. Embed: mxbai-embed-large:latest.
 
