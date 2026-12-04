@@ -28,7 +28,7 @@ Plan resumido: [`docs/0_plan/plan_trabajo_grado.md`](docs/0_plan/plan_trabajo_gr
 
 El código y resultados de este repo cubren **ambas arquitecturas del Frente A**
 (línea base y Agentic RAG) más un prototipo de mensajería del Frente B. Qué falta:
-[`PENDIENTES.md`](PENDIENTES.md). Estado detallado: [`docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`](docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md).
+[`PENDIENTES.md`](PENDIENTES.md).
 
 ---
 

@@ -1,7 +1,7 @@
 # Pendientes del TDG
 
 _Actualizado: 2026-11-10 (semana 10-11 de 16 del cronograma). Fuente de las actividades:
-`docs/0_plan/plan_trabajo_grado.md`. Estado detallado: `docs/0_plan/RESUMEN_CONSOLIDADO_TDG.md`.
+`docs/0_plan/plan_trabajo_grado.md`.
 Análisis e interpretación de resultados: `docs/A_arquitecturas_rag/2.3_comparacion_resultados.md`.
 Historial cronológico completo de todo lo probado, bueno y malo, desde el día 1:
 `docs/A_arquitecturas_rag/2.4_historial_experimentos.md`.

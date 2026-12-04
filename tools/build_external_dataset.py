@@ -40,7 +40,7 @@ Dependencias:
     # El resto ya está en requirements.txt
 """
 
-import sys, re, json, argparse, warnings, time, textwrap
+import os, sys, re, json, argparse, warnings, time, textwrap
 from pathlib import Path
 from datetime import datetime
 
@@ -54,7 +54,7 @@ warnings.filterwarnings("ignore", category=UserWarning)
 # ─────────────────────────────────────────────────────────────────────────────
 # CLI
 # ─────────────────────────────────────────────────────────────────────────────
-UNIV_URL = "http://10.4.191.115:11434"
+UNIV_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 
 ap = argparse.ArgumentParser(description="Build dataset QA desde carpeta de PDFs")
 ap.add_argument("--folder",        default="db_externos",

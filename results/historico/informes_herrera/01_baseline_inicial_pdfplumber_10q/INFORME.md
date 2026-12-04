@@ -27,7 +27,7 @@ puntos débiles identificados de cara al siguiente iterado.
 | Modelo de embedding | `qwen3-embedding:4b` |
 | Juez RAGAS (LLM) | `qwen2.5:14b` |
 | Juez RAGAS (embedding) | `nomic-embed-text:latest` |
-| Servidor Ollama | `http://10.244.193.115:11434` (GPU universidad A2000 16 GB) |
+| Servidor Ollama | `http://<IP-GPU-universidad>:11434` (GPU universidad A2000 16 GB) |
 | Vector store | ChromaDB local (`./chroma_db`) |
 | TOP_K retriever | 6 |
 | Dataset de evaluación | `test_dataset_v2.py` (10 preguntas) |

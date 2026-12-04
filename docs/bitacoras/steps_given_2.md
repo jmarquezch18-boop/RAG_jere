@@ -39,7 +39,7 @@ Se verificó archivo por archivo que no faltara ni se duplicara nada.
 bajo `D:\TDG-juan\` (fuera de `RAG\`) fallaron con "Acceso denegado", incluso
 usando modo sin sandbox. `Get-Acl` confirmó: el ACL de esa carpeta solo da
 `FullControl` a `SYSTEM` y `Administradores`; el usuario actual
-(`DESKTOP-NUS3GJ2\AMAMIN`) solo tiene `ReadAndExecute`.
+(el usuario de Windows de esta máquina) solo tiene `ReadAndExecute`.
 **Por qué importa:** esto **no es una restricción de Claude Code** — es un
 permiso real de Windows en esta máquina. Cualquier operación futura que
 intente escribir directamente en `D:\TDG-juan\` (fuera de `RAG\`) va a fallar
@@ -266,7 +266,7 @@ completas), de ahí las ~15 horas.
 
 **Fix aplicado (dos partes):**
 1. **Infraestructura:** se limpió la caché parcial/corrupta de
-   `C:\Users\AMAMIN\.cache\huggingface` y se redirigió `HF_HOME` a
+   `C:\Users\<usuario>\.cache\huggingface` y se redirigió `HF_HOME` a
    `D:\TDG-juan\RAG\_hf_cache` (variable de entorno de usuario, persistente
    — mismo patrón que `OLLAMA_MODELS`). Verificado end-to-end: el reranker
    descarga a `D:`, carga, y el pipeline devuelve 6 chunks + una respuesta

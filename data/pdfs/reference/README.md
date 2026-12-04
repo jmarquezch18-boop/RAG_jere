@@ -2,7 +2,7 @@
 
 **Fuente activa (desde 2026-10-19):** `Salud1_fuente.md` — editable, con las correcciones
 de contenido aplicadas tras la validación de Yency (Actividad 1.2). Ver
-`BRIEFING_actualizacion_contenido_y_modelos.md` (raíz del repo) y `PENDIENTES.md` para el
+`docs/A_arquitecturas_rag/Validacion_Yency_2026-10-15.md` para el
 detalle completo de qué cambió (ubicación, Línea Vital, Positivamente a tu Lado, póliza
 #533 Opción 4, consolidación Excusa+Incapacidad).
 

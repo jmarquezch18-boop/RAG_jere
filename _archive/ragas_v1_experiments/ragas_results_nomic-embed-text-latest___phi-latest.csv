@@ -1,9 +1,0 @@
-pregunta,context_recall,answer_recall,hallucination_rate,chunks_k,respuesta
-¿Qué documentos necesito para convalidar una incapacidad médica?,0.947,0.026,1.0,16,You will also need to submit your medical records and a doctor's note for approval.
-¿Qué es la portabilidad en salud y cuándo aplica?,0.0,0.0,1.0,0,[ERROR: AdapterParseError]
-¿Qué es Primera Escucha y cuántas sesiones incluye?,1.0,0.0,1.0,13,You can use the chatbot to ask questions about the university's services or resources.
-¿Qué debo hacer ante un caso de riesgo suicida en el campus?,1.0,0.028,0.909,16,The student should immediately report the situation to the university's counseling center and seek help from a mental he
-¿Qué es la Línea Vital y para qué sirve?,1.0,0.054,0.85,18,"The Línea Vital is a service provided by the university's healthcare center for students, faculty, and staff. It offers "
-¿Cuántos días hábiles tiene el Área de Salud para enviarme el formato ,0.0,0.0,1.0,0,[ERROR: AdapterParseError]
-¿Necesito haber ido al médico antes de que el Área de Salud me convali,0.867,0.333,0.444,18,"Sí, es importante que el estudiante asista a su EPS y comienza a buscar los soportes de salud en lugar del médico antes "
-¿Primera Escucha me da un diagnóstico médico o un tratamiento?,1.0,0.05,1.0,16,"No, I am not seeking medical diagnosis or treatment."

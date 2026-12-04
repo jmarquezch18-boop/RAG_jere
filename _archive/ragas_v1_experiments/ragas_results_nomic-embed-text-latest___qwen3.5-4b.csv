@@ -1,9 +1,0 @@
-pregunta,context_recall,answer_recall,hallucination_rate,chunks_k,respuesta
-¿Qué documentos necesito para convalidar una incapacidad médica?,0.947,0.0,0.0,14,
-¿Qué es la portabilidad en salud y cuándo aplica?,0.915,0.0,0.0,14,
-¿Qué es Primera Escucha y cuántas sesiones incluye?,1.0,0.0,0.0,13,
-¿Qué debo hacer ante un caso de riesgo suicida en el campus?,0.972,0.0,0.0,15,
-¿Qué es la Línea Vital y para qué sirve?,1.0,1.0,0.033,14,"La Línea Vital es el servicio oficial de atención en salud mental de la Gobernación del Cesar en Valledupar, disponible "
-¿Cuántos días hábiles tiene el Área de Salud para enviarme el formato ,1.0,0.097,0.0,18,5 días hábiles.
-¿Necesito haber ido al médico antes de que el Área de Salud me convali,0.867,0.0,0.0,18,
-¿Primera Escucha me da un diagnóstico médico o un tratamiento?,1.0,0.0,0.0,14,
