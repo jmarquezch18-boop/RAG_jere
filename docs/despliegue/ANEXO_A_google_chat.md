@@ -90,9 +90,14 @@ Para comprobarlo:
 `GOOGLE_CHAT_WEBHOOK_URL` sirve para verificar que los eventos vienen de Google.
 Sin esa variable, cualquiera que conozca la URL podría enviarle mensajes al bot.
 
-> **Script de arranque:** en el PC del laboratorio, los cuatro pasos se juntaron
-> en `lanzar_google_chat.bat`. No se versiona porque contiene datos de la
-> cuenta. Para recrearlo, basta con poner los comandos anteriores en un `.bat`.
+> **Script de arranque:** los cuatro pasos se juntan en `lanzar_google_chat.bat`,
+> que no se versiona porque contiene datos de la cuenta. Para crearlo, copia
+> `tools/plantilla_lanzar_google_chat.bat` con ese nombre y llena los tres datos
+> (ver la [guía de puesta en marcha](GUIA_PUESTA_EN_MARCHA.md), paso 8).
+>
+> **ngrok:** tampoco está en el repositorio. Hay que instalarlo, registrar el
+> token de la cuenta con `ngrok config add-authtoken <token>` (es secreto) y
+> reclamar el dominio fijo gratuito en el panel de ngrok.
 
 El PC tiene que estar **encendido** mientras el bot esté disponible.
 

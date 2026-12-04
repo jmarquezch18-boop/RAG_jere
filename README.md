@@ -186,8 +186,14 @@ debería revisarlo el Área de Salud.
 
 ### 6.1 Google Chat (forma principal de uso)
 
-Resumen. El montaje completo, paso a paso, está en el
-**[Anexo A](docs/despliegue/ANEXO_A_google_chat.md)**.
+Resumen. Si es la primera vez, sigue la
+**[guía de puesta en marcha](docs/despliegue/GUIA_PUESTA_EN_MARCHA.md)**. El
+detalle técnico está en el **[Anexo A](docs/despliegue/ANEXO_A_google_chat.md)**.
+
+Hay dos cosas que **no están en el repositorio** y hay que preparar en cada PC:
+**ngrok** (programa, token secreto y dominio fijo) y el archivo de arranque
+**`lanzar_google_chat.bat`**, que se crea a partir de
+`tools/plantilla_lanzar_google_chat.bat`.
 
 ```powershell
 # 1. Credenciales (vencen: repetir cada día de uso)
@@ -315,6 +321,7 @@ run_all.py                 orquestador ingesta + evaluación
 
 | Anexo | Contenido |
 |---|---|
+| [Guía de puesta en marcha](docs/despliegue/GUIA_PUESTA_EN_MARCHA.md) | Paso a paso para quien nunca ha montado el chatbot, con el `.bat` de arranque |
 | [A. Despliegue en Google Chat](docs/despliegue/ANEXO_A_google_chat.md) | Proyecto de Google Cloud, cuenta de servicio, túnel, modo Pub/Sub, encuesta, hoja de ruta a producción |
 | [B. Solución de problemas](docs/despliegue/ANEXO_B_solucion_problemas.md) | Errores conocidos y cómo se resolvieron |
 | [Comparación de arquitecturas](docs/A_arquitecturas_rag/2.3_comparacion_resultados.md) | Resultados RAGAS y elección |
