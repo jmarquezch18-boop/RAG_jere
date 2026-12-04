@@ -36,3 +36,14 @@ pandas>=2.0.0
 requests>=2.31.0
 
 google-cloud-pubsub>=2.20  # Google Chat por Pub/Sub (src/channels/google_chat/pubsub_worker.py)
+
+# === Prototipo Google Chat (src/channels/google_chat/) ===
+fastapi>=0.110
+uvicorn>=0.29
+google-auth>=2.30
+
+# === Encuesta de la prueba con usuarios (tools/exportar_encuesta_excel.py) ===
+openpyxl>=3.1
+
+# === Pruebas unitarias (tests/) ===
+pytest>=8.0
