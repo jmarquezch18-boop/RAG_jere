@@ -1,0 +1,458 @@
+% Informe final de pasantía — Chatbot de Salud UNAL La Paz
+% Compilar con: pdflatex main.tex (dos veces)  ·  o subir la carpeta completa a Overleaf
+\documentclass[journal,onecolumn,11pt]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\definecolor{acento}{HTML}{2B6CB0}
+\definecolor{gris}{HTML}{8A8F98}
+\definecolor{grisclaro}{HTML}{C9CCD1}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\title{Evaluación comparativa de arquitecturas RAG y despliegue en Google Chat de un chatbot de salud universitaria\\[4pt]
+\large Informe final de pasantía --- Área de Salud, Bienestar Universitario, Universidad Nacional de Colombia, Sede La Paz}
+
+\author{[Nombre completo del estudiante]%
+\thanks{Pasantía (práctica de extensión) en el Área de Salud de la Dirección de Bienestar Universitario, Sede La Paz, periodo 2026-2S (24 de agosto al 12 de diciembre de 2026). Repositorio del proyecto: \url{https://github.com/jmarquezch18-boop/RAG_jere}.}}
+
+\markboth{Informe final de pasantía, Universidad Nacional de Colombia, Sede La Paz, diciembre de 2026}{}
+
+\maketitle
+
+\begin{abstract}
+Este informe recoge la pasantía realizada en el Área de Salud de Bienestar Universitario de la Universidad Nacional de Colombia, Sede La Paz. Partí de un chatbot de generación aumentada por recuperación (RAG) heredado que no se podía reproducir ni medir de forma confiable. Primero lo dejé reproducible y lo medí con RAGAS sobre 93 preguntas validadas por la tutora del Área. Después diseñé un RAG agéntico liviano que solo ejecuta los pasos costosos cuando la evidencia recuperada es débil, y lo comparé con la línea base en condiciones equivalentes. Por último, lo desplegué en Google Chat dentro del dominio institucional y lo probé con usuarios reales. La configuración elegida responde en 7.5~s frente a 15.6~s de la línea base, con una fidelidad de 0.920 frente a 0.893; una prueba de bootstrap pareado indica que la diferencia real es la velocidad y que la calidad es equivalente. En la prueba con usuarios participaron 27 personas (111 mensajes); quienes respondieron la encuesta calificaron la utilidad con 4.5 y la confianza con 4.7 sobre 5. La prueba reveló fallas que la evaluación automática no detecta, sobre todo preguntas que el documento base no cubre.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Generación aumentada por recuperación, RAG agéntico, chatbot de salud, RAGAS, Google Chat, datos sensibles.
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introducción}
+
+\subsection{Contexto}
+El Área de Salud de Bienestar Universitario de la Sede La Paz atiende consultas de los estudiantes sobre trámites y servicios: convalidación de excusas médicas, póliza de accidentes, portabilidad de la EPS, atención en salud mental, derechos sexuales y reproductivos y rutas de emergencia en el campus. Muchas consultas se repiten y su respuesta ya está escrita en documentos del Área, pero el estudiante no siempre sabe dónde buscarla.
+
+En el semestre 2026-1S, Herrera Acuña construyó un chatbot RAG que respondía esas preguntas a partir de un documento oficial del Área. Ese sistema es el punto de partida de esta pasantía. Cuando lo recibí, funcionaba en el equipo de su autor, pero la configuración estaba repartida en varios archivos con valores que se contradecían, buena parte de los resultados guardados no se podía regenerar y no había forma de que un estudiante lo usara fuera de una interfaz de pruebas.
+
+\subsection{Problema}
+La pasantía buscó responder dos preguntas prácticas. ¿Una arquitectura RAG más reciente, con agentes que decidan cómo recuperar y verificar la información, mejora al chatbot heredado en calidad o en tiempo de respuesta? ¿Qué hace falta, técnica y normativamente, para que los estudiantes lo usen desde un canal de mensajería, teniendo en cuenta que sus preguntas son datos de salud?
+
+\subsection{Objetivos}
+\textbf{Objetivo general.} Evaluar comparativamente arquitecturas RAG avanzadas aplicadas al chatbot de salud y adelantar los procesos técnicos, normativos y de diseño para su integración con canales de mensajería.
+
+\textbf{Objetivos específicos.}
+\begin{enumerate}
+\item Caracterizar el sistema RAG base: documentarlo, construir un conjunto de evaluación validado y medir su desempeño.
+\item Diseñar, implementar y validar una arquitectura RAG agéntica, y compararla con la línea base en condiciones equivalentes.
+\item Documentar los requisitos técnicos y normativos de los canales de mensajería, construir un prototipo de conexión y proponer una hoja de ruta para su puesta en producción.
+\end{enumerate}
+
+% =====================================================================
+\section{Marco teórico}
+
+\subsection{Modelos de lenguaje y alucinación}
+Un modelo de lenguaje de gran tamaño (LLM) genera texto prediciendo la siguiente palabra a partir de lo aprendido en su entrenamiento. Por eso puede producir respuestas fluidas pero falsas, fenómeno conocido como alucinación~\cite{ji2023}. En un chatbot de salud esto es grave: un teléfono, un horario o un trámite inventado puede llevar a un estudiante a un lugar equivocado en una urgencia.
+
+\subsection{Generación aumentada por recuperación}
+RAG reduce ese riesgo haciendo que el modelo responda a partir de fragmentos recuperados de una fuente confiable~\cite{lewis2020,gao2024survey}. Dada una pregunta $x$, un recuperador $p_\eta$ selecciona los $k$ fragmentos $z$ más relevantes y el generador $p_\theta$ produce la respuesta $y$ condicionada a ellos:
+\begin{equation}
+p(y \mid x) \approx \sum_{z \in \operatorname{top-}k(x)} p_\eta(z \mid x)\, p_\theta(y \mid x, z).
+\end{equation}
+En la práctica, sistemas como el de este trabajo concatenan los $k$ fragmentos en el contexto del generador y le piden responder solo con esa información.
+
+\subsection{Recuperación densa y reordenamiento}
+La recuperación densa representa cada fragmento $d$ y cada pregunta $q$ como vectores $E(\cdot)$ y mide su parecido con la similitud coseno:
+\begin{equation}
+\operatorname{sim}(q, d) = \frac{E(q) \cdot E(d)}{\lVert E(q) \rVert \, \lVert E(d) \rVert}.
+\end{equation}
+Esta búsqueda es rápida, pero compara pregunta y fragmento por separado. Un reordenador (\emph{reranker}) de tipo \emph{cross-encoder} lee la pareja completa y produce un puntaje más preciso~\cite{nogueira2019}. Se usaron BAAI/bge-reranker-v2-m3 en la línea base y Qwen3-Reranker-0.6B en la configuración final~\cite{zhang2025qwen3}, normalizados con una sigmoide:
+\begin{equation}
+s(q, d) = \sigma\big(f_{\mathrm{CE}}(q, d)\big) = \frac{1}{1 + e^{-f_{\mathrm{CE}}(q, d)}}.
+\end{equation}
+
+\subsection{HyDE}
+Las preguntas de los estudiantes suelen usar palabras distintas a las del documento oficial. HyDE propone que un LLM escriba primero una respuesta hipotética y buscar con el embedding de ese texto, que se parece más a los fragmentos reales~\cite{gao2023hyde}. Mejora la recuperación, pero agrega una llamada completa a un modelo antes de buscar.
+
+\subsection{RAG agéntico}
+Un RAG agéntico incorpora componentes que deciden durante el proceso si recuperar, cómo reformular la búsqueda o si la información alcanza para responder~\cite{singh2025}. Adaptive-RAG aplica una estrategia distinta según la complejidad de la pregunta~\cite{jeong2024}; CRAG usa un evaluador liviano que califica los documentos como correctos, ambiguos o incorrectos~\cite{yan2024}; Self-RAG entrena al modelo para criticar su propia salida~\cite{asai2024}. Arquitecturas multiagente más pesadas como MA-RAG~\cite{nguyen2025} reparten la tarea entre varios agentes, a costa de más llamadas a modelos.
+
+\subsection{Evaluación con RAGAS}
+RAGAS evalúa sistemas RAG con un LLM como juez~\cite{es2024}. Sus cuatro métricas principales, entre 0 y 1, son:
+\begin{align}
+F &= \frac{\lvert \{ a_i \in A : C \models a_i \} \rvert}{\lvert A \rvert}, &
+AR &= \frac{1}{n} \sum_{i=1}^{n} \cos\big(E(q_i), E(q)\big),\\[4pt]
+CP@K &= \frac{\sum_{k=1}^{K} \mathrm{Precision@}k \cdot v_k}{\sum_{k=1}^{K} v_k}, &
+CR &= \frac{\lvert \{ g_j \in G : C \models g_j \} \rvert}{\lvert G \rvert},
+\end{align}
+donde $A$ son las afirmaciones de la respuesta, $C$ el contexto recuperado, $q_i$ preguntas generadas a partir de la respuesta, $v_k=1$ si el fragmento en la posición $k$ es relevante y $G$ las oraciones de la respuesta de referencia. $F$ es la fidelidad, $AR$ la relevancia de la respuesta, $CP$ la precisión del contexto y $CR$ la exhaustividad (\emph{recall}) del contexto.
+
+\subsection{El LLM como juez}
+Un LLM permite calificar cientos de respuestas sin anotadores, pero tiene sesgos propios y puede comportarse distinto según el modelo~\cite{zheng2023}. Por eso parte de la evaluación se repitió con un segundo juez.
+
+\subsection{Bootstrap pareado y corrección de Holm}
+Para cada pregunta $i$ se calcula la diferencia $d_i$ entre dos sistemas; se remuestrean las preguntas con reemplazo $B=10\,000$ veces y el intervalo de confianza se toma de los percentiles~\cite{efron1993}:
+\begin{equation}
+\bar{d} = \frac{1}{N} \sum_{i=1}^{N} d_i, \qquad IC_{95\%} = \big[\, \bar{d}^{*}_{(0.025)},\; \bar{d}^{*}_{(0.975)} \,\big].
+\end{equation}
+Si el intervalo no contiene el cero, la diferencia se considera real. Los valores $p$ de las varias métricas se ajustaron con el método de Holm~\cite{holm1979}.
+
+\subsection{Marco normativo}
+La Ley 1581 de 2012 clasifica los datos relativos a la salud como sensibles: su tratamiento exige autorización previa, expresa e informada y limitarse a lo necesario~\cite{ley1581}. Cualquier canal que reciba preguntas de salud queda sujeto a esas condiciones, incluida la transferencia de datos fuera del país.
+
+\subsection{Trabajos relacionados}
+Los estudios aplicados de RAG en salud publicados en revistas de alto impacto construyen el sistema sobre una fuente confiable y lo evalúan en dos frentes, uno automático y uno humano (Tabla~\ref{tab:relacionados}).
+
+\begin{table}[!t]
+\centering
+\caption{Trabajos aplicados cercanos}
+\label{tab:relacionados}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}p{2.6cm}LLL@{}}
+\toprule
+Estudio & Dominio & Evaluación automática & Evaluación humana & Hallazgo relevante \\
+\midrule
+Kresevic et al. \cite{kresevic2024} & Guías de hepatitis C & Similitud con respuestas expertas & 2 hepatólogos, 20 preguntas $\times$ 5 & Exactitud de 43\,\% a 99\,\% con las guías en contexto \\
+Wada et al. \cite{wada2025} & Medios de contraste & LLM como juez, 100 consultas & Un radiólogo & RAG eliminó las alucinaciones (8\,\% a 0\,\%); radiólogo y jueces LLM ordenaron distinto \\
+Baur et al. \cite{baur2025} & Ortopedia & RAGAS, 100 consultas & 30 participantes, Likert de 5 puntos & Desplegado con más de 9500 interacciones reales \\
+Zaman et al. \cite{zaman2026} & Salud de la mujer & Análisis lingüístico & 243 participantes, cuestionarios estandarizados & Diseño orientado a empatía y confianza \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Este trabajo se ubica en la misma línea con tres diferencias: todo corre en un equipo local con modelos de 4B parámetros, la comparación entre arquitecturas se probó con estadística pareada y el despliegue se hizo dentro del ecosistema institucional por razones normativas. Su principal debilidad frente a esos estudios es la evaluación humana: no hubo un panel de expertos que calificara las respuestas a ciegas.
+
+% =====================================================================
+\section{Metodología}
+
+\subsection{Entorno}
+Todo corre localmente: los modelos con Ollama y la base vectorial con ChromaDB. Las pruebas se hicieron en el equipo con GPU del laboratorio (Windows, NVIDIA RTX A5000 de 24~GB), compartido con compañeros que entrenaban sus propios modelos; por eso trabajé buena parte del tiempo en remoto, cuando el equipo quedaba libre. La configuración se concentró en un único archivo (\texttt{src/config.py}) y la generación se programó con DSPy~\cite{khattab2024}.
+
+\subsection{Base de conocimiento y conjunto de evaluación}
+La fuente es el documento oficial del Área, convertido a texto editable para aplicar las correcciones de la tutora. Docling~\cite{auer2024} lo divide por secciones en fragmentos de hasta 1400 caracteres, más finos en salud mental y derechos sexuales y reproductivos, que se indexan con \texttt{mxbai-embed-large}.
+
+Se construyeron 93 preguntas con respuesta de referencia (v2: 15; v5: 78). Yency, tutora del Área, ayudó a formularlas a partir de dudas reales y las revisó el 15 de octubre; esa revisión también corrigió la base de conocimiento, que se volvió a indexar antes de la comparación final. Antes de cada corrida, el evaluador descarta las preguntas para las que la búsqueda no encuentra contexto; por eso de las 78 de v5 se evaluaron 58 en la línea base y la variante anterior, y 69 en la robusta.
+
+\subsection{Sistemas comparados}
+\begin{itemize}
+\item \textbf{Línea base:} RAG heredado con enrutador por palabras clave, HyDE en todas las preguntas y reranker.
+\item \textbf{Agentic anterior} (variante A1-rápida): HyDE solo cuando hace falta y evaluación tipo CRAG con el puntaje del reranker.
+\item \textbf{Agentic robusto:} la anterior más enrutador semántico, verificaciones adicionales y chequeo de fundamentación.
+\item \textbf{Variantes con modelos nuevos:} las agénticas con \texttt{qwen3.5:4b} y Qwen3-Reranker-0.6B.
+\end{itemize}
+Se mantuvieron fijos la base de conocimiento, el embedding, el juez y los conjuntos de preguntas. La variante A1-rápida decide según el puntaje máximo del reranker:
+\begin{equation}
+\text{acción}(s_{\max}) =
+\begin{cases}
+\text{sintetizar directamente} & s_{\max} \geq 0.90,\\
+\text{consultar al verificador LLM} & 0.30 \leq s_{\max} < 0.90,\\
+\text{reintentar la búsqueda con HyDE} & s_{\max} < 0.30.
+\end{cases}
+\end{equation}
+Los umbrales se calibraron con la distribución real en 82 preguntas (mediana 0.945, percentil 25 de 0.817, percentil 10 de 0.235): cerca de dos tercios de las preguntas se responden sin pasos adicionales y solo el 10\,\% más bajo dispara una nueva búsqueda.
+
+\subsection{Protocolo}
+Cada sistema se corrió tres veces por conjunto, con \texttt{qwen3:14b} como juez; una muestra se recalificó con \texttt{llama3.1:8b}. Además de RAGAS se contaron los \emph{datos inventados}: respuestas que citan un teléfono ausente del contexto recuperado. Las diferencias se probaron con bootstrap pareado.
+
+\subsection{Prueba con usuarios}
+Entre el 30 de noviembre y el 3 de diciembre, compañeros de la sede usaron el chatbot en Google Chat con sus propias preguntas. Me acerqué a cada persona para explicarle cómo agregar el bot y qué podía preguntarle. Al agregarlo, el bot avisa que es un prototipo, que las conversaciones se guardan para evaluarlo y que no se deben escribir datos personales reales. Al cierre envía dos preguntas de 1 a 5 (utilidad y confianza) y un espacio para comentarios.
+
+% =====================================================================
+\section{Resultados}
+
+\subsection{Objetivo 1: línea base reproducible}
+La limpieza dejó una línea base que cualquiera puede volver a correr: configuración en un solo archivo, separación de los resultados no reproducibles (cerca del 40\,\%) y estado congelado en git (\texttt{baseline-limpio-v1}). Con la base original obtuvo una fidelidad de 0.845 y 16.4~s por respuesta en v5. La Fig.~\ref{fig:pasos} muestra que HyDE consumía el 45\,\% del tiempo.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.82\linewidth, height=4.6cm, bar width=11pt,
+  xmin=0, xmax=8.8, xlabel={Tiempo medio por respuesta (s)},
+  symbolic y coords={Reranker,Embedding y búsqueda,Generación,Hipótesis HyDE},
+  ytick={Reranker,Embedding y búsqueda,Generación,Hipótesis HyDE}, ymin=Reranker, ymax={Hipótesis HyDE}, y tick label style={font=\small}, x tick label style={font=\small},
+  nodes near coords, nodes near coords style={font=\small},
+  every node near coord/.append style={/pgf/number format/fixed,/pgf/number format/precision=1},
+  axis x line*=bottom, axis y line*=left, enlarge y limits=0.18, bar shift=0pt]
+\addplot[fill=grisclaro,draw=none] coordinates {(0.68,Reranker) (2.13,Embedding y búsqueda) (5.94,Generación)};
+\addplot[fill=acento,draw=none] coordinates {(7.04,Hipótesis HyDE)};
+\end{axis}
+\end{tikzpicture}
+\caption{Tiempo medio por paso de la línea base (v5, 3 corridas, 234 respuestas). HyDE es el paso más lento: 7.0~s de 15.8~s.}
+\label{fig:pasos}
+\end{figure}
+
+\subsection{Objetivo 2: RAG agéntico}
+La Fig.~\ref{fig:arquitectura} muestra la arquitectura final. Entre el 25 de septiembre y el 11 de noviembre registré 25 experimentos con fecha, resultado y evidencia, y luego 5 más con preguntas reales. Los decisivos fueron: la recalibración de los umbrales CRAG (la nueva búsqueda nunca se activaba porque se suponían puntajes sin límite); el enrutador semántico, que corrigió 9 de 108 preguntas mal clasificadas; desactivar el razonamiento de \texttt{qwen3.5:4b}, que gastaba todos los tokens sin escribir respuesta; reescribir los ejemplos few-shot, que contenían datos ausentes del documento que el modelo copiaba; y llevar el chequeo de teléfonos a la variante anterior.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 8mm,
+  caja/.style={rectangle, rounded corners=3pt, draw=gris, align=center, font=\small, minimum width=5.4cm, minimum height=9mm, inner sep=3pt},
+  lado/.style={rectangle, rounded corners=3pt, draw=gris, align=center, font=\small, minimum width=3.4cm, minimum height=9mm, inner sep=3pt},
+  final/.style={caja, draw=acento, fill=acento!12, line width=1pt},
+  decision/.style={diamond, aspect=2.2, draw=gris, font=\small, inner sep=1pt},
+  flecha/.style={-{Stealth[length=2mm]}, draw=gris, line width=0.6pt},
+  etiq/.style={font=\scriptsize, text=gris}]
+\node[caja] (chat) {\textbf{Estudiante escribe en Google Chat}\\cuenta @unal.edu.co};
+\node[caja, below=of chat] (srv) {\textbf{Servidor FastAPI vía túnel ngrok}\\publica «Escribiendo...» de inmediato};
+\node[caja, below=of srv] (enr) {\textbf{Enrutador semántico}\\sin llamar a un LLM};
+\node[lado, right=of enr] (fija) {\textbf{Respuesta fija}\\saludos, fuera de tema, síntomas};
+\node[caja, below=of enr] (rec) {\textbf{Recuperación adaptativa}\\simple: vectorial · compleja: + HyDE};
+\node[caja, below=of rec] (rr) {\textbf{Reranker Qwen3-Reranker-0.6B}\\20 candidatos $\rightarrow$ 6 fragmentos};
+\node[decision, below=7mm of rr] (dec) {puntaje máx.};
+\node[lado, right=16mm of dec] (ver) {\textbf{Verificador (llama3.2)}\\¿alcanza el contexto?};
+\node[lado, left=16mm of dec] (rei) {\textbf{Reintento}\\con HyDE (1 vez)};
+\node[caja, below=7mm of dec] (sin) {\textbf{Síntesis con qwen3.5:4b}\\reglas + 5 ejemplos con texto real};
+\node[caja, below=of sin] (tel) {\textbf{Chequeo de teléfonos}\\bloquea números sin respaldo};
+\node[final, below=of tel] (resp) {\textbf{Respuesta en Google Chat}\\edita el mensaje «Escribiendo...»};
+\draw[flecha] (chat) -- (srv);
+\draw[flecha] (srv) -- (enr);
+\draw[flecha] (enr) -- (fija);
+\draw[flecha] (enr) -- (rec);
+\draw[flecha] (rec) -- (rr);
+\draw[flecha] (rr) -- (dec);
+\draw[flecha] (dec) -- node[etiq, above]{0.30 a 0.90} (ver);
+\draw[flecha] (dec) -- node[etiq, above]{bajo 0.30} (rei);
+\draw[flecha] (rei.north) |- (rr.west);
+\draw[flecha] (dec) -- node[etiq, right]{$\geq$ 0.90} (sin);
+\draw[flecha] (ver.south) |- (sin.east);
+\draw[flecha] (sin) -- (tel);
+\draw[flecha] (tel) -- (resp);
+\node[etiq, below=1mm of rei, align=center] {si sigue bajo 0.10:\\derivación fija};
+\end{tikzpicture}
+\caption{Arquitectura del chatbot (Agentic anterior + modelos nuevos): solo las preguntas con evidencia débil pagan los pasos costosos.}
+\label{fig:arquitectura}
+\end{figure}
+
+La Tabla~\ref{tab:comparacion} resume la comparación final sobre v5 con la base corregida.
+
+\begin{table*}[!t]
+\centering
+\caption{Comparación de los cinco sistemas en v5 (media $\pm$ desviación estándar entre tres corridas)}
+\label{tab:comparacion}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Sistema & $N$ & Fidelidad & Relevancia & Precisión ctx & Recall ctx & Latencia (s) & Datos inventados \\
+\midrule
+Línea base & 58 & 0.893 $\pm$ 0.017 & 0.670 $\pm$ 0.005 & 0.875 $\pm$ 0.010 & 0.950 $\pm$ 0.010 & 15.6 $\pm$ 0.1 & 1/219 \\
+Agentic anterior & 58 & 0.915 $\pm$ 0.014 & 0.665 $\pm$ 0.008 & 0.844 $\pm$ 0.011 & 0.925 $\pm$ 0.016 & 7.8 $\pm$ 0.1 & 2/219 \\
+Agentic robusto & 69 & 0.891 $\pm$ 0.015 & 0.632 $\pm$ 0.008 & 0.834 $\pm$ 0.012 & 0.950 $\pm$ 0.018 & 18.3 $\pm$ 0.1 & 0/252 \\
+\textbf{Anterior + modelos nuevos (elegido)} & 58 & \textbf{0.920 $\pm$ 0.006} & 0.623 $\pm$ 0.001 & 0.833 $\pm$ 0.006 & 0.944 $\pm$ 0.009 & \textbf{7.5 $\pm$ 0.0} & 1/292 \\
+Robusto + modelos nuevos & 69 & 0.926 $\pm$ 0.008 & 0.616 $\pm$ 0.006 & 0.818 $\pm$ 0.002 & 0.946 $\pm$ 0.021 & 16.2 $\pm$ 0.0 & 0/336 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+La desviación entre corridas es menor de 0.02 en todas las métricas, así que las diferencias no se explican por repetir la evaluación. La variación entre preguntas es mayor: el IC del 95\,\% de la fidelidad va de 0.860 a 0.927 en la línea base y de 0.889 a 0.948 en el sistema elegido (Fig.~\ref{fig:compromiso}).
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\linewidth, height=6.2cm,
+  xmin=0, xmax=22, ymin=0.84, ymax=0.96,
+  xlabel={Latencia media por respuesta (s)}, ylabel={Fidelidad},
+  ytick={0.84,0.86,...,0.96}, yticklabel style={/pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=2},
+  tick label style={font=\small}, label style={font=\small},
+  grid=major, grid style={grisclaro!60}, axis lines*=left]
+\addplot[only marks, mark=*, mark size=2.4pt, color=gris,
+  error bars/.cd, x dir=both, x explicit, y dir=both, y explicit, error bar style={color=gris}]
+  coordinates {
+  (15.612,0.893) +- (0.33,0.034)
+  (7.765,0.915) +- (1.24,0.036)
+  (18.266,0.891) +- (2.17,0.037)
+  (16.194,0.926) +- (2.24,0.028)};
+\addplot[only marks, mark=*, mark size=3pt, color=acento,
+  error bars/.cd, x dir=both, x explicit, y dir=both, y explicit, error bar style={color=acento}]
+  coordinates {(7.462,0.920) +- (1.15,0.030)};
+\node[font=\scriptsize, anchor=east, text=gris] at (axis cs:15.0,0.893) {Línea base};
+\node[font=\scriptsize, anchor=west, text=gris] at (axis cs:9.3,0.913) {Agentic anterior};
+\node[font=\scriptsize, anchor=north west, text=gris] at (axis cs:18.4,0.886) {Agentic robusto};
+\node[font=\scriptsize, anchor=east, text=gris] at (axis cs:13.7,0.926) {Robusto + nuevos};
+\node[font=\scriptsize\bfseries, anchor=north west, text=acento] at (axis cs:7.9,0.906) {Elegido};
+\end{axis}
+\end{tikzpicture}
+\caption{Latencia frente a fidelidad. Bigotes: IC del 95\,\% por bootstrap sobre las preguntas (simétricos aproximados). Los sistemas rápidos alcanzan la misma fidelidad en la mitad del tiempo.}
+\label{fig:compromiso}
+\end{figure}
+
+\textbf{Prueba estadística.} El bootstrap pareado (10\,000 remuestreos, corrección de Holm) muestra que, frente a la línea base, la única diferencia real del Agentic anterior es la latencia: 7~s menos, IC 95\,\% $[-8.1, -5.9]$~s. En calidad no se detecta diferencia; la conclusión correcta es ``igual de bueno y el doble de rápido''. Con los modelos nuevos, el costo real es una baja de la relevancia de respuesta de $-0.035$ (IC $[-0.053, -0.018]$).
+
+\textbf{Lectura de las métricas.} El segundo juez fue más estricto en fidelidad en 5 de 6 muestras y subió la relevancia entre 0.13 y 0.21. Por eso cito el recall y la precisión de contexto como están, la fidelidad con cautela y la relevancia solo como referencia. Creo que esto debe probarse más: un juez de mayor tamaño muestra la tendencia, pero el impacto real de un cambio solo lo muestra una persona usando el sistema.
+
+\subsection{Objetivo 3: integración con Google Chat}
+El plan original proponía WhatsApp. Lo cambié por Google Chat porque, con datos de salud, WhatsApp y Telegram implican transferir la información a un encargado externo fuera del país, mientras que Google Chat la mantiene dentro del Workspace de la universidad (Tabla~\ref{tab:canales}). El análisis normativo es un resumen de trabajo, no un concepto jurídico.
+
+\begin{table}[!t]
+\centering
+\caption{Comparación de canales de mensajería}
+\label{tab:canales}
+\small
+\begin{tabularx}{\linewidth}{@{}lLLL@{}}
+\toprule
+Criterio & WhatsApp Business & Telegram & Google Chat \\
+\midrule
+Montaje & Alto: verificación de negocio, número dedicado, plantillas & Bajo: un token & Medio: cuenta y proyecto del dominio \\
+Costo & Por conversación & Gratis & Incluido en Workspace \\
+Datos & Meta, en el exterior & Telegram, en el exterior & Ecosistema UNAL \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El servidor recibe cada mensaje, publica de inmediato ``Escribiendo...'', procesa la pregunta en otro hilo y edita ese mismo mensaje con la respuesta, porque Google Chat espera confirmación inmediata. Recuerda 4 turnos por conversación (se borran tras 30 minutos sin actividad). La primera conversación completa funcionó el 12 de octubre. Montarlo costó más que programarlo: con Gmail no se podía compartir la app; Google exigió condiciones del servicio, política de privacidad y página de soporte; la organización bloquea las claves de cuenta de servicio, así que se usan credenciales del usuario que vencen a diario; y un reloj adelantado unas cuatro horas hacía que Google rechazara todos los mensajes.
+
+\subsection{Prueba con usuarios}
+Participaron 27 personas: 26 hicieron al menos una pregunta y 11 más de tres, con 111 mensajes en total y una mediana de 20~s por respuesta (9 de cada 10 en menos de 38~s). De las 20 personas que recibieron la encuesta, 10 calificaron; todas dieron 4 o 5: utilidad 4.5 de promedio (mediana 4.5) y confianza 4.7 (mediana 5). Un total de 33 de los 111 mensajes recibió la respuesta fija de derivación. La Tabla~\ref{tab:hallazgos} resume los errores que RAGAS no capta, porque su conjunto solo tiene preguntas que el documento sí responde.
+
+\begin{table}[!t]
+\centering
+\caption{Hallazgos de la prueba con usuarios}
+\label{tab:hallazgos}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}LL@{}}
+\toprule
+Caso real & Qué pasó & Ajuste \\
+\midrule
+``Alo'', ``me duele la esplada'' & Con relevancia casi nula, el modelo inventó instrucciones & Si nada supera 0.10 tras reintentar, texto fijo de derivación \\
+``Estoy triste, tengo miedo'' & El texto fijo sonaba frío & Mensajes emocionales siempre van al modelo \\
+``Me disloqué un brazo'' & Solo decía que no tenía información & Texto fijo que remite a Área Protegida o a la EPS \\
+``¿Qué hago si me pica una culebra?'' & El chequeo bloqueó el número correcto de Área Protegida & Pendiente: permitir números oficiales \\
+``Licencia de maternidad'', ``paz y salvo'' & Temas fuera del documento & Pendiente: ampliar la base \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Discusión y lecciones aprendidas}
+
+\subsection{Más agentes no siempre es mejor}
+Esperaba que agregar agentes subiera la calidad. La versión que más ganó fue la que menos llamadas a modelos hacía: saltarse HyDE en las preguntas simples y usar el puntaje que el reranker ya calculaba. El Agentic robusto no inventó datos, pero tardaba más que la línea base sin mejorar ninguna métrica de forma significativa. Los modelos más recientes bajaron la latencia, pero no la calidad. El cambio con más impacto fue corregir los ejemplos few-shot.
+
+\subsection{Las métricas automáticas no ven lo que ve un usuario}
+RAGAS fue útil para comparar versiones, pero solo evalúa preguntas que el documento sí responde. Los errores más visibles aparecieron con personas: mensajes cortos, errores de tipeo, malestares descritos con palabras propias o temas fuera de la base. Cada día que lanzaba el bot le hacía preguntas para encontrar fallas, y varios ajustes que no movieron ninguna métrica sí cambiaron la experiencia. Como en Wada et al.~\cite{wada2025}, el juez automático y las personas no siempre coincidieron.
+
+\subsection{El problema muchas veces estaba en el documento, no en el código}
+Algunas personas dijeron que muchas preguntas recibían ``no tengo información''. Una parte se debía a la búsqueda, pero otra, quizá la mayor, a que la noción de ``salud'' de los estudiantes es más amplia que lo que cubre el documento: preguntan por licencias, paz y salvo o por la ruta del SAE, que pertenecen a otras dependencias. Las preguntas descartadas por el evaluador apuntaban a los mismos vacíos.
+
+Esta es la lección que considero más importante. Al programar con asistentes de IA, la tendencia ante cada pregunta sin respuesta es modificar el sistema: otro filtro, otra regla, otro verificador. Eso genera muchas líneas de código innecesarias, cuando a veces bastaba con escribir la información de forma más explícita en el documento base. Antes de cambiar el código conviene preguntarse si el problema es de recuperación o de contenido.
+
+\subsection{La infraestructura costó más tiempo que el modelo}
+Pasé varios días tratando de entender por qué el túnel se caía y no volvía a levantar. Una causa fue la hora: después de usar Ubuntu en el mismo PC, al reiniciar en Windows el reloj quedaba desfasado y Google rechazaba los mensajes porque veía los tokens vencidos; como no notaba el cambio de hora, el error parecía aleatorio. Autorizar la cuenta desde mi computador personal, y no desde el de la universidad, tampoco funcionó, y el inicio de sesión de gcloud solo se completó en el navegador predeterminado del equipo (Brave). Muchos de estos problemas aparecieron porque trabajaba en remoto, cuando los compañeros dejaban libre el equipo.
+
+\subsection{Trabajo con el Área de Salud}
+Con Yency construimos las preguntas de evaluación a partir de dudas reales del Área, y su revisión corrigió errores del documento que ningún modelo habría detectado. También probó el bot con preguntas propias. Para la prueba con usuarios me acerqué a cada persona, con el primer prototipo y con la versión final; algunas lo encontraron muy útil y otras lo usaron más por hacer el favor, lo que también dice algo del interés real en el canal.
+
+\subsection{Limitaciones}
+Los ajustes de la prueba con usuarios no se volvieron a medir con RAGAS; la encuesta tuvo 10 respuestas; el conteo de datos inventados solo detecta teléfonos; y el chatbot depende de un equipo compartido y de credenciales que vencen cada día.
+
+% =====================================================================
+\section{Conclusiones y trabajo futuro}
+\begin{enumerate}
+\item Un RAG agéntico liviano reduce la latencia a la mitad (15.6~s a 7.5~s) con calidad estadísticamente equivalente.
+\item Cada capa de seguridad cuesta tiempo; corregir la causa raíz rindió más que agregar verificaciones.
+\item Las métricas automáticas dependen del juez; el recall de contexto es la más estable.
+\item La prueba con personas encontró lo que RAGAS no mide; ahora, ante preguntas sin relación con el documento, el chatbot deriva en lugar de inventar.
+\item Google Chat es el canal más viable para la universidad porque mantiene los datos dentro del ecosistema institucional.
+\item Ampliar el documento base puede valer más que cambiar el código.
+\end{enumerate}
+
+Para quien continúe: seguir la hoja de ruta institucional (aval del canal, política de datos, servidor siempre encendido, credenciales que no venzan); ampliar el documento con los trámites que más preguntan los estudiantes, incluida información de dependencias articuladas como el SAE; permitir los números oficiales en el chequeo de teléfonos; agregar al conjunto de evaluación preguntas reales anonimizadas; incorporar una evaluación humana ciega por expertos del Área; y volver a evaluar con RAGAS la versión final.
+
+% =====================================================================
+\section*{Declaraciones}
+\textbf{Ética y consentimiento.} La participación fue voluntaria. Al agregar el bot, cada participante recibía un aviso de que era un prototipo, de que las conversaciones se guardaban solo para evaluarlo y de que no debía escribir datos personales reales. Las conversaciones y la encuesta se guardaron solo en el equipo del laboratorio, fuera del repositorio, y en el análisis se usan códigos. \textit{[Completar: indicar si la prueba tuvo aval del Área de Salud o de un comité de ética.]}
+
+\textbf{Disponibilidad de código y datos.} El código, los conjuntos v2 y v5, los resultados de cada corrida y el historial de experimentos están en \url{https://github.com/jmarquezch18-boop/RAG_jere}. Las conversaciones no se publican porque contienen datos de salud.
+
+\textbf{Uso de herramientas de IA.} Usé asistentes de IA para programar, depurar y revisar la redacción. Las decisiones de diseño, los experimentos y la interpretación son míos, y revisé el código y el texto generados antes de incorporarlos.
+
+% =====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{lewis2020} P. Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Advances in Neural Information Processing Systems 33}, 2020, pp. 9459--9474.
+
+\bibitem{ji2023} Z. Ji \emph{et al.}, ``Survey of hallucination in natural language generation,'' \emph{ACM Computing Surveys}, vol. 55, no. 12, pp. 1--38, 2023, doi: 10.1145/3571730.
+
+\bibitem{gao2024survey} Y. Gao \emph{et al.}, ``Retrieval-augmented generation for large language models: A survey,'' arXiv:2312.10997, 2024.
+
+\bibitem{gao2023hyde} L. Gao, X. Ma, J. Lin y J. Callan, ``Precise zero-shot dense retrieval without relevance labels,'' in \emph{Proc. 61st Annual Meeting of the ACL}, 2023, pp. 1762--1777.
+
+\bibitem{nogueira2019} R. Nogueira y K. Cho, ``Passage re-ranking with BERT,'' arXiv:1901.04085, 2019.
+
+\bibitem{zhang2025qwen3} Y. Zhang \emph{et al.}, ``Qwen3 Embedding: Advancing text embedding and reranking through foundation models,'' arXiv:2506.05176, 2025.
+
+\bibitem{jeong2024} S. Jeong, J. Baek, S. Cho, S. J. Hwang y J. C. Park, ``Adaptive-RAG: Learning to adapt retrieval-augmented large language models through question complexity,'' in \emph{Proc. NAACL}, 2024.
+
+\bibitem{yan2024} S.-Q. Yan, J.-C. Gu, Y. Zhu y Z.-H. Ling, ``Corrective retrieval augmented generation,'' arXiv:2401.15884, 2024.
+
+\bibitem{asai2024} A. Asai, Z. Wu, Y. Wang, A. Sil y H. Hajishirzi, ``Self-RAG: Learning to retrieve, generate, and critique through self-reflection,'' in \emph{Proc. ICLR}, 2024.
+
+\bibitem{singh2025} A. Singh, A. Ehtesham, S. Kumar, T. Talaei Khoei y A. V. Vasilakos, ``Agentic retrieval-augmented generation: A survey on agentic RAG,'' arXiv:2501.09136, 2025.
+
+\bibitem{nguyen2025} T. Nguyen, P. Chin y Y.-W. Tai, ``MA-RAG: Multi-agent retrieval-augmented generation via collaborative chain-of-thought reasoning,'' arXiv:2505.20096, 2025.
+
+\bibitem{es2024} S. Es, J. James, L. Espinosa-Anke y S. Schockaert, ``RAGAS: Automated evaluation of retrieval augmented generation,'' in \emph{Proc. 18th Conf. EACL: System Demonstrations}, 2024, pp. 150--158.
+
+\bibitem{zheng2023} L. Zheng \emph{et al.}, ``Judging LLM-as-a-judge with MT-Bench and Chatbot Arena,'' in \emph{Advances in Neural Information Processing Systems 36}, 2023.
+
+\bibitem{efron1993} B. Efron y R. J. Tibshirani, \emph{An Introduction to the Bootstrap}. New York, NY, USA: Chapman \& Hall/CRC, 1993.
+
+\bibitem{holm1979} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scandinavian Journal of Statistics}, vol. 6, no. 2, pp. 65--70, 1979.
+
+\bibitem{khattab2024} O. Khattab \emph{et al.}, ``DSPy: Compiling declarative language model calls into self-improving pipelines,'' in \emph{Proc. ICLR}, 2024.
+
+\bibitem{auer2024} C. Auer \emph{et al.}, ``Docling technical report,'' arXiv:2408.09869, 2024.
+
+\bibitem{ley1581} Congreso de la República de Colombia, \emph{Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones generales para la protección de datos personales}, Diario Oficial n.º 48.587, 18 de octubre de 2012.
+
+\bibitem{baur2025} D. Baur, J. Ansorg, C.-E. Heyde y A. Voelker, ``Development and evaluation of a retrieval-augmented generation chatbot for orthopedic and trauma surgery patient education: Mixed-methods study,'' \emph{JMIR AI}, vol. 4, e75262, 2025, doi: 10.2196/75262.
+
+\bibitem{zaman2026} K. T. Zaman, W. U. Hasan, N. Ahmed y J. Li, ``Dual-source retrieval-augmented generation chatbot for women's health (HerCare): Design and multimethod evaluation study,'' \emph{JMIR Formative Research}, vol. 10, e88549, 2026, doi: 10.2196/88549.
+
+\bibitem{kresevic2024} S. Kresevic, M. Giuffrè, M. Ajcevic \emph{et al.}, ``Optimization of hepatological clinical guidelines interpretation by large language models: a retrieval augmented generation-based framework,'' \emph{npj Digital Medicine}, vol. 7, art. 102, 2024, doi: 10.1038/s41746-024-01091-y.
+
+\bibitem{wada2025} A. Wada, Y. Tanaka, M. Nishizawa \emph{et al.}, ``Retrieval-augmented generation elevates local LLM quality in radiology contrast media consultation,'' \emph{npj Digital Medicine}, vol. 8, art. 395, 2025, doi: 10.1038/s41746-025-01802-z.
+
+\end{thebibliography}
+
+% =====================================================================
+\appendices
+\section{Capturas del chatbot en Google Chat}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.75\linewidth]{figuras/captura_saludo.png}
+\caption{Saludo: el bot responde con el nombre del perfil de Google sin pasar por el modelo de lenguaje.}
+\end{figure}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.75\linewidth]{figuras/captura_encuesta.png}
+\caption{Encuesta de cierre: el bot envía las dos preguntas de 1 a 5 y registra la calificación.}
+\end{figure}
+
+\section{Repositorio del proyecto}
+\url{https://github.com/jmarquezch18-boop/RAG_jere}
+
+\end{document}
