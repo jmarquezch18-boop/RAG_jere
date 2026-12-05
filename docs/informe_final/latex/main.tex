@@ -30,8 +30,8 @@
 \title{Evaluación comparativa de arquitecturas RAG y despliegue en Google Chat de un chatbot de salud universitaria\\[4pt]
 \large Informe final de pasantía --- Área de Salud, Bienestar Universitario, Universidad Nacional de Colombia, Sede La Paz}
 
-\author{[Nombre completo del estudiante]%
-\thanks{Pasantía (práctica de extensión) en el Área de Salud de la Dirección de Bienestar Universitario, Sede La Paz, periodo 2026-2S (24 de agosto al 12 de diciembre de 2026). Repositorio del proyecto: \url{https://github.com/jmarquezch18-boop/RAG_jere}.}}
+\author{Juan Márquez Chamorro%
+\thanks{Profesor tutor: Juan Hoyos. Tutora del Área de Salud: Yency Cardozo. Pasantía (práctica de extensión) en el Área de Salud de la Dirección de Bienestar Universitario, Sede La Paz, periodo 2026-2S (24 de agosto al 12 de diciembre de 2026). Repositorio del proyecto: \url{https://github.com/jmarquezch18-boop/RAG_jere}.}}
 
 \markboth{Informe final de pasantía, Universidad Nacional de Colombia, Sede La Paz, diciembre de 2026}{}
 
@@ -149,7 +149,7 @@ Todo corre localmente: los modelos con Ollama y la base vectorial con ChromaDB. 
 \subsection{Base de conocimiento y conjunto de evaluación}
 La fuente es el documento oficial del Área, convertido a texto editable para aplicar las correcciones de la tutora. Docling~\cite{auer2024} lo divide por secciones en fragmentos de hasta 1400 caracteres, más finos en salud mental y derechos sexuales y reproductivos, que se indexan con \texttt{mxbai-embed-large}.
 
-Se construyeron 93 preguntas con respuesta de referencia (v2: 15; v5: 78). Yency, tutora del Área, ayudó a formularlas a partir de dudas reales y las revisó el 15 de octubre; esa revisión también corrigió la base de conocimiento, que se volvió a indexar antes de la comparación final. Antes de cada corrida, el evaluador descarta las preguntas para las que la búsqueda no encuentra contexto; por eso de las 78 de v5 se evaluaron 58 en la línea base y la variante anterior, y 69 en la robusta.
+Se construyeron 93 preguntas con respuesta de referencia (v2: 15; v5: 78). Yency Cardozo, tutora del Área, ayudó a formularlas a partir de dudas reales y las revisó el 15 de octubre; esa revisión también corrigió la base de conocimiento, que se volvió a indexar antes de la comparación final. Antes de cada corrida, el evaluador descarta las preguntas para las que la búsqueda no encuentra contexto; por eso de las 78 de v5 se evaluaron 58 en la línea base y la variante anterior, y 69 en la robusta.
 
 \subsection{Sistemas comparados}
 \begin{itemize}
@@ -403,6 +403,9 @@ Los ajustes de la prueba con usuarios no se volvieron a medir con RAGAS; la encu
 Para quien continúe: seguir la hoja de ruta institucional (aval del canal, política de datos, servidor siempre encendido, credenciales que no venzan); ampliar el documento con los trámites que más preguntan los estudiantes, incluida información de dependencias articuladas como el SAE; permitir los números oficiales en el chequeo de teléfonos; agregar al conjunto de evaluación preguntas reales anonimizadas; incorporar una evaluación humana ciega por expertos del Área; y volver a evaluar con RAGAS la versión final.
 
 % =====================================================================
+\section*{Agradecimientos}
+Agradezco a Yency Cardozo, del Área de Salud de Bienestar Universitario, por su acompañamiento durante toda la pasantía, la validación del conjunto de evaluación y la revisión del contenido del chatbot; al profesor Juan Hoyos, tutor del trabajo, por su orientación; a los compañeros que compartieron el equipo del laboratorio, y a todas las personas que probaron el chatbot y respondieron la encuesta.
+
 \section*{Declaraciones}
 \textbf{Ética y consentimiento.} La participación fue voluntaria. Al agregar el bot, cada participante recibía un aviso de que era un prototipo, de que las conversaciones se guardaban solo para evaluarlo y de que no debía escribir datos personales reales. Las conversaciones y la encuesta se guardaron solo en el equipo del laboratorio, fuera del repositorio, y en el análisis se usan códigos. \textit{[Completar: indicar si la prueba tuvo aval del Área de Salud o de un comité de ética.]}
 
