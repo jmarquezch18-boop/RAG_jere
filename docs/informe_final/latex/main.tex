@@ -343,6 +343,29 @@ Caso real & Qué pasó & Ajuste \\
 \end{tabularx}
 \end{table}
 
+\textbf{Clasificación de las respuestas.} Revisé una por una las conversaciones del registro. Sin contar mis propios mensajes de prueba hay 109 mensajes en 25 conversaciones: 15 recibieron una respuesta fija inmediata, 58 una respuesta del modelo con contexto y 36 una derivación o un bloqueo. La Fig.~\ref{fig:causas} agrupa esas 36 por causa.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.6\linewidth, height=6cm, bar width=9pt, bar shift=0pt,
+  xmin=0, xmax=12, xlabel={Número de respuestas},
+  symbolic y coords={g,f,e,d,c,b,a}, ytick={g,f,e,d,c,b,a}, ymin=g, ymax=a,
+  yticklabels={Mensaje emocional no reconocido,Bloqueo de un teléfono oficial correcto,Calificación leída como pregunta,Información presente y búsqueda fallida,{Síntoma sin protocolo (por diseño)},Mensaje social o sobre el bot,Tema que el documento no cubre},
+  y tick label style={font=\small}, x tick label style={font=\small},
+  nodes near coords, nodes near coords style={font=\small},
+  axis x line*=bottom, axis y line*=left, enlarge y limits=0.1]
+\addplot[fill=grisclaro,draw=none] coordinates {(2,g) (3,f) (4,e) (5,d) (5,c) (7,b)};
+\addplot[fill=acento,draw=none] coordinates {(10,a)};
+\end{axis}
+\end{tikzpicture}
+\caption{Causas de las 36 respuestas de derivación o bloqueo en la prueba con usuarios (clasificación manual del registro de conversaciones). La causa más frecuente es un tema que el documento no cubre.}
+\label{fig:causas}
+\end{figure}
+
+Solo 8 de las 36 son fallas del sistema en sentido estricto: 5 preguntas cuya respuesta sí está en el documento pero la búsqueda no encontró (por ejemplo, una caída en bicicleta, que cubre la póliza, o el paz y salvo) y 3 respuestas correctas bloqueadas por el chequeo de teléfonos. Otras 13 son problemas del enrutador: mensajes sociales, calificaciones de la encuesta y dos mensajes emocionales no reconocidos. Las 5 de síntomas responden a la decisión de no dar indicaciones médicas. La categoría más grande, 10 casos, son temas que el documento no trata, como la licencia de maternidad, la ruta del SAE o los hábitos saludables. Entre las respuestas del modelo también hubo un error de contenido: una ubicación del consultorio distinta a la del documento. El único mensaje de un participante con ideación suicida fue enviado al modelo, como estaba previsto, y recibió las líneas de crisis.
+
 % =====================================================================
 \section{Discusión y lecciones aprendidas}
 
@@ -353,7 +376,7 @@ Esperaba que agregar agentes subiera la calidad. La versión que más ganó fue 
 RAGAS fue útil para comparar versiones, pero solo evalúa preguntas que el documento sí responde. Los errores más visibles aparecieron con personas: mensajes cortos, errores de tipeo, malestares descritos con palabras propias o temas fuera de la base. Cada día que lanzaba el bot le hacía preguntas para encontrar fallas, y varios ajustes que no movieron ninguna métrica sí cambiaron la experiencia. Como en Wada et al.~\cite{wada2025}, el juez automático y las personas no siempre coincidieron.
 
 \subsection{El problema muchas veces estaba en el documento, no en el código}
-Algunas personas dijeron que muchas preguntas recibían ``no tengo información''. Una parte se debía a la búsqueda, pero otra, quizá la mayor, a que la noción de ``salud'' de los estudiantes es más amplia que lo que cubre el documento: preguntan por licencias, paz y salvo o por la ruta del SAE, que pertenecen a otras dependencias. Las preguntas descartadas por el evaluador apuntaban a los mismos vacíos.
+Algunas personas dijeron que muchas preguntas recibían ``no tengo información''. Al clasificar los casos (Fig.~\ref{fig:causas}), solo 5 se debían a una búsqueda fallida, mientras que 10 eran temas que el documento no trata: la noción de ``salud'' de los estudiantes es más amplia que lo que cubre el documento: preguntan por licencias, paz y salvo o por la ruta del SAE, que pertenecen a otras dependencias. Las preguntas descartadas por el evaluador apuntaban a los mismos vacíos.
 
 Esta es la lección que considero más importante. Al programar con asistentes de IA, la tendencia ante cada pregunta sin respuesta es modificar el sistema: otro filtro, otra regla, otro verificador. Eso genera muchas líneas de código innecesarias, cuando a veces bastaba con escribir la información de forma más explícita en el documento base. Antes de cambiar el código conviene preguntarse si el problema es de recuperación o de contenido.
 
