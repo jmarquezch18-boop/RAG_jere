@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="Chatbot de Salud UNAL Sede La Paz">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b3d2e"/>
+      <stop offset="1" stop-color="#14614a"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7ee0b5" stop-opacity="0.0"/>
+      <stop offset="1" stop-color="#7ee0b5" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" rx="24" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1280" height="320" rx="24" fill="url(#glow)"/>
+  <!-- red de nodos (recuperación) -->
+  <g stroke="#7ee0b5" stroke-opacity="0.35" stroke-width="2" fill="none">
+    <path d="M880 80 L980 140 L1100 90 L1180 170 L1060 230 L960 250 L880 190 Z"/>
+    <path d="M980 140 L1060 230 M1100 90 L1060 230 M880 190 L980 140"/>
+  </g>
+  <g fill="#7ee0b5">
+    <circle cx="880" cy="80" r="7"/><circle cx="980" cy="140" r="9"/><circle cx="1100" cy="90" r="7"/>
+    <circle cx="1180" cy="170" r="7"/><circle cx="1060" cy="230" r="10"/><circle cx="960" cy="250" r="6"/>
+    <circle cx="880" cy="190" r="7"/>
+  </g>
+  <!-- cruz de salud -->
+  <g transform="translate(1040 120)">
+    <rect x="-22" y="-60" width="44" height="120" rx="8" fill="#ffffff" fill-opacity="0.92"/>
+    <rect x="-60" y="-22" width="120" height="44" rx="8" fill="#ffffff" fill-opacity="0.92"/>
+  </g>
+  <text x="72" y="118" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#ffffff">Chatbot de Salud</text>
+  <text x="72" y="170" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#d6f5e8">Universidad Nacional de Colombia · Sede La Paz</text>
+  <text x="72" y="232" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" fill="#a9e6cc">RAG agéntico 100 % local · Ollama + ChromaDB · Google Chat</text>
+  <text x="72" y="268" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" fill="#a9e6cc">7.5 s por respuesta · fidelidad 0.92 (RAGAS, 78 preguntas)</text>
+</svg>
