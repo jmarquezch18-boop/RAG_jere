@@ -1,3 +1,23 @@
+<p align="center">
+  <img src="docs/img/banner.svg" alt="Chatbot de Salud — UNAL Sede La Paz" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white" alt="Python 3.10">
+  <img src="https://img.shields.io/badge/LLM-Ollama%20local-000000?logo=ollama&logoColor=white" alt="Ollama">
+  <img src="https://img.shields.io/badge/vector%20store-ChromaDB-FF6F61" alt="ChromaDB">
+  <img src="https://img.shields.io/badge/evaluaci%C3%B3n-RAGAS-6A5ACD" alt="RAGAS">
+  <img src="https://img.shields.io/badge/canal-Google%20Chat-00AC47?logo=googlechat&logoColor=white" alt="Google Chat">
+  <img src="https://img.shields.io/badge/estado-prototipo-orange" alt="Estado: prototipo">
+</p>
+
+<p align="center">
+  <a href="#3-instalación">Instalación</a> ·
+  <a href="docs/despliegue/GUIA_PUESTA_EN_MARCHA.md">Guía paso a paso</a> ·
+  <a href="docs/despliegue/ANEXO_A_google_chat.md">Despliegue en Google Chat</a> ·
+  <a href="docs/A_arquitecturas_rag/2.3_comparacion_resultados.md">Resultados</a>
+</p>
+
 # Chatbot RAG — Área de Salud, UNAL Sede La Paz
 
 Chatbot que responde preguntas de estudiantes sobre los servicios del Área de
@@ -6,9 +26,19 @@ salud mental, derechos sexuales y reproductivos, emergencias en campus). Respond
 **solo** con lo que dice la base de conocimiento oficial y corre 100 % local
 (Ollama + ChromaDB). Se usa desde **Google Chat** con cuentas `@unal.edu.co`.
 
+### Resultados en una mirada
+
+| Sistema (dataset v5, 78 preguntas, media de 3 corridas) | Fidelidad | Recall ctx | Latencia |
+|---|---|---|---|
+| Línea base heredada | 0.893 | 0.950 | 15.6 s |
+| **Agentic RAG elegido** (qwen3.5:4b + Qwen3-Reranker-0.6B) | **0.920** | 0.944 | **7.5 s** |
+
+Bootstrap pareado (IC 95 %): misma calidad, la mitad del tiempo. Prueba con 27
+usuarios reales: utilidad 4.5/5 y confianza 4.7/5.
+
 Este README explica **cómo instalarlo, desplegarlo y usarlo**. Los resultados del
-trabajo de grado (comparación de arquitecturas, prueba con usuarios) están en el
-informe final (`docs/informe_final/`) y en [`docs/`](docs/README.md).
+trabajo de grado están en el informe final (`docs/informe_final/`) y en
+[`docs/`](docs/README.md).
 
 > **Estado:** prototipo funcional en entorno controlado, no es un despliegue
 > institucional. La rama `master` contiene la configuración elegida: **Agentic
@@ -34,24 +64,25 @@ informe final (`docs/informe_final/`) y en [`docs/`](docs/README.md).
 
 ## 1. Arquitectura
 
-```
-                       ┌──────────── Ingesta (una vez) ────────────┐
-Salud1_fuente.md ──► Docling ──► chunks por sección ──► mxbai-embed-large ──► ChromaDB
-                       └───────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    A([Estudiante en Google Chat]) --> B[Servidor FastAPI<br/>publica «Escribiendo...»]
+    B --> C{Enrutador semántico}
+    C -- saludo / fuera de tema / síntoma --> F[Respuesta fija]
+    C -- pregunta --> D[Recuperación adaptativa<br/>simple: vectorial · compleja: + HyDE]
+    D --> E[Reranker Qwen3-Reranker-0.6B<br/>20 candidatos → 6]
+    E --> G{Puntaje máximo}
+    G -- "≥ 0.90" --> S[Síntesis qwen3.5:4b<br/>DSPy, reglas + few-shot]
+    G -- "0.30 a 0.90" --> V[Verificador llama3.2] --> S
+    G -- "< 0.30" --> R[Reintento con HyDE] --> E
+    R -. "sigue < 0.10" .-> F
+    S --> T[Chequeo de teléfonos<br/>no fundamentados]
+    T --> Z([Respuesta en Google Chat])
 
-Mensaje ──► Enrutador ──┬─ saludo / gracias / emoji ───────────────► respuesta fija
- (Chat)    (semántico)  ├─ fuera de tema / síntoma sin info ───────► texto fijo de derivación
-                        └─ pregunta ──► Recuperación ──► Reranker (Qwen3-Reranker-0.6B)
-                                         (HyDE solo si           │
-                                          es compleja)            ▼
-                                                     Evaluación tipo CRAG con el puntaje
-                                                     ├─ ≥ 0.90  → sintetiza directo
-                                                     ├─ < 0.30  → reintenta con HyDE
-                                                     └─ intermedio → verificador (llama3.2)
-                                                                  │
-                                       Síntesis (qwen3.5:4b, DSPy, reglas + few-shot)
-                                                                  │
-                                       Chequeo de teléfonos no fundamentados ──► respuesta
+    subgraph Ingesta [Ingesta, una vez]
+      K[Salud1_fuente.md] --> L[Docling: chunks por sección] --> M[mxbai-embed-large] --> N[(ChromaDB)]
+    end
+    N -.-> D
 ```
 
 Puntos clave:
